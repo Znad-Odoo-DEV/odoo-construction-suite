@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!--
+          The email a first approval sends to the office. The recipients are left
+          empty: set them on this template, or type them in the window.
+
+          It is a request as much as a notice: the approver has said yes, and
+          before the second approval the office is asked for two things only
+          it knows - how many leave salaries the employee is eligible for,
+          and whether an air ticket is due. So the last box is left empty on
+          purpose, to be answered in the reply.
+
+          The job position is read through a method on the request rather
+          than a field, because a template that names a missing field is a
+          window that will not open.
+
+          Tables and inline styles, because that is what Outlook lays out the
+          same way a browser does. background-color, never background: the
+          short form is dropped when a body is cleaned.
+
+          The photo is written as a link to the public employee record, which
+          every user can open, so the approver sees it in the window whatever
+          their rights. The window swaps it for a copy with a token of its own
+          when the email is sent - a mail client has no login.
+
+          noupdate: the wording and the addresses are the administrator's to change,
+          under Settings > Technical > Email Templates, and an upgrade must not
+          take a change back.
+        -->
+        <record id="mail_template_leave_first_approval" model="mail.template">
+            <field name="name">Time Off: first approval, to HR</field>
+            <field name="model_id" ref="hr_holidays.model_hr_leave"/>
+            <field name="subject">{{ object.holiday_status_id.name }} Request - {{ object.employee_id.name }} - {{ format_date(object.request_date_from, date_format='d MMM y', lang_code='en_US') }} to {{ format_date(object.request_date_to, date_format='d MMM y', lang_code='en_US') }}</field>
+            <field name="email_to"></field>
+            <field name="email_cc"></field>
+            <field name="use_default_to" eval="False"/>
+            <field name="lang">en_US</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<table cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:640px;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#1f2933;line-height:1.5;">
+    <tr><td>
+        <p style="margin:0 0 12px;">Dear HR Team,</p>
+        <p style="margin:0 0 16px;">Good day. The leave request below has received its
+            <strong>first approval</strong>. Kindly review it and reply to this email with
+            the two items requested from HR.</p>
+    </td></tr>
+    <tr><td>
+        <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border:1px solid #d5d9de;">
+            <tr>
+                <td colspan="2" style="background-color:#714b67;color:#ffffff;padding:8px 14px;font-size:14px;font-weight:bold;">
+                    <t t-out="object.holiday_status_id.name or ''">Annual Leave</t> Request</td>
+            </tr>
+            <tr>
+                <td t-if="object.employee_id.image_128" width="132" valign="top" style="padding:14px 0 14px 14px;">
+                    <img t-attf-src="/web/image/hr.employee.public/{{ object.employee_id.id }}/image_128"
+                         width="112" height="112" alt="Employee photo"
+                         style="width:112px;height:112px;border:1px solid #c5cbd3;"/>
+                </td>
+                <td valign="top" style="padding:12px 14px 12px 14px;"
+                    t-att-colspan="1 if object.employee_id.image_128 else 2">
+                    <table cellpadding="0" cellspacing="0" border="0" width="100%" style="font-size:14px;">
+                        <tr><td width="150" style="padding:4px 0;color:#6b7280;">Employee Name</td>
+                            <td style="padding:4px 0;"><strong t-out="object.employee_id.name or ''">Employee Name</strong></td></tr>
+                        <tr><td style="padding:4px 0;color:#6b7280;">Employee ID</td>
+                            <td style="padding:4px 0;"><t t-out="object.employee_id.registration_number or ''">ID</t></td></tr>
+                        <tr><td style="padding:4px 0;color:#6b7280;">Company</td>
+                            <td style="padding:4px 0;"><t t-out="object.employee_id.company_id.name or ''">Company</t></td></tr>
+                        <tr><td style="padding:4px 0;color:#6b7280;">Department</td>
+                            <td style="padding:4px 0;"><t t-out="object.department_id.name or ''">Department</t></td></tr>
+                        <tr><td style="padding:4px 0;color:#6b7280;">Job Position</td>
+                            <td style="padding:4px 0;"><t t-out="object.construction_email_job_position()">Job Position</t></td></tr>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" style="padding:0 14px 14px;">
+                    <table cellpadding="0" cellspacing="0" border="0" width="100%" style="font-size:14px;border-top:1px solid #e1e4e8;">
+                        <tr><td width="274" style="padding:8px 0 4px;color:#6b7280;">Type of Leave</td>
+                            <td style="padding:8px 0 4px;"><t t-out="object.holiday_status_id.name or ''">Annual Leave</t></td></tr>
+                        <tr><td style="padding:4px 0;color:#6b7280;">First Day of Leave</td>
+                            <td style="padding:4px 0;"><t t-out="format_date(object.request_date_from, date_format='EEEE, d MMMM y', lang_code='en_US')">first day</t></td></tr>
+                        <tr><td style="padding:4px 0;color:#6b7280;">Last Day of Leave</td>
+                            <td style="padding:4px 0;"><t t-out="format_date(object.request_date_to, date_format='EEEE, d MMMM y', lang_code='en_US')">last day</t></td></tr>
+                        <tr><td style="padding:4px 0;color:#6b7280;">Total Days of Leave</td>
+                            <td style="padding:4px 0;"><strong t-out="'%g %s' % (object.number_of_days, 'day' if object.number_of_days == 1 else 'days')">60 days</strong></td></tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </td></tr>
+    <tr><td style="padding-top:16px;">
+        <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border:1px solid #e6c766;background-color:#fffaeb;">
+            <tr><td style="padding:10px 14px 4px;font-size:14px;font-weight:bold;">Requested from HR</td></tr>
+            <tr><td style="padding:0 14px 12px;">
+                <table cellpadding="0" cellspacing="0" border="0" width="100%" style="font-size:14px;">
+                    <tr><td width="274" style="padding:5px 0;">1. Eligible for how many leave salaries</td>
+                        <td style="padding:5px 0;">__________</td></tr>
+                    <tr><td style="padding:5px 0;">2. Entitled to an air ticket</td>
+                        <td style="padding:5px 0;">Yes&#160;/&#160;No</td></tr>
+                </table>
+            </td></tr>
+        </table>
+    </td></tr>
+    <tr><td style="padding-top:16px;">
+        <p style="margin:0 0 12px;">The request will proceed to the second approval once
+            this information is received.</p>
+        <p style="margin:0 0 4px;">Best regards,</p>
+        <p style="margin:0;"><strong t-out="user.name or ''">Approver</strong><br/>
+            <span style="color:#6b7280;" t-out="user.employee_id.job_title or ''">Job title</span></p>
+    </td></tr>
+</table>
+            </field>
+        </record>
+
+        <!--
+          The email the second approval sends, to accounts.
+
+          The leave is final, and accounts is to pay its salary. What HR
+          confirmed on the request - the leave salaries and the air ticket -
+          is printed for them, so the payment does not wait on another
+          question. Laid out like the first email, for the same reasons.
+        -->
+        <record id="mail_template_leave_second_approval" model="mail.template">
+            <field name="name">Time Off: second approval, to accounts</field>
+            <field name="model_id" ref="hr_holidays.model_hr_leave"/>
+            <field name="subject">{{ object.holiday_status_id.name }} Approved - {{ object.employee_id.name }} - {{ format_date(object.request_date_from, date_format='d MMM y', lang_code='en_US') }} to {{ format_date(object.request_date_to, date_format='d MMM y', lang_code='en_US') }}</field>
+            <field name="email_to"></field>
+            <field name="email_cc"></field>
+            <field name="use_default_to" eval="False"/>
+            <field name="lang">en_US</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<table cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:640px;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#1f2933;line-height:1.5;">
+    <tr><td>
+        <p style="margin:0 0 12px;">Dear Accounts Team,</p>
+        <p style="margin:0 0 16px;">Good day. The leave request below has received its
+            <strong>final approval</strong>. Kindly arrange the leave salary payment
+            as confirmed by HR below.</p>
+    </td></tr>
+    <tr><td>
+        <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border:1px solid #d5d9de;">
+            <tr>
+                <td colspan="2" style="background-color:#714b67;color:#ffffff;padding:8px 14px;font-size:14px;font-weight:bold;">
+                    <t t-out="object.holiday_status_id.name or ''">Annual Leave</t> Approved</td>
+            </tr>
+            <tr>
+                <td t-if="object.employee_id.image_128" width="132" valign="top" style="padding:14px 0 14px 14px;">
+                    <img t-attf-src="/web/image/hr.employee.public/{{ object.employee_id.id }}/image_128"
+                         width="112" height="112" alt="Employee photo"
+                         style="width:112px;height:112px;border:1px solid #c5cbd3;"/>
+                </td>
+                <td valign="top" style="padding:12px 14px 12px 14px;"
+                    t-att-colspan="1 if object.employee_id.image_128 else 2">
+                    <table cellpadding="0" cellspacing="0" border="0" width="100%" style="font-size:14px;">
+                        <tr><td width="150" style="padding:4px 0;color:#6b7280;">Employee Name</td>
+                            <td style="padding:4px 0;"><strong t-out="object.employee_id.name or ''">Employee Name</strong></td></tr>
+                        <tr><td style="padding:4px 0;color:#6b7280;">Employee ID</td>
+                            <td style="padding:4px 0;"><t t-out="object.employee_id.registration_number or ''">ID</t></td></tr>
+                        <tr><td style="padding:4px 0;color:#6b7280;">Company</td>
+                            <td style="padding:4px 0;"><t t-out="object.employee_id.company_id.name or ''">Company</t></td></tr>
+                        <tr><td style="padding:4px 0;color:#6b7280;">Department</td>
+                            <td style="padding:4px 0;"><t t-out="object.department_id.name or ''">Department</t></td></tr>
+                        <tr><td style="padding:4px 0;color:#6b7280;">Job Position</td>
+                            <td style="padding:4px 0;"><t t-out="object.construction_email_job_position()">Job Position</t></td></tr>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" style="padding:0 14px 14px;">
+                    <table cellpadding="0" cellspacing="0" border="0" width="100%" style="font-size:14px;border-top:1px solid #e1e4e8;">
+                        <tr><td width="274" style="padding:8px 0 4px;color:#6b7280;">Type of Leave</td>
+                            <td style="padding:8px 0 4px;"><t t-out="object.holiday_status_id.name or ''">Annual Leave</t></td></tr>
+                        <tr><td style="padding:4px 0;color:#6b7280;">First Day of Leave</td>
+                            <td style="padding:4px 0;"><t t-out="format_date(object.request_date_from, date_format='EEEE, d MMMM y', lang_code='en_US')">first day</t></td></tr>
+                        <tr><td style="padding:4px 0;color:#6b7280;">Last Day of Leave</td>
+                            <td style="padding:4px 0;"><t t-out="format_date(object.request_date_to, date_format='EEEE, d MMMM y', lang_code='en_US')">last day</t></td></tr>
+                        <tr><td style="padding:4px 0;color:#6b7280;">Total Days of Leave</td>
+                            <td style="padding:4px 0;"><strong t-out="'%g %s' % (object.number_of_days, 'day' if object.number_of_days == 1 else 'days')">60 days</strong></td></tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </td></tr>
+    <tr><td style="padding-top:16px;">
+        <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border:1px solid #9ccfb0;background-color:#effaf3;">
+            <tr><td style="padding:10px 14px 4px;font-size:14px;font-weight:bold;">Confirmed by HR</td></tr>
+            <tr><td style="padding:0 14px 12px;">
+                <table cellpadding="0" cellspacing="0" border="0" width="100%" style="font-size:14px;">
+                    <tr><td width="274" style="padding:5px 0;">1. Eligible leave salaries</td>
+                        <td style="padding:5px 0;"><strong t-out="('%g' % object.construction_leave_salaries) if object.construction_leave_salaries else '-'">2</strong></td></tr>
+                    <tr><td style="padding:5px 0;">2. Entitled to an air ticket</td>
+                        <td style="padding:5px 0;"><strong t-out="{'yes': 'Yes', 'no': 'No'}.get(object.construction_air_ticket, '-')">Yes</strong></td></tr>
+                </table>
+            </td></tr>
+        </table>
+    </td></tr>
+    <tr><td style="padding-top:16px;">
+        <p style="margin:0 0 4px;">Best regards,</p>
+        <p style="margin:0;"><strong t-out="user.name or ''">Approver</strong></p>
+    </td></tr>
+</table>
+            </field>
+        </record>
+
+    </data>
+</odoo>
