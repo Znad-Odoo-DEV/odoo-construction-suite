@@ -1,0 +1,335 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="construction_attendance.Dashboard">
+        <div class="o_construction_att_dashboard">
+
+            <!-- Header + period filter -->
+            <div class="o_construction_topbar">
+                <div class="o_construction_title">
+                    <h1>Attendance Analytics</h1>
+                    <span class="o_construction_subtitle" t-if="state.data">
+                        Period: <b><t t-esc="state.dateFrom"/></b> → <b><t t-esc="state.dateTo"/></b>
+                    </span>
+                </div>
+                <div class="o_construction_filter" t-if="state.data">
+                    <div class="o_construction_field">
+                        <label>From</label>
+                        <input type="date" class="form-control" t-att-value="state.dateFrom"
+                               t-on-change="onDateFromChange"/>
+                    </div>
+                    <div class="o_construction_field">
+                        <label>To</label>
+                        <input type="date" class="form-control" t-att-value="state.dateTo"
+                               t-on-change="onDateToChange"/>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading -->
+            <div t-if="state.loading" class="o_construction_loading">
+                <div class="spinner-border text-primary" role="status"/>
+                <span>Loading dashboard…</span>
+            </div>
+
+            <t t-if="!state.loading and state.data">
+                <!-- KPI cards -->
+                <div class="o_construction_kpis">
+                    <div class="o_construction_kpi o_construction_kpi--primary">
+                        <div class="o_construction_kpi_icon"><i class="fa fa-users"/></div>
+                        <div class="o_construction_kpi_body">
+                            <div class="o_construction_kpi_label">Total Employees</div>
+                            <div class="o_construction_kpi_value" t-esc="formatInt(state.data.kpis.total_employees)"/>
+                        </div>
+                    </div>
+
+                    <div class="o_construction_kpi o_construction_kpi--link" t-on-click="openAttendance">
+                        <div class="o_construction_kpi_icon o_construction_ico--green"><i class="fa fa-check-circle"/></div>
+                        <div class="o_construction_kpi_body">
+                            <div class="o_construction_kpi_label">Total Attendance <i class="fa fa-external-link o_construction_link_ico"/></div>
+                            <div class="o_construction_kpi_value" t-esc="formatInt(state.data.kpis.total_attendance)"/>
+                        </div>
+                    </div>
+
+                    <div class="o_construction_kpi o_construction_kpi--link" t-on-click="openAbsences">
+                        <div class="o_construction_kpi_icon o_construction_ico--red"><i class="fa fa-times-circle"/></div>
+                        <div class="o_construction_kpi_body">
+                            <div class="o_construction_kpi_label">Total Absences <i class="fa fa-external-link o_construction_link_ico"/></div>
+                            <div class="o_construction_kpi_value" t-esc="formatInt(state.data.kpis.total_absences)"/>
+                        </div>
+                    </div>
+
+                    <div class="o_construction_kpi o_construction_kpi--link" t-on-click="openOnLeave">
+                        <div class="o_construction_kpi_icon o_construction_ico--blue"><i class="fa fa-plane"/></div>
+                        <div class="o_construction_kpi_body">
+                            <div class="o_construction_kpi_label">On Leave <i class="fa fa-external-link o_construction_link_ico"/></div>
+                            <div class="o_construction_kpi_value" t-esc="formatInt(state.data.kpis.total_on_leave)"/>
+                        </div>
+                    </div>
+
+                    <div class="o_construction_kpi">
+                        <div class="o_construction_kpi_icon o_construction_ico--purple"><i class="fa fa-user-md"/></div>
+                        <div class="o_construction_kpi_body">
+                            <div class="o_construction_kpi_label">Staff / Engineers</div>
+                            <div class="o_construction_kpi_value" t-esc="formatInt(state.data.kpis.total_staff)"/>
+                        </div>
+                    </div>
+
+                    <div class="o_construction_kpi">
+                        <div class="o_construction_kpi_icon o_construction_ico--orange"><i class="fa fa-building"/></div>
+                        <div class="o_construction_kpi_body">
+                            <div class="o_construction_kpi_label">Active Projects</div>
+                            <div class="o_construction_kpi_value" t-esc="formatInt(state.data.kpis.active_projects)"/>
+                        </div>
+                    </div>
+
+                    <div class="o_construction_kpi">
+                        <div class="o_construction_kpi_icon o_construction_ico--green"><i class="fa fa-percent"/></div>
+                        <div class="o_construction_kpi_body">
+                            <div class="o_construction_kpi_label">Attendance Rate</div>
+                            <div class="o_construction_kpi_value" t-esc="formatPct(state.data.kpis.attendance_rate)"/>
+                        </div>
+                    </div>
+
+                    <div class="o_construction_kpi">
+                        <div class="o_construction_kpi_icon o_construction_ico--red"><i class="fa fa-percent"/></div>
+                        <div class="o_construction_kpi_body">
+                            <div class="o_construction_kpi_label">Absence Rate</div>
+                            <div class="o_construction_kpi_value" t-esc="formatPct(state.data.kpis.absence_rate)"/>
+                        </div>
+                    </div>
+
+                    <div class="o_construction_kpi o_construction_kpi--link o_construction_kpi--warn" t-on-click="openMissingCheckout">
+                        <div class="o_construction_kpi_icon o_construction_ico--orange"><i class="fa fa-sign-out"/></div>
+                        <div class="o_construction_kpi_body">
+                            <div class="o_construction_kpi_label">Missing Check-Out <i class="fa fa-external-link o_construction_link_ico"/></div>
+                            <div class="o_construction_kpi_value" t-esc="formatInt(state.data.kpis.missing_checkout)"/>
+                        </div>
+                    </div>
+
+                    <div class="o_construction_kpi o_construction_kpi--link o_construction_kpi--warn" t-on-click="openNoReason">
+                        <div class="o_construction_kpi_icon o_construction_ico--red"><i class="fa fa-question-circle"/></div>
+                        <div class="o_construction_kpi_body">
+                            <div class="o_construction_kpi_label">No Attendance Reason <i class="fa fa-external-link o_construction_link_ico"/></div>
+                            <div class="o_construction_kpi_value" t-esc="formatInt(state.data.kpis.no_reason)"/>
+                        </div>
+                    </div>
+
+                    <div class="o_construction_kpi o_construction_kpi--link o_construction_kpi--ot" t-on-click="openOvertimeByProject">
+                        <div class="o_construction_kpi_icon o_construction_ico--purple"><i class="fa fa-clock-o"/></div>
+                        <div class="o_construction_kpi_body">
+                            <div class="o_construction_kpi_label">Overtime · by Project <i class="fa fa-table o_construction_link_ico"/></div>
+                            <div class="o_construction_kpi_value" t-esc="formatHours(state.data.kpis.total_overtime)"/>
+                            <div class="o_construction_kpi_sub">
+                                Reg <t t-esc="formatHours(state.data.kpis.total_ot_reg)"/> ·
+                                Off <t t-esc="formatHours(state.data.kpis.total_ot_off)"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="o_construction_kpi o_construction_kpi--link o_construction_kpi--ot" t-on-click="openOvertimeByEmployee">
+                        <div class="o_construction_kpi_icon o_construction_ico--purple"><i class="fa fa-hourglass-half"/></div>
+                        <div class="o_construction_kpi_body">
+                            <div class="o_construction_kpi_label">Overtime · by Employee <i class="fa fa-table o_construction_link_ico"/></div>
+                            <div class="o_construction_kpi_value" t-esc="formatHours(state.data.kpis.total_overtime)"/>
+                            <div class="o_construction_kpi_sub">
+                                Reg <t t-esc="formatHours(state.data.kpis.total_ot_reg)"/> ·
+                                Off <t t-esc="formatHours(state.data.kpis.total_ot_off)"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="o_construction_charts">
+                    <div class="o_construction_card o_construction_card--full">
+                        <h3>Attendance Trend</h3>
+                        <div class="o_construction_canvas" style="height: 320px;">
+                            <canvas t-ref="attendanceTrend"/>
+                        </div>
+                    </div>
+
+                    <div class="o_construction_card">
+                        <h3>Absence Overview</h3>
+                        <div class="o_construction_canvas" style="height: 320px;">
+                            <canvas t-ref="absenceOverview"/>
+                        </div>
+                    </div>
+
+                    <div class="o_construction_card">
+                        <h3>Absence Distribution by Project</h3>
+                        <div class="o_construction_canvas" style="height: 320px;">
+                            <canvas t-ref="absenceByProject"/>
+                        </div>
+                    </div>
+
+                    <div class="o_construction_card">
+                        <h3>Leave Distribution by Project</h3>
+                        <div class="o_construction_canvas" style="height: 320px;">
+                            <canvas t-ref="leaveDistribution"/>
+                        </div>
+                    </div>
+
+                    <div class="o_construction_card">
+                        <h3>Top 10 Employees with Highest Absences</h3>
+                        <div class="o_construction_canvas o_construction_canvas--scroll">
+                            <div class="o_construction_canvas_inner" t-att-style="'height:' + tallHeight('top_absences') + 'px'">
+                                <canvas t-ref="topAbsences"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="o_construction_card">
+                        <h3>Total Overtime by Project (reg + off)</h3>
+                        <div class="o_construction_canvas" style="height: 320px;">
+                            <canvas t-ref="overtimeByProject"/>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Management report tables -->
+                <div class="o_construction_tables">
+                    <div class="o_construction_card o_construction_card--full">
+                        <h3>Employees with Most Absences</h3>
+                        <div class="o_construction_table_wrap">
+                            <table class="table table-sm o_construction_table">
+                                <thead>
+                                    <tr>
+                                        <th>Employee</th><th>Project</th><th>Company</th>
+                                        <th class="text-end">Absent Days</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-if="!state.data.most_absences_table.length">
+                                        <td colspan="4" class="text-center text-muted">No absences in this period.</td>
+                                    </tr>
+                                    <tr t-foreach="state.data.most_absences_table" t-as="row" t-key="row_index">
+                                        <td t-esc="row.employee"/>
+                                        <td t-esc="row.project"/>
+                                        <td t-esc="row.company"/>
+                                        <td class="text-end"><span class="badge text-bg-danger" t-esc="row.days"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="o_construction_card o_construction_card--full">
+                        <h3>Employees Missing Check-Out</h3>
+                        <div class="o_construction_table_wrap">
+                            <table class="table table-sm o_construction_table">
+                                <thead>
+                                    <tr>
+                                        <th>Employee</th><th>Company</th><th>Project</th>
+                                        <th>Date</th><th>Check-In</th><th>Check-Out</th>
+                                        <th class="text-end">Duration</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-if="!state.data.missing_checkout_table.length">
+                                        <td colspan="7" class="text-center text-muted">No missing check-outs in this period.</td>
+                                    </tr>
+                                    <tr t-foreach="state.data.missing_checkout_table" t-as="row" t-key="row_index">
+                                        <td t-esc="row.employee"/>
+                                        <td t-esc="row.company"/>
+                                        <td t-esc="row.project"/>
+                                        <td t-esc="row.date"/>
+                                        <td t-esc="formatDateTime(row.check_in)"/>
+                                        <td><span class="badge text-bg-warning">Missing</span></td>
+                                        <td class="text-end" t-esc="formatHours(row.duration)"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="o_construction_card o_construction_card--full">
+                        <h3>Overtime by Project (regular vs off-day)</h3>
+                        <div class="o_construction_table_wrap">
+                            <table class="table table-sm o_construction_table">
+                                <thead>
+                                    <tr>
+                                        <th>Project</th>
+                                        <th class="text-end">Regular OT</th>
+                                        <th class="text-end">Off-day OT</th>
+                                        <th class="text-end">Total OT</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-if="!state.data.ot_project_table.length">
+                                        <td colspan="4" class="text-center text-muted">No overtime in this period.</td>
+                                    </tr>
+                                    <tr t-foreach="state.data.ot_project_table" t-as="row" t-key="row_index">
+                                        <td t-esc="row.project"/>
+                                        <td class="text-end" t-esc="formatHours(row.reg)"/>
+                                        <td class="text-end" t-esc="formatHours(row.off)"/>
+                                        <td class="text-end"><span class="badge text-bg-primary" t-esc="formatHours(row.total)"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="o_construction_card o_construction_card--full">
+                        <h3>Overtime by Employee (per project)</h3>
+                        <div class="o_construction_table_wrap">
+                            <table class="table table-sm o_construction_table">
+                                <thead>
+                                    <tr>
+                                        <th>Employee</th><th>Project</th>
+                                        <th class="text-end">Regular OT</th>
+                                        <th class="text-end">Off-day OT</th>
+                                        <th class="text-end">Total OT</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-if="!state.data.ot_employee_table.length">
+                                        <td colspan="5" class="text-center text-muted">No overtime in this period.</td>
+                                    </tr>
+                                    <tr t-foreach="state.data.ot_employee_table" t-as="row" t-key="row_index">
+                                        <td t-esc="row.employee"/>
+                                        <td t-esc="row.project"/>
+                                        <td class="text-end" t-esc="formatHours(row.reg)"/>
+                                        <td class="text-end" t-esc="formatHours(row.off)"/>
+                                        <td class="text-end"><span class="badge text-bg-primary" t-esc="formatHours(row.total)"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="o_construction_card o_construction_card--full">
+                        <h3>Employees Without Attendance Reason</h3>
+                        <p class="o_construction_hint">
+                            No badge on the biometric device, not on leave, not cancelled, not staff —
+                            likely not registered or not using the fingerprint / face system.
+                        </p>
+                        <div class="o_construction_table_wrap">
+                            <table class="table table-sm o_construction_table">
+                                <thead>
+                                    <tr>
+                                        <th>Employee</th><th>Company</th><th>Project</th>
+                                        <th>Status</th><th>Notes</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-if="!state.data.no_reason_table.length">
+                                        <td colspan="5" class="text-center text-muted">Everyone has a valid attendance reason.</td>
+                                    </tr>
+                                    <tr t-foreach="state.data.no_reason_table" t-as="row" t-key="row_index">
+                                        <td t-esc="row.employee"/>
+                                        <td t-esc="row.company"/>
+                                        <td t-esc="row.project"/>
+                                        <td><span class="badge text-bg-secondary">No biometric record</span></td>
+                                        <td t-esc="row.note or '-'"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+
+</templates>
