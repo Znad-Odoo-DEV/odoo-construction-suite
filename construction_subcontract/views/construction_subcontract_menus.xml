@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_construction_subcontract_root"
+              name="Subcontracts"
+              web_icon="construction_subcontract,static/description/icon.png"
+              sequence="36"
+              groups="group_subcontract_user"/>
+
+    <menuitem id="menu_construction_subcontract_contracts"
+              name="Contracts"
+              parent="menu_construction_subcontract_root"
+              action="action_construction_subcontract"
+              sequence="10"/>
+
+    <menuitem id="menu_construction_subcontract_items"
+              name="Bill of Quantities"
+              parent="menu_construction_subcontract_root"
+              action="action_construction_subcontract_item"
+              sequence="20"/>
+
+    <menuitem id="menu_construction_subcontract_sectors"
+              name="Sectors"
+              parent="menu_construction_subcontract_root"
+              action="action_construction_subcontract_sector"
+              sequence="30"/>
+
+    <menuitem id="menu_construction_subcontract_config"
+              name="Configuration"
+              parent="menu_construction_subcontract_root"
+              sequence="90"
+              groups="group_subcontract_manager"/>
+
+    <menuitem id="menu_construction_subcontract_config_work"
+              name="Work Categories"
+              parent="menu_construction_subcontract_config"
+              action="action_construction_subcontract_work"
+              sequence="10"/>
+
+</odoo>

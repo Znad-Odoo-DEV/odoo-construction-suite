@@ -1,0 +1,32 @@
+# -*- coding: utf-8 -*-
+{
+    'name': "Construction Subcontracts",
+    'summary': "Subcontractor agreements, their bill of quantities and what is done",
+    'description': """
+Construction Subcontracts
+=========================
+
+The agreement with a subcontractor on a project: what was contracted, at what
+rates, how much is retained, how much was advanced, and how much of it has
+actually been done.
+
+The contract owns its items and sectors, and the amounts certified are added up
+from them rather than typed.
+""",
+    'author': 'Znad-Odoo-DEV',
+    'website': 'https://github.com/Znad-Odoo-DEV/construction_project_management',
+    'category': 'Services/Project',
+    'version': '19.0.1.0.0',
+    'license': 'LGPL-3',
+    'depends': ['base', 'mail', 'project', 'account'],
+    'data': [
+        'security/construction_subcontract_groups.xml',
+        'security/ir.model.access.csv',
+        'data/construction_subcontract_sequence.xml',
+        'views/construction_subcontract_views.xml',
+        'views/construction_subcontract_sector_views.xml',
+        'views/construction_subcontract_menus.xml',
+    ],
+    'application': True,
+    'installable': True,
+}

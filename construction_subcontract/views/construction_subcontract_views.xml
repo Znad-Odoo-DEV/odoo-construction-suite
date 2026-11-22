@@ -1,0 +1,337 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ================================================ the contract -->
+
+    <record id="view_construction_subcontract_list" model="ir.ui.view">
+        <field name="name">construction.subcontract.list</field>
+        <field name="model">construction.subcontract</field>
+        <field name="arch" type="xml">
+            <list string="Subcontracts"
+                  decoration-muted="state in ('closed', 'cancelled')"
+                  decoration-info="state == 'draft'">
+                <field name="name"/>
+                <field name="description"/>
+                <field name="partner_id"/>
+                <field name="project_id"/>
+                <field name="contract_type" optional="show"/>
+                <field name="date_agreement" optional="show"/>
+                <field name="item_count" string="Items" optional="hide"/>
+                <field name="amount_untaxed" sum="Contract" optional="show"/>
+                <field name="amount_certified" sum="Certified" optional="show"/>
+                <field name="percent_certified" widget="percentage" optional="show"/>
+                <field name="amount_total" sum="Total" optional="hide"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'running'"
+                       decoration-info="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_construction_subcontract_form" model="ir.ui.view">
+        <field name="name">construction.subcontract.form</field>
+        <field name="model">construction.subcontract</field>
+        <field name="arch" type="xml">
+            <form string="Subcontract">
+                <header>
+                    <button name="action_approve" type="object" string="Approve"
+                            class="btn-primary" invisible="state != 'draft'"
+                            groups="construction_subcontract.group_subcontract_manager"/>
+                    <button name="action_start" type="object" string="Start"
+                            class="btn-primary" invisible="state != 'approved'"/>
+                    <button name="action_close" type="object" string="Close"
+                            invisible="state != 'running'"/>
+                    <button name="action_reset_to_draft" type="object"
+                            string="Reset to Draft"
+                            invisible="state in ('draft', 'closed')"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state in ('cancelled', 'closed')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,approved,running,closed"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Cancelled" bg_color="text-bg-secondary"
+                            invisible="state != 'cancelled'"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_items" type="object"
+                                class="oe_stat_button" icon="fa-list-ul">
+                            <field name="item_count" widget="statinfo" string="Items"/>
+                        </button>
+                        <button name="action_open_sectors" type="object"
+                                class="oe_stat_button" icon="fa-tasks">
+                            <div class="o_stat_info">
+                                <field name="percent_certified" widget="percentage"
+                                       class="o_stat_value"/>
+                                <span class="o_stat_text">Certified</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <span class="o_form_label">Contract</span>
+                        <h1><field name="name" readonly="1"/></h1>
+                        <field name="description" placeholder="What the contract is for"
+                               readonly="state not in ('draft', 'approved')"/>
+                    </div>
+                    <group>
+                        <group string="Who and where">
+                            <field name="partner_id" readonly="state != 'draft'"
+                                   options="{'no_quick_create': True}"/>
+                            <field name="project_id" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company"
+                                   readonly="state != 'draft'"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group string="What kind">
+                            <field name="scope"/>
+                            <field name="contract_type"/>
+                            <field name="date_agreement"/>
+                            <field name="quotation_ref"/>
+                        </group>
+                    </group>
+                    <group string="Scope">
+                        <field name="scope_description" nolabel="1"
+                               placeholder="The work this contract covers."/>
+                    </group>
+                    <notebook>
+                        <page string="Bill of Quantities" name="items">
+                            <field name="item_ids"
+                                   readonly="state not in ('draft', 'approved')">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="reference"/>
+                                    <field name="name"/>
+                                    <field name="unit"/>
+                                    <field name="quantity"/>
+                                    <field name="unit_price"/>
+                                    <field name="amount" sum="Contract Amount"/>
+                                    <field name="account_id" optional="hide"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right">
+                                <field name="amount_certified" widget="monetary"/>
+                                <field name="amount_remaining" widget="monetary"/>
+                                <field name="amount_untaxed" widget="monetary"/>
+                                <field name="amount_tax" widget="monetary"
+                                       invisible="not vat_applicable"/>
+                                <div class="oe_subtotal_footer_separator">
+                                    <label for="amount_total"/>
+                                </div>
+                                <field name="amount_total" nolabel="1"
+                                       class="oe_subtotal_footer_separator"
+                                       widget="monetary"/>
+                            </group>
+                        </page>
+                        <page string="Payment Terms" name="terms">
+                            <group>
+                                <group string="Retention">
+                                    <field name="has_retention"/>
+                                    <field name="retention_percent"
+                                           invisible="not has_retention"/>
+                                    <field name="has_warranty_retention"
+                                           invisible="not has_retention"/>
+                                </group>
+                                <group string="Advance">
+                                    <field name="has_advance"/>
+                                    <field name="advance_amount" widget="monetary"
+                                           invisible="not has_advance"/>
+                                    <field name="advance_recovery_percent"
+                                           invisible="not has_advance"/>
+                                </group>
+                                <group string="Progress">
+                                    <field name="on_progressive"/>
+                                    <field name="progressive_percent"
+                                           invisible="not on_progressive"/>
+                                </group>
+                                <group string="Tax and penalties">
+                                    <field name="vat_applicable"/>
+                                    <field name="vat_percent"
+                                           invisible="not vat_applicable"/>
+                                    <field name="penalty_amount" widget="monetary"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_construction_subcontract_search" model="ir.ui.view">
+        <field name="name">construction.subcontract.search</field>
+        <field name="model">construction.subcontract</field>
+        <field name="arch" type="xml">
+            <search string="Subcontracts">
+                <field name="name"/>
+                <field name="description"/>
+                <field name="partner_id"/>
+                <field name="project_id"/>
+                <separator/>
+                <filter name="running" string="In Progress"
+                        domain="[('state', '=', 'running')]"/>
+                <filter name="open" string="Not Closed"
+                        domain="[('state', 'not in', ('closed', 'cancelled'))]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="by_partner" string="Subcontractor" domain="[]"
+                            context="{'group_by': 'partner_id'}"/>
+                    <filter name="by_project" string="Project" domain="[]"
+                            context="{'group_by': 'project_id'}"/>
+                    <filter name="by_state" string="Status" domain="[]"
+                            context="{'group_by': 'state'}"/>
+                    <filter name="by_type" string="Type" domain="[]"
+                            context="{'group_by': 'contract_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_construction_subcontract" model="ir.actions.act_window">
+        <field name="name">Subcontracts</field>
+        <field name="res_model">construction.subcontract</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Record a subcontract</p>
+            <p>
+                What was agreed with a subcontractor on a project, and the rates
+                the work is certified at.
+            </p>
+        </field>
+    </record>
+
+    <!-- ================================================ the items -->
+
+    <record id="view_construction_subcontract_item_list" model="ir.ui.view">
+        <field name="name">construction.subcontract.item.list</field>
+        <field name="model">construction.subcontract.item</field>
+        <field name="arch" type="xml">
+            <list string="Bill of Quantities">
+                <field name="contract_id" optional="show"/>
+                <field name="reference"/>
+                <field name="name"/>
+                <field name="project_id" optional="hide"/>
+                <field name="partner_id" optional="hide"/>
+                <field name="unit"/>
+                <field name="quantity"/>
+                <field name="unit_price"/>
+                <field name="amount" sum="Amount"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_construction_subcontract_item_form" model="ir.ui.view">
+        <field name="name">construction.subcontract.item.form</field>
+        <field name="model">construction.subcontract.item</field>
+        <field name="arch" type="xml">
+            <form string="Item">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="contract_id"/>
+                            <field name="reference"/>
+                            <field name="name"/>
+                            <field name="product_id"/>
+                        </group>
+                        <group>
+                            <field name="unit"/>
+                            <field name="quantity"/>
+                            <field name="unit_price"/>
+                            <field name="amount"/>
+                            <field name="account_id"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <group string="Scope Description">
+                        <field name="scope_description" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_construction_subcontract_item_search" model="ir.ui.view">
+        <field name="name">construction.subcontract.item.search</field>
+        <field name="model">construction.subcontract.item</field>
+        <field name="arch" type="xml">
+            <search string="Items">
+                <field name="name"/>
+                <field name="reference"/>
+                <field name="contract_id"/>
+                <field name="project_id"/>
+                <field name="partner_id"/>
+                <group>
+                    <filter name="by_contract" string="Contract" domain="[]"
+                            context="{'group_by': 'contract_id'}"/>
+                    <filter name="by_project" string="Project" domain="[]"
+                            context="{'group_by': 'project_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_construction_subcontract_item" model="ir.actions.act_window">
+        <field name="name">Bill of Quantities</field>
+        <field name="res_model">construction.subcontract.item</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'search_default_by_contract': 1}</field>
+    </record>
+
+    <record id="view_construction_subcontract_kanban" model="ir.ui.view">
+        <field name="name">construction.subcontract.kanban</field>
+        <field name="model">construction.subcontract</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" quick_create="false" sample="1">
+                <field name="state"/>
+                <field name="currency_id"/>
+                <progressbar field="state"
+                             colors='{"running": "success", "closed": "muted",
+                                      "cancelled": "danger", "approved": "info",
+                                      "draft": "200"}'/>
+                <templates>
+                    <t t-name="card"
+                       t-att-class="['closed', 'cancelled'].includes(record.state.raw_value) ? 'opacity-50' : ''">
+                        <main>
+                            <field name="name" class="fw-bold fs-6"/>
+                            <field name="partner_id" class="d-block"
+                                   options="{'no_open': True}"/>
+                            <field name="description" class="text-muted text-truncate d-block"/>
+                            <field name="project_id" class="text-muted d-block"
+                                   options="{'no_open': True}"/>
+                            <div class="mt-2 d-flex justify-content-between">
+                                <span class="text-muted">Contract</span>
+                                <field name="amount_total" widget="monetary" class="fw-bold"/>
+                            </div>
+                            <div class="d-flex justify-content-between"
+                                 invisible="not amount_certified">
+                                <span class="text-muted">Certified</span>
+                                <field name="amount_certified" widget="monetary"/>
+                            </div>
+                            <!--
+                              What is left to run, which is the number somebody
+                              opening a list of contracts is looking for.
+                            -->
+                            <div class="d-flex justify-content-between"
+                                 invisible="not amount_remaining">
+                                <span class="text-muted">Remaining</span>
+                                <field name="amount_remaining" widget="monetary"
+                                       class="fw-bold text-primary"/>
+                            </div>
+                            <footer class="pt-1 d-flex justify-content-between">
+                                <field name="date_agreement" widget="date" class="text-muted small"/>
+                                <field name="activity_ids" widget="kanban_activity"/>
+                            </footer>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ================================================ work categories -->
+
+    <record id="view_construction_subcontract_work_list" model="ir.ui.view">
+        <field name="name">construction.subcontract.work.list</field>
+        <field name="model">construction.subcontract.work</field>
+        <field name="arch" type="xml">
+            <list string="Work Categories" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="description"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_construction_subcontract_work" model="ir.actions.act_window">
+        <field name="name">Work Categories</field>
+        <field name="res_model">construction.subcontract.work</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Name the kinds of work</p>
+            <p>
+                What a sector of an item is: blockwork, plaster, second fix.
+                A certificate says how much of which.
+            </p>
+        </field>
+    </record>
+
+    <!-- ================================================ sectors -->
+
+    <record id="view_construction_subcontract_sector_list" model="ir.ui.view">
+        <field name="name">construction.subcontract.sector.list</field>
+        <field name="model">construction.subcontract.sector</field>
+        <field name="arch" type="xml">
+            <list string="Sectors">
+                <field name="contract_id" optional="show"/>
+                <field name="item_id" optional="show"/>
+                <field name="reference" optional="hide"/>
+                <field name="name"/>
+                <field name="work_id" optional="show"/>
+                <field name="unit" optional="hide"/>
+                <field name="quantity" sum="Quantity"/>
+                <field name="quantity_certified" sum="Certified"/>
+                <field name="quantity_remaining" sum="Remaining" optional="show"/>
+                <field name="percent_done" widget="percentage" optional="show"/>
+                <field name="unit_price" optional="hide"/>
+                <field name="amount" sum="Amount" optional="show"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_construction_subcontract_sector_form" model="ir.ui.view">
+        <field name="name">construction.subcontract.sector.form</field>
+        <field name="model">construction.subcontract.sector</field>
+        <field name="arch" type="xml">
+            <form string="Sector">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="item_id"/>
+                            <field name="contract_id" readonly="1"/>
+                            <field name="reference"/>
+                            <field name="name"/>
+                            <field name="work_id"/>
+                        </group>
+                        <group>
+                            <field name="unit" readonly="1"/>
+                            <field name="quantity"/>
+                            <field name="unit_price"/>
+                            <field name="factor"/>
+                            <field name="amount"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Certified">
+                            <field name="quantity_certified"/>
+                            <field name="quantity_remaining"/>
+                            <field name="percent_done" widget="percentage"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_construction_subcontract_sector_search" model="ir.ui.view">
+        <field name="name">construction.subcontract.sector.search</field>
+        <field name="model">construction.subcontract.sector</field>
+        <field name="arch" type="xml">
+            <search string="Sectors">
+                <field name="name"/>
+                <field name="reference"/>
+                <field name="item_id"/>
+                <field name="contract_id"/>
+                <field name="work_id"/>
+                <field name="project_id"/>
+                <separator/>
+                <filter name="unfinished" string="Not Fully Certified"
+                        domain="[('quantity_remaining', '&gt;', 0)]"/>
+                <group>
+                    <filter name="by_contract" string="Contract" domain="[]"
+                            context="{'group_by': 'contract_id'}"/>
+                    <filter name="by_item" string="Item" domain="[]"
+                            context="{'group_by': 'item_id'}"/>
+                    <filter name="by_work" string="Work" domain="[]"
+                            context="{'group_by': 'work_id'}"/>
+                    <filter name="by_project" string="Project" domain="[]"
+                            context="{'group_by': 'project_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_construction_subcontract_sector" model="ir.actions.act_window">
+        <field name="name">Sectors</field>
+        <field name="res_model">construction.subcontract.sector</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_by_contract': 1}</field>
+    </record>
+
+    <!-- the sectors, on the item form -->
+
+    <record id="view_construction_subcontract_item_form_sectors" model="ir.ui.view">
+        <field name="name">construction.subcontract.item.form.sectors</field>
+        <field name="model">construction.subcontract.item</field>
+        <field name="inherit_id" ref="view_construction_subcontract_item_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <notebook>
+                    <page string="Sectors" name="sectors">
+                        <field name="sector_ids">
+                            <list editable="bottom">
+                                <field name="sequence" widget="handle"/>
+                                <field name="reference"/>
+                                <field name="name"/>
+                                <field name="work_id"/>
+                                <field name="quantity" sum="Quantity"/>
+                                <field name="unit_price"/>
+                                <field name="factor" optional="hide"/>
+                                <field name="amount" sum="Amount"/>
+                                <field name="quantity_certified" readonly="1"/>
+                                <field name="currency_id" column_invisible="True"/>
+                            </list>
+                        </field>
+                        <group class="oe_subtotal_footer oe_right">
+                            <field name="quantity_in_sectors"/>
+                            <field name="quantity" string="Item Quantity"/>
+                        </group>
+                        <div class="alert alert-warning" role="alert"
+                             invisible="quantity_in_sectors == quantity">
+                            The sectors do not add up to the item's quantity.
+                        </div>
+                    </page>
+                </notebook>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
