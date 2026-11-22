@@ -1,0 +1,45 @@
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.construction.attendance</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <!-- Declared explicitly so that updating the module re-enables the view. -->
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Construction Attendance" string="Construction Attendance" name="construction_attendance">
+                    <block title="BioCloud API" name="construction_att_api">
+                        <setting string="API URL" help="BioCloud endpoint used to fetch punches.">
+                            <field name="construction_att_api_url"/>
+                        </setting>
+                        <setting string="API Token" help="Authentication token sent with each request.">
+                            <field name="construction_att_api_token" password="True"/>
+                        </setting>
+                        <setting string="Site Timezone" help="Day boundaries, lunch break and off days are worked out in this timezone. Empty: the company's timezone.">
+                            <field name="construction_att_site_tz"/>
+                        </setting>
+                        <setting string="Timeout" help="Request timeout in seconds.">
+                            <field name="construction_att_api_timeout"/>
+                        </setting>
+                        <setting string="Fetch Batch Size" help="Days requested per API call when syncing.">
+                            <field name="construction_att_fetch_batch_days"/>
+                        </setting>
+                        <setting string="Scheduled Sync Window"
+                                 help="Days back the hourly sync refreshes, today included. Replay older days from the Sync button on the day itself.">
+                            <field name="construction_att_fetch_days_back"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_construction_attendance_config" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <!-- 19.0 dropped the 'inline' target; settings actions now use the
+             default 'current' window, like every core Settings action. -->
+        <field name="context">{'module': 'construction_attendance'}</field>
+    </record>
+</odoo>

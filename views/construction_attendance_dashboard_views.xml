@@ -1,0 +1,9 @@
+<odoo>
+
+    <!-- Interactive OWL analytics dashboard (client action). -->
+    <record id="action_construction_attendance_dashboard_owl" model="ir.actions.client">
+        <field name="name">Attendance Dashboard</field>
+        <field name="tag">construction_attendance_dashboard</field>
+    </record>
+
+</odoo>

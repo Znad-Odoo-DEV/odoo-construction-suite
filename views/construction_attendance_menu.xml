@@ -1,0 +1,76 @@
+<odoo>
+
+    <!-- ============================================================ -->
+    <!-- Root application menu -->
+    <!-- ============================================================ -->
+    <menuitem id="menu_construction_attendance_root"
+              name="Attendance"
+              sequence="90"
+              web_icon="construction_attendance,static/description/icon.png"/>
+
+    <!-- ============================================================ -->
+    <!-- Dashboard -->
+    <!-- ============================================================ -->
+    <menuitem id="menu_construction_attendance_dashboard"
+              name="Dashboard"
+              parent="menu_construction_attendance_root"
+              action="action_construction_attendance_dashboard_owl"
+              sequence="5"/>
+
+    <!-- ============================================================ -->
+    <!-- Operations -->
+    <!-- ============================================================ -->
+    <menuitem id="menu_construction_attendance_operations"
+              name="Operations"
+              parent="menu_construction_attendance_root"
+              sequence="10"/>
+    <menuitem id="menu_construction_attendance_daily"
+              name="Daily Attendance"
+              parent="menu_construction_attendance_operations"
+              action="action_construction_attendance"
+              sequence="10"/>
+    <!-- Monthly labour attendance sheet, defined in construction_payroll. -->
+    <menuitem id="menu_construction_attendance_monthly_sheet"
+              name="Attendance Per Month"
+              parent="menu_construction_attendance_operations"
+              action="construction_payroll.action_construction_attendance_sheet"
+              sequence="20"/>
+
+    <!-- ============================================================ -->
+    <!-- Reporting -->
+    <!-- ============================================================ -->
+    <menuitem id="menu_construction_attendance_reporting"
+              name="Reporting"
+              parent="menu_construction_attendance_root"
+              sequence="50"/>
+    <menuitem id="menu_construction_attendance_analysis"
+              name="Attendance Analysis"
+              parent="menu_construction_attendance_reporting"
+              action="action_construction_attendance_line_report"
+              sequence="10"/>
+    <!-- Legacy kanban overview, kept reachable for backward compatibility. -->
+    <menuitem id="menu_construction_attendance_overview"
+              name="Daily Overview"
+              parent="menu_construction_attendance_reporting"
+              action="action_construction_attendance_dashboard"
+              sequence="20"/>
+
+    <!-- ============================================================ -->
+    <!-- Configuration -->
+    <!-- ============================================================ -->
+    <menuitem id="menu_construction_attendance_config"
+              name="Configuration"
+              parent="menu_construction_attendance_root"
+              sequence="90"/>
+    <menuitem id="menu_construction_attendance_machine"
+              name="Attendance Machines"
+              parent="menu_construction_attendance_config"
+              action="action_construction_attendance_machine"
+              sequence="10"/>
+    <menuitem id="menu_construction_attendance_settings"
+              name="Settings"
+              parent="menu_construction_attendance_config"
+              action="action_construction_attendance_config"
+              sequence="20"/>
+
+</odoo>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_hr_leave_type_form_construction_attendance" model="ir.ui.view">
+        <field name="name">hr.leave.type.form.construction.attendance</field>
+        <field name="model">hr.leave.type</field>
+        <field name="inherit_id" ref="hr_holidays.edit_holiday_status_form"/>
+        <field name="arch" type="xml">
+            <!-- Beside the approval it belongs to. Anchored on the group and
+                 on the field: a field name alone does not say which node. -->
+            <xpath expr="//group[@name='leave_validation']/field[@name='leave_validation_type']"
+                   position="after">
+                <field name="construction_first_approval_template_id"
+                       invisible="leave_validation_type == 'no_validation'"
+                       options="{'no_create': True}"
+                       placeholder="No email: approved at once"/>
+                <field name="construction_second_approval_template_id"
+                       invisible="leave_validation_type != 'both'"
+                       options="{'no_create': True}"
+                       placeholder="No email: approved at once"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

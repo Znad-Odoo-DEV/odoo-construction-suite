@@ -1,0 +1,109 @@
+<odoo>
+
+    <!-- Search -->
+    <record id="view_construction_attendance_machine_search" model="ir.ui.view">
+        <field name="name">construction.attendance.machine.search</field>
+        <field name="model">construction.attendance.machine</field>
+        <field name="arch" type="xml">
+            <search string="Attendance Machines">
+                <field name="machine_id"/>
+                <field name="project_id"/>
+                <filter name="unassigned" string="Unassigned Project" domain="[('project_id', '=', False)]"/>
+                <separator/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_project" string="Project" context="{'group_by': 'project_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- List -->
+    <record id="view_construction_attendance_machine_list" model="ir.ui.view">
+        <field name="name">construction.attendance.machine.list</field>
+        <field name="model">construction.attendance.machine</field>
+        <field name="arch" type="xml">
+            <list string="Attendance Machines" editable="bottom" default_order="machine_id">
+                <field name="machine_id"/>
+                <field name="project_id"/>
+                <field name="note" optional="show"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form -->
+    <record id="view_construction_attendance_machine_form" model="ir.ui.view">
+        <field name="name">construction.attendance.machine.form</field>
+        <field name="model">construction.attendance.machine</field>
+        <field name="arch" type="xml">
+            <form string="Attendance Machine">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <div class="oe_title">
+                        <label for="machine_id" string="Machine ID"/>
+                        <h1>
+                            <field name="machine_id" placeholder="e.g. ABC1234567890"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="project_id"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <group string="Notes">
+                        <field name="note" nolabel="1" placeholder="Location, model, or any relevant note..."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Kanban -->
+    <record id="view_construction_attendance_machine_kanban" model="ir.ui.view">
+        <field name="name">construction.attendance.machine.kanban</field>
+        <field name="model">construction.attendance.machine</field>
+        <field name="arch" type="xml">
+            <kanban default_order="machine_id">
+                <field name="machine_id"/>
+                <field name="project_id"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="o_kanban_record_top">
+                            <div class="o_kanban_record_headings">
+                                <strong class="o_kanban_record_title">
+                                    <i class="fa fa-clock-o me-1" role="img" aria-label="Machine"/>
+                                    <field name="machine_id"/>
+                                </strong>
+                            </div>
+                        </div>
+                        <div class="o_kanban_record_body">
+                            <field name="project_id"/>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_construction_attendance_machine" model="ir.actions.act_window">
+        <field name="name">Attendance Machines</field>
+        <field name="res_model">construction.attendance.machine</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="view_construction_attendance_machine_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Add your first attendance machine
+            </p>
+            <p>
+                Map each biometric device (by its serial number) to a project.
+                Punches from a machine are then linked to the right project
+                automatically.
+            </p>
+        </field>
+    </record>
+
+</odoo>
