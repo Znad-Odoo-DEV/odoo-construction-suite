@@ -1,0 +1,64 @@
+<odoo>
+    <data noupdate="0">
+
+        <!-- ============================================================ -->
+        <!-- Application category -->
+        <!-- ============================================================ -->
+        <record id="module_category_construction_attendance" model="ir.module.category">
+            <field name="name">Construction Attendance</field>
+            <field name="description">Access rights for the Construction Attendance application.</field>
+            <field name="sequence">20</field>
+        </record>
+
+        <!-- ============================================================ -->
+        <!-- Security groups                                              -->
+        <!--                                                              -->
+        <!-- The link to the category above is NOT declared here. 19.0    -->
+        <!-- took ir.module.category off res.groups and put a             -->
+        <!-- res.groups.privilege in between, and 18.0 has no such model; -->
+        <!-- a manifest is read with ast.literal_eval, so it cannot pick  -->
+        <!-- a different file per series either. The link is made from    -->
+        <!-- Python instead - see link_groups_to_category in              -->
+        <!-- construction_payroll/models/utils.py - which is free to look at what  -->
+        <!-- the running series actually has. It only decides the heading -->
+        <!-- these checkboxes sit under on the user form.                 -->
+        <!-- ============================================================ -->
+        <record id="group_construction_time_keeper" model="res.groups">
+            <field name="name">Time Keeper</field>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <record id="group_construction_hr_admin" model="res.groups">
+            <field name="name">Construction HR Admin</field>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <!-- ============================================================ -->
+        <!-- Record rules on construction.attendance.line                          -->
+        <!--                                                              -->
+        <!-- Group rules are OR-combined per user. Staff records match    -->
+        <!-- only the HR Admin rule, so time keepers never see them.      -->
+        <!-- ============================================================ -->
+
+        <!-- Time keepers see the lines of the companies they are granted access
+             to (the active companies), never the staff records. Assign a company
+             to the user and their time keeper sees it automatically. -->
+        <record id="rule_attendance_line_construction_time_keeper" model="ir.rule">
+            <field name="name">Attendance Line: Time Keeper (own companies, non-staff)</field>
+            <field name="model_id" ref="model_construction_attendance_line"/>
+            <field name="groups" eval="[(4, ref('group_construction_time_keeper'))]"/>
+            <field name="domain_force">
+                [('company_id', 'in', company_ids), ('staff', '=', False)]
+            </field>
+        </record>
+
+        <!-- HR Admin: full visibility, including staff records -->
+        <record id="rule_attendance_line_hr_admin" model="ir.rule">
+            <field name="name">Attendance Line: HR Admin (all records)</field>
+            <field name="model_id" ref="model_construction_attendance_line"/>
+            <field name="groups" eval="[(4, ref('group_construction_hr_admin'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+    </data>
+</odoo>
