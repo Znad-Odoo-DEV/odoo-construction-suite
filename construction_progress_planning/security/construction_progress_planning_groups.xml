@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+
+        <!--
+          One application, one set of roles. The subcontracts were built before
+          the rest and carry groups of their own; leaving them separate means a
+          project manager can see the bill, the programme and the measurements
+          and then be told they are not allowed to look at the contract that
+          buys the work - which is the same job.
+
+          So the application's roles imply the subcontract ones. The subcontract
+          groups are not deleted and not emptied: a site that installs
+          construction_subcontract on its own still has them, and uninstalling this
+          module leaves them exactly as they were.
+        -->
+
+        <record id="construction_project.group_project_reader" model="res.groups">
+            <field name="implied_ids"
+                   eval="[Command.link(ref('construction_subcontract.group_subcontract_user'))]"/>
+        </record>
+
+        <record id="construction_project.group_project_manager" model="res.groups">
+            <field name="implied_ids"
+                   eval="[Command.link(ref('construction_subcontract.group_subcontract_manager'))]"/>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+      One application. The subcontract module has a top-level menu of its own;
+      letting it stay there would give the office two construction
+      applications side by side, one of which cannot see the bill.
+
+      So the subcontract menus move under Progress and Planning, into the
+      Subcontracts section construction_project leaves empty for them. Their
+      own root is not deleted - deleting a menu another module owns is how an upgrade
+      breaks - it is emptied of its parent and switched off, so uninstalling
+      this module gives it back.
+    -->
+
+    <record id="construction_subcontract.menu_construction_subcontract_root" model="ir.ui.menu">
+        <field name="active" eval="False"/>
+    </record>
+
+    <record id="construction_subcontract.menu_construction_subcontract_contracts" model="ir.ui.menu">
+        <field name="parent_id" ref="construction_project.menu_construction_procurement_root"/>
+        <field name="sequence">10</field>
+    </record>
+
+    <record id="construction_subcontract.menu_construction_subcontract_items" model="ir.ui.menu">
+        <field name="parent_id" ref="construction_project.menu_construction_procurement_root"/>
+        <field name="name">Subcontract Items</field>
+        <field name="sequence">20</field>
+    </record>
+
+    <record id="construction_subcontract.menu_construction_subcontract_sectors" model="ir.ui.menu">
+        <field name="parent_id" ref="construction_project.menu_construction_procurement_root"/>
+        <field name="sequence">30</field>
+    </record>
+
+    <record id="construction_subcontract.menu_construction_subcontract_config_work" model="ir.ui.menu">
+        <field name="parent_id" ref="construction_project.menu_construction_project_config"/>
+        <field name="sequence">30</field>
+    </record>
+
+    <record id="construction_subcontract.menu_construction_subcontract_config" model="ir.ui.menu">
+        <field name="active" eval="False"/>
+    </record>
+
+</odoo>
