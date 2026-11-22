@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_construction_subcontract_order_list" model="ir.ui.view">
+        <field name="name">construction.subcontract.order.list</field>
+        <field name="model">construction.subcontract.order</field>
+        <field name="arch" type="xml">
+            <list string="Subcontract Orders"
+                  decoration-muted="state == 'cancelled'"
+                  decoration-bf="state == 'approved'">
+                <field name="name"/>
+                <field name="description"/>
+                <field name="partner_id"/>
+                <field name="project_id"/>
+                <field name="contract_id" optional="show"/>
+                <field name="date"/>
+                <field name="purchase_order_id" optional="show"/>
+                <field name="amount_ordered" sum="Ordered"/>
+                <field name="amount_purchased" optional="hide"/>
+                <field name="certificate_count" string="Certificates"
+                       optional="hide"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="company_id" groups="base.group_multi_company"
+                       optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'approved'"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state == 'to_approve'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_construction_subcontract_order_form" model="ir.ui.view">
+        <field name="name">construction.subcontract.order.form</field>
+        <field name="model">construction.subcontract.order</field>
+        <field name="arch" type="xml">
+            <form string="Subcontract Order">
+                <header>
+                    <button name="action_send_for_lpo" type="object"
+                            string="Send for LPO" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_approve_lpo" type="object"
+                            string="Approve LPO" class="btn-primary"
+                            invisible="state != 'to_approve'"
+                            groups="construction_subcontract.group_subcontract_manager"
+                            confirm="Approving this makes the purchase order from the contract items, once. Continue?"/>
+                    <button name="action_reset_to_draft" type="object"
+                            string="Reset to Draft"
+                            invisible="state == 'draft'"
+                            groups="construction_subcontract.group_subcontract_manager"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state == 'cancelled'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,to_approve,approved"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Cancelled"
+                            bg_color="text-bg-danger"
+                            invisible="state != 'cancelled'"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_purchase_order" type="object"
+                                class="oe_stat_button" icon="fa-shopping-cart"
+                                invisible="not purchase_order_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Purchase</span>
+                                <span class="o_stat_text">Order</span>
+                            </div>
+                        </button>
+                        <button name="action_open_certificates" type="object"
+                                class="oe_stat_button" icon="fa-file-text-o"
+                                invisible="certificate_count == 0">
+                            <field name="certificate_count" widget="statinfo"
+                                   string="Certificates"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <span class="o_form_label">Subcontract Order</span>
+                        <h1><field name="name" readonly="1"/></h1>
+                        <field name="description"
+                               placeholder="What is being ordered"
+                               readonly="state not in ('draft', 'to_approve')"/>
+                    </div>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="contract_id">
+                        This order is not called off any subcontract, so there
+                        are no agreed rates behind it and no items to put on a
+                        purchase order.
+                    </div>
+                    <group>
+                        <group string="Called off">
+                            <field name="contract_id"
+                                   readonly="state != 'draft'"
+                                   options="{'no_quick_create': True}"/>
+                            <field name="project_id"
+                                   readonly="state != 'draft'"
+                                   options="{'no_create': True}"/>
+                            <field name="partner_id"
+                                   readonly="state != 'draft'"
+                                   widget="res_partner_many2one"/>
+                            <field name="company_id"
+                                   groups="base.group_multi_company"
+                                   readonly="state != 'draft'"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group string="What it is worth">
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="quotation_ref"
+                                   readonly="state != 'draft'"/>
+                            <field name="amount_ordered" widget="monetary"/>
+                            <field name="purchase_order_id" readonly="1"
+                                   invisible="not purchase_order_id"/>
+                            <field name="amount_purchased" widget="monetary"
+                                   readonly="1"
+                                   invisible="not purchase_order_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Contract Items" name="items"
+                              invisible="not contract_id">
+                            <field name="contract_item_ids" readonly="1">
+                                <list>
+                                    <field name="reference"/>
+                                    <field name="name"/>
+                                    <field name="unit"/>
+                                    <field name="quantity"/>
+                                    <field name="unit_price"/>
+                                    <field name="amount" sum="Contract"/>
+                                    <field name="currency_id"
+                                           column_invisible="True"/>
+                                </list>
+                            </field>
+                            <div class="text-muted mt-2">
+                                Read from the contract, not copied onto the
+                                order. Approving puts these on the purchase
+                                order, with the project's analytic account
+                                against each line.
+                            </div>
+                        </page>
+                        <page string="Notes" name="note">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_construction_subcontract_order_search" model="ir.ui.view">
+        <field name="name">construction.subcontract.order.search</field>
+        <field name="model">construction.subcontract.order</field>
+        <field name="arch" type="xml">
+            <search string="Subcontract Orders">
+                <field name="name"/>
+                <field name="description"/>
+                <field name="partner_id"/>
+                <field name="project_id"/>
+                <field name="contract_id"/>
+                <field name="purchase_order_id"/>
+                <separator/>
+                <filter name="to_approve" string="Waiting for LPO"
+                        domain="[('state', '=', 'to_approve')]"/>
+                <filter name="approved" string="Approved"
+                        domain="[('state', '=', 'approved')]"/>
+                <filter name="no_contract" string="No Subcontract"
+                        domain="[('contract_id', '=', False)]"/>
+                <filter name="no_purchase" string="No Purchase Order"
+                        domain="[('purchase_order_id', '=', False)]"/>
+                <separator/>
+                <filter name="archived" string="Archived"
+                        domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="by_project" string="Project" domain="[]"
+                            context="{'group_by': 'project_id'}"/>
+                    <filter name="by_partner" string="Subcontractor" domain="[]"
+                            context="{'group_by': 'partner_id'}"/>
+                    <filter name="by_contract" string="Subcontract" domain="[]"
+                            context="{'group_by': 'contract_id'}"/>
+                    <filter name="by_state" string="Status" domain="[]"
+                            context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_construction_subcontract_order" model="ir.actions.act_window">
+        <field name="name">Subcontract Orders</field>
+        <field name="res_model">construction.subcontract.order</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'search_default_by_project': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Call off an order</p>
+            <p>
+                A subcontract is the framework and the agreed rates. An order
+                is one call-off against it, and one purchase order. Approving
+                the LPO makes that purchase order from the contract's own
+                items.
+            </p>
+        </field>
+    </record>
+
+    <!-- the contract, told about its call-offs -->
+    <record id="view_construction_subcontract_form_orders" model="ir.ui.view">
+        <field name="name">construction.subcontract.form.orders</field>
+        <field name="model">construction.subcontract</field>
+        <field name="inherit_id" ref="construction_subcontract.view_construction_subcontract_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_orders" type="object"
+                        class="oe_stat_button" icon="fa-shopping-cart"
+                        invisible="order_count == 0">
+                    <field name="order_count" widget="statinfo" string="Orders"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- the certificate, told which call-off it claims against -->
+    <record id="view_construction_request_form_order" model="ir.ui.view">
+        <field name="name">construction.request.form.order</field>
+        <field name="model">construction.request</field>
+        <field name="inherit_id"
+               ref="construction_requests_subcontract.view_construction_request_form_subcontract"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='contract_id']" position="after">
+                <field name="subcontract_order_id"
+                       domain="[('contract_id', '=', contract_id)]"
+                       options="{'no_quick_create': True}"
+                       readonly="state != 'draft'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <menuitem id="menu_construction_subcontract_order"
+              name="Orders"
+              parent="construction_project.menu_construction_procurement_root"
+              action="action_construction_subcontract_order"
+              sequence="15"/>
+
+    <record id="view_construction_subcontract_order_kanban" model="ir.ui.view">
+        <field name="name">construction.subcontract.order.kanban</field>
+        <field name="model">construction.subcontract.order</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" quick_create="false" sample="1">
+                <field name="state"/>
+                <field name="currency_id"/>
+                <templates>
+                    <t t-name="card">
+                        <main>
+                            <field name="name" class="fw-bold fs-6"/>
+                            <field name="partner_id" class="d-block"
+                                   options="{'no_open': True}"/>
+                            <field name="description" class="text-muted text-truncate d-block"/>
+                            <field name="project_id" class="text-muted d-block"
+                                   options="{'no_open': True}"/>
+                            <div class="mt-2 d-flex justify-content-between">
+                                <span class="text-muted">Ordered</span>
+                                <field name="amount_ordered" widget="monetary" class="fw-bold"/>
+                            </div>
+                            <div class="d-flex justify-content-between"
+                                 invisible="not amount_certified">
+                                <span class="text-muted">Certified</span>
+                                <field name="amount_certified" widget="monetary"/>
+                            </div>
+                            <footer class="pt-1">
+                                <field name="activity_ids" widget="kanban_activity"/>
+                            </footer>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+</odoo>

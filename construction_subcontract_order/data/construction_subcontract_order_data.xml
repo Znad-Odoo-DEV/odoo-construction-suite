@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_construction_subcontract_order" model="ir.sequence">
+            <field name="name">Subcontract Order</field>
+            <field name="code">construction.subcontract.order</field>
+            <field name="prefix">SCO/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>

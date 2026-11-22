@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_construction_subcontract_order_user,construction.subcontract.order user,model_construction_subcontract_order,construction_subcontract.group_subcontract_user,1,1,1,0
+access_construction_subcontract_order_manager,construction.subcontract.order manager,model_construction_subcontract_order,construction_subcontract.group_subcontract_manager,1,1,1,1
