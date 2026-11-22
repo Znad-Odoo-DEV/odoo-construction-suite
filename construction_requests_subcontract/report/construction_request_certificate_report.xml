@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+      The site payment certificate.
+
+      It is laid out from what the records hold: the contract, the
+      subcontractor, the measured lines and the computed money.
+
+      What a subcontractor is being asked to agree to is the deduction, so the
+      deductions are itemised rather than netted: work done, what is held
+      back, what is recovered against the advance, any penalty and its reason,
+      the VAT, and the net. A certificate that shows only a net is a
+      certificate somebody has to telephone about.
+    -->
+
+    <record id="action_report_certificate" model="ir.actions.report">
+        <field name="name">Payment Certificate</field>
+        <field name="model">construction.request</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">construction_requests_subcontract.report_certificate</field>
+        <field name="report_file">construction_requests_subcontract.report_certificate</field>
+        <field name="print_report_name">object.name</field>
+        <field name="binding_model_id" ref="construction_requests.model_construction_request"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_certificate">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.internal_layout">
+                    <div class="page"
+                         style="font-family: 'Segoe UI', sans-serif; font-size: 12px; color: #333;">
+
+                        <div class="text-center mt-2 mb-3">
+                            <h1 style="margin: 0;">
+                                <span class="h4-fs" t-out="o.company_id.name">Company</span>
+                            </h1>
+                            <h2 style="margin: 4px 0; font-size: 15px;">
+                                <u>SITE PAYMENT CERTIFICATE</u>
+                            </h2>
+                        </div>
+
+                        <table style="width: 100%; border-collapse: collapse; margin-bottom: 18px;">
+                            <tr>
+                                <td style="width: 16%;"><strong>Certificate</strong></td>
+                                <td style="width: 34%;"><span t-out="o.reference or o.name"/></td>
+                                <td style="width: 16%;"><strong>Date</strong></td>
+                                <td><span t-field="o.certificate_date" t-if="o.certificate_date"/><span t-field="o.date_request" t-else=""/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Project</strong></td>
+                                <td><span t-field="o.project_id"/></td>
+                                <td><strong>Contract</strong></td>
+                                <td><span t-out="o.contract_reference or ''"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Subcontractor</strong></td>
+                                <td><span t-field="o.partner_id"/></td>
+                                <td><strong>Scope</strong></td>
+                                <td><span t-out="o.contract_scope or ''"/></td>
+                            </tr>
+                            <tr t-if="o.invoice_ref or o.tax_invoice_date">
+                                <td><strong>Tax Invoice</strong></td>
+                                <td><span t-out="o.invoice_ref or ''"/></td>
+                                <td><strong>Invoice Date</strong></td>
+                                <td><span t-field="o.tax_invoice_date"/></td>
+                            </tr>
+                        </table>
+
+                        <table class="table table-sm" style="width: 100%;">
+                            <thead style="background-color: #e9ecef;">
+                                <tr>
+                                    <th style="text-align: center;">SL.</th>
+                                    <th>Description</th>
+                                    <th style="text-align: center;">Unit</th>
+                                    <th style="text-align: right;">Quantity</th>
+                                    <th style="text-align: right;">Rate</th>
+                                    <th style="text-align: right;">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="o.certificate_line_ids" t-as="line">
+                                    <td style="text-align: center;">
+                                        <span t-out="line.line_no or (line_index + 1)"/></td>
+                                    <td>
+                                        <span t-out="line.name or line.item_id.name"/>
+                                        <!--
+                                          The sectors it was claimed against.
+                                          A quantity with no sector is a number
+                                          the site cannot check, and checking
+                                          it is what the site engineer signs
+                                          for.
+                                        -->
+                                        <div t-if="line.claim_ids"
+                                             class="text-muted" style="font-size: 10px;">
+                                            <t t-foreach="line.claim_ids" t-as="claim">
+                                                <span t-out="claim.sector_id.name"/>
+                                                <span t-out="claim.quantity"/><t t-if="not claim_last">, </t>
+                                            </t>
+                                        </div>
+                                    </td>
+                                    <td style="text-align: center;">
+                                        <span t-field="line.unit"/></td>
+                                    <td style="text-align: right;">
+                                        <span t-field="line.quantity"/></td>
+                                    <td style="text-align: right;">
+                                        <span t-field="line.unit_price"/></td>
+                                    <td style="text-align: right;">
+                                        <span t-field="line.amount"/></td>
+                                </tr>
+                                <tr t-if="not o.certificate_line_ids">
+                                    <td colspan="6" class="text-center text-muted">
+                                        Nothing has been claimed on this certificate.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!--
+                          Itemised, not netted. What the subcontractor is
+                          agreeing to is the deductions, and a certificate that
+                          shows only a net payable is one somebody telephones
+                          about.
+                        -->
+                        <table style="width: 55%; margin-left: 45%; border-collapse: collapse;">
+                            <tr>
+                                <td style="padding: 2px 0;">Work Done</td>
+                                <td style="text-align: right;">
+                                    <span t-field="o.certificate_gross"/></td>
+                            </tr>
+                            <tr t-if="o.certificate_retention">
+                                <td>Less Retention
+                                    <span class="text-muted"
+                                          t-out="'(' + str(o.contract_id.retention_percent) + '%)'"/></td>
+                                <td style="text-align: right;">
+                                    <span t-out="-o.certificate_retention"
+                                          t-options='{"widget": "float", "precision": 2}'/></td>
+                            </tr>
+                            <tr t-if="o.certificate_advance_recovery">
+                                <td>Less Advance Recovered
+                                    <span class="text-muted"
+                                          t-out="'(' + str(o.contract_id.advance_recovery_percent) + '%)'"/></td>
+                                <td style="text-align: right;">
+                                    <span t-out="-o.certificate_advance_recovery"
+                                          t-options='{"widget": "float", "precision": 2}'/></td>
+                            </tr>
+                            <tr t-if="o.has_penalty and o.certificate_penalty">
+                                <td>Less Penalty
+                                    <span class="text-muted" t-out="o.penalty_reason or ''"/></td>
+                                <td style="text-align: right;">
+                                    <span t-out="-o.certificate_penalty"
+                                          t-options='{"widget": "float", "precision": 2}'/></td>
+                            </tr>
+                            <tr style="border-top: 1px solid #999;">
+                                <td style="padding-top: 3px;"><strong>Sub Total</strong></td>
+                                <td style="text-align: right; padding-top: 3px;">
+                                    <strong><span t-field="o.certificate_subtotal"/></strong></td>
+                            </tr>
+                            <tr t-if="o.certificate_vat">
+                                <td>VAT
+                                    <span class="text-muted"
+                                          t-out="'(' + str(o.contract_id.vat_percent) + '%)'"/></td>
+                                <td style="text-align: right;">
+                                    <span t-field="o.certificate_vat"/></td>
+                            </tr>
+                            <tr style="border-top: 2px solid #333;">
+                                <td style="padding-top: 4px;"><strong>NET PAYABLE</strong></td>
+                                <td style="text-align: right; padding-top: 4px;">
+                                    <strong><span t-field="o.certificate_net"/></strong></td>
+                            </tr>
+                        </table>
+
+                        <p style="margin-top: 10px;">
+                            <strong>In words:</strong>
+                            <span t-field="o.amount_in_words"/>
+                        </p>
+
+                        <p t-if="o.certificate_notes" style="margin-top: 10px;">
+                            <strong>Notes:</strong><br/>
+                            <span t-field="o.certificate_notes"/>
+                        </p>
+
+                        <div style="margin-top: 36px;">
+                            <div class="row text-center" style="font-size: 11px;">
+                                <t t-call="construction_requests.report_request_signature">
+                                    <t t-set="role" t-value="'Submitted by'"/>
+                                    <t t-set="who" t-value="o.requested_by_id"/>
+                                    <t t-set="when" t-value="o.date_request"/>
+                                </t>
+                                <t t-call="construction_requests.report_request_signature">
+                                    <t t-set="role" t-value="'Site Engineer'"/>
+                                    <t t-set="who" t-value="o.pe_reviewer_id"/>
+                                    <t t-set="when" t-value="o.pe_review_date"/>
+                                </t>
+                                <t t-call="construction_requests.report_request_signature">
+                                    <t t-set="role" t-value="'Project Manager'"/>
+                                    <t t-set="who" t-value="o.approver_id"/>
+                                    <t t-set="when" t-value="o.approval_date"/>
+                                </t>
+                                <div class="col-3">
+                                    <strong style="color: #007BFF;">Subcontractor</strong><br/>
+                                    <span t-out="o.partner_id.name or ''"/><br/>
+                                    <span><em>Date:</em></span><br/>
+                                    <br/>
+                                    <em>Signature:</em><br/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>
