@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_construction_subcontract_form_boq" model="ir.ui.view">
+        <field name="name">construction.subcontract.form.boq</field>
+        <field name="model">construction.subcontract</field>
+        <field name="inherit_id" ref="construction_subcontract.view_construction_subcontract_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='scope']" position="before">
+                <field name="package_id" readonly="state != 'draft'"
+                       options="{'no_quick_create': True}"/>
+            </xpath>
+
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_package_items" type="object"
+                        class="oe_stat_button" icon="fa-balance-scale"
+                        invisible="not package_id"
+                        groups="construction_project.group_project_manager">
+                    <div class="o_stat_info">
+                        <field name="margin_percent" widget="percentage"
+                               class="o_stat_value"/>
+                        <span class="o_stat_text">Margin</span>
+                    </div>
+                </button>
+            </xpath>
+
+            <div class="oe_button_box" position="before">
+                <div class="alert alert-warning" role="alert"
+                     invisible="item_losing_count == 0"
+                     groups="construction_project.group_project_manager">
+                    <field name="item_losing_count" class="fw-bold"
+                           readonly="1" nolabel="1"/>
+                    items are being bought for more than the bill sells them
+                    for.
+                </div>
+            </div>
+
+            <!-- the bill item each contract item is buying, and the difference -->
+            <xpath expr="//field[@name='item_ids']/list/field[@name='reference']"
+                   position="before">
+                <field name="boq_line_id" optional="show"
+                       options="{'no_create': True}"/>
+            </xpath>
+            <xpath expr="//field[@name='item_ids']/list/field[@name='amount']"
+                   position="after">
+                <field name="boq_unit_price" readonly="1" optional="hide"
+                       groups="construction_project.group_project_manager"/>
+                <field name="margin_unit" readonly="1" optional="hide"
+                       decoration-danger="margin_unit &lt; 0"
+                       groups="construction_project.group_project_manager"/>
+                <field name="margin_amount" readonly="1" optional="show"
+                       sum="Margin" decoration-danger="margin_amount &lt; 0"
+                       groups="construction_project.group_project_manager"/>
+                <field name="is_losing" column_invisible="True"/>
+            </xpath>
+
+            <xpath expr="//field[@name='amount_certified']" position="before">
+                <field name="amount_sold" widget="monetary"
+                       invisible="amount_sold == 0"
+                       groups="construction_project.group_project_manager"/>
+                <field name="margin_amount" widget="monetary"
+                       invisible="amount_sold == 0"
+                       groups="construction_project.group_project_manager"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_construction_subcontract_list_boq" model="ir.ui.view">
+        <field name="name">construction.subcontract.list.boq</field>
+        <field name="model">construction.subcontract</field>
+        <field name="inherit_id" ref="construction_subcontract.view_construction_subcontract_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='amount_untaxed']" position="after">
+                <field name="amount_sold" sum="Sold At" optional="hide"
+                       groups="construction_project.group_project_manager"/>
+                <field name="margin_amount" sum="Margin" optional="hide"
+                       decoration-danger="margin_amount &lt; 0"
+                       groups="construction_project.group_project_manager"/>
+                <field name="margin_percent" widget="percentage" optional="hide"
+                       decoration-danger="margin_percent &lt; 0"
+                       groups="construction_project.group_project_manager"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_construction_subcontract_item_list_boq" model="ir.ui.view">
+        <field name="name">construction.subcontract.item.list.boq</field>
+        <field name="model">construction.subcontract.item</field>
+        <field name="inherit_id"
+               ref="construction_subcontract.view_construction_subcontract_item_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='amount']" position="after">
+                <field name="boq_line_id" optional="show"/>
+                <field name="work_type_id" optional="hide"/>
+                <field name="boq_unit_price" optional="hide"
+                       groups="construction_project.group_project_manager"/>
+                <field name="margin_amount" sum="Margin" optional="show"
+                       decoration-danger="margin_amount &lt; 0"
+                       groups="construction_project.group_project_manager"/>
+                <field name="margin_percent" widget="percentage" optional="hide"
+                       groups="construction_project.group_project_manager"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_construction_subcontract_item_form_boq" model="ir.ui.view">
+        <field name="name">construction.subcontract.item.form.boq</field>
+        <field name="model">construction.subcontract.item</field>
+        <field name="inherit_id"
+               ref="construction_subcontract.view_construction_subcontract_item_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_id']" position="after">
+                <field name="boq_line_id" options="{'no_create': True}"/>
+                <field name="work_type_id" readonly="1"/>
+            </xpath>
+            <xpath expr="//field[@name='account_id']" position="after">
+                <field name="boq_unit_price" readonly="1"
+                       invisible="not boq_line_id"
+                       groups="construction_project.group_project_manager"/>
+                <field name="margin_unit" readonly="1"
+                       invisible="not boq_line_id"
+                       groups="construction_project.group_project_manager"/>
+                <field name="margin_amount" readonly="1"
+                       invisible="not boq_line_id"
+                       groups="construction_project.group_project_manager"/>
+                <field name="margin_percent" widget="percentage" readonly="1"
+                       invisible="not boq_line_id"
+                       groups="construction_project.group_project_manager"/>
+                <field name="is_losing" invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_construction_subcontract_item_search_boq" model="ir.ui.view">
+        <field name="name">construction.subcontract.item.search.boq</field>
+        <field name="model">construction.subcontract.item</field>
+        <field name="inherit_id"
+               ref="construction_subcontract.view_construction_subcontract_item_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="boq_line_id"/>
+                <separator/>
+                <filter name="losing" string="Bought Above the Bill"
+                        domain="[('is_losing', '=', True)]"/>
+                <filter name="unmatched" string="No Bill Item"
+                        domain="[('boq_line_id', '=', False)]"/>
+            </xpath>
+            <xpath expr="//filter[@name='by_project']" position="after">
+                <filter name="by_work_type" string="Work Type" domain="[]"
+                        context="{'group_by': 'work_type_id'}"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
