@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_construction_leave_approval_email_form" model="ir.ui.view">
+        <field name="name">construction.leave.approval.email.form</field>
+        <field name="model">construction.leave.approval.email</field>
+        <field name="arch" type="xml">
+            <form string="Send Email and Approve">
+                <field name="leave_id" invisible="1"/>
+                <field name="stage" invisible="1"/>
+                <group>
+                    <field name="email_from"/>
+                    <field name="email_to"
+                           placeholder="Addresses separated by commas"/>
+                    <field name="email_cc"
+                           placeholder="Addresses separated by commas"/>
+                    <field name="subject"/>
+                </group>
+                <field name="body" widget="html" nolabel="1"
+                       options="{'codeview': true}"/>
+                <group>
+                    <field name="attachment_ids" widget="many2many_binary"
+                           string="Attach File" nolabel="1" colspan="2"/>
+                </group>
+                <footer>
+                    <button name="action_send" type="object"
+                            string="Send Email" class="btn-primary"
+                            data-hotkey="q"/>
+                    <button name="action_approve_without_email" type="object"
+                            string="Approve without Email" class="btn-secondary"
+                            confirm="Approve this request without sending the email?"/>
+                    <button string="Discard" special="cancel"
+                            class="btn-secondary" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>
