@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_construction_boq"
+              name="Bills of Quantities"
+              parent="construction_project.menu_construction_boq_root"
+              action="action_construction_boq"
+              sequence="10"/>
+
+    <menuitem id="menu_construction_boq_line"
+              name="Items"
+              parent="construction_project.menu_construction_boq_root"
+              action="action_construction_boq_line"
+              sequence="20"/>
+
+    <menuitem id="menu_construction_boq_line_zone"
+              name="Quantities by Zone"
+              parent="construction_project.menu_construction_boq_root"
+              action="action_construction_boq_line_zone"
+              sequence="30"/>
+
+    <menuitem id="menu_construction_boq_package"
+              name="Work Packages"
+              parent="construction_project.menu_construction_boq_root"
+              action="action_construction_boq_package"
+              sequence="40"/>
+
+</odoo>

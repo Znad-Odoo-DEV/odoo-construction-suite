@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_construction_boq_line_list" model="ir.ui.view">
+        <field name="name">construction.boq.line.list</field>
+        <field name="model">construction.boq.line</field>
+        <field name="arch" type="xml">
+            <list string="Items" multi_edit="1"
+                  decoration-bf="display_type == 'line_section'"
+                  decoration-it="display_type == 'line_note'">
+                <field name="boq_id" optional="hide"/>
+                <field name="project_id" optional="show"/>
+                <field name="section_id" optional="show"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="work_type_id" optional="hide"/>
+                <field name="discipline" widget="badge" optional="hide"/>
+                <field name="uom_id"/>
+                <field name="quantity" sum="Quantity"/>
+                <field name="unit_price"/>
+                <field name="amount" sum="Amount"/>
+                <field name="cost_unit" optional="hide"
+                       groups="construction_project.group_project_manager"/>
+                <field name="amount_cost" sum="Budget" optional="hide"
+                       groups="construction_project.group_project_manager"/>
+                <field name="margin_percent" widget="percentage" optional="hide"
+                       decoration-danger="margin_percent &lt; 0"
+                       groups="construction_project.group_project_manager"/>
+                <field name="quantity_allocated" optional="hide"/>
+                <field name="quantity_unallocated" string="Not split"
+                       optional="hide" decoration-warning="quantity_unallocated != 0"/>
+                <field name="display_type" column_invisible="True"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="state" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_construction_boq_line_form" model="ir.ui.view">
+        <field name="name">construction.boq.line.form</field>
+        <field name="model">construction.boq.line</field>
+        <field name="arch" type="xml">
+            <form string="Item">
+                <sheet>
+                    <div class="oe_title">
+                        <span class="o_form_label">Item</span>
+                        <h1><field name="code" placeholder="3.02"/></h1>
+                    </div>
+                    <group>
+                        <field name="name" widget="text" nolabel="1" colspan="2"
+                               placeholder="Supply and lay 200mm solid concrete block..."/>
+                    </group>
+                    <group>
+                        <group string="Where it sits">
+                            <field name="boq_id" readonly="1"/>
+                            <field name="section_id"
+                                   options="{'no_create': True}"/>
+                            <field name="project_id" readonly="1"/>
+                            <field name="work_type_id"
+                                   options="{'no_quick_create': True}"/>
+                            <field name="product_id" optional="hide"/>
+                            <field name="display_type"/>
+                            <field name="sequence"/>
+                            <field name="state" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="What it is worth"
+                               invisible="display_type">
+                            <field name="uom_id" options="{'no_create': True}"/>
+                            <field name="quantity"/>
+                            <field name="unit_price"/>
+                            <field name="amount" readonly="1"/>
+                            <separator string="Budget" colspan="2"
+                                       groups="construction_project.group_project_manager"/>
+                            <field name="cost_unit"
+                                   groups="construction_project.group_project_manager"/>
+                            <field name="amount_cost" readonly="1"
+                                   groups="construction_project.group_project_manager"/>
+                            <field name="margin_amount" readonly="1"
+                                   groups="construction_project.group_project_manager"/>
+                            <field name="margin_percent" widget="percentage"
+                                   readonly="1"
+                                   groups="construction_project.group_project_manager"/>
+                        </group>
+                    </group>
+                    <notebook invisible="display_type">
+                        <page string="Split by Zone" name="zones">
+                            <field name="zone_ids"
+                                   context="{'default_line_id': id}">
+                                <list editable="bottom">
+                                    <field name="zone_id"
+                                           options="{'no_quick_create': True}"/>
+                                    <field name="uom_id" readonly="1"/>
+                                    <field name="quantity" sum="Allocated"/>
+                                    <field name="unit_price" readonly="1"
+                                           optional="hide"/>
+                                    <field name="amount" sum="Value"
+                                           readonly="1"/>
+                                    <field name="currency_id"
+                                           column_invisible="True"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right">
+                                <field name="quantity" readonly="1"
+                                       string="Item quantity"/>
+                                <field name="quantity_allocated" readonly="1"/>
+                                <field name="quantity_unallocated" readonly="1"/>
+                            </group>
+                            <div class="text-muted mt-2">
+                                Splitting an item across zones is what lets a
+                                measurement on the second floor become money.
+                                It does not have to add up to the item quantity;
+                                what is left over is shown so a take-off that is
+                                short of the bill is visible.
+                            </div>
+                        </page>
+                        <page string="Remark" name="note">
+                            <field name="note" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_construction_boq_line_search" model="ir.ui.view">
+        <field name="name">construction.boq.line.search</field>
+        <field name="model">construction.boq.line</field>
+        <field name="arch" type="xml">
+            <search string="Items">
+                <field name="name" string="Description"
+                       filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]"/>
+                <field name="boq_id"/>
+                <field name="project_id"/>
+                <field name="section_id"/>
+                <field name="work_type_id"/>
+                <separator/>
+                <filter name="priced" string="Priced Items"
+                        domain="[('display_type', '=', False)]"/>
+                <filter name="unpriced" string="No Rate Yet"
+                        domain="[('display_type', '=', False), ('unit_price', '=', 0)]"/>
+                <filter name="unsplit" string="Not Split by Zone"
+                        domain="[('display_type', '=', False), ('zone_ids', '=', False)]"/>
+                <separator/>
+                <filter name="approved" string="On the Approved Bill"
+                        domain="[('state', '=', 'approved')]"/>
+                <group>
+                    <filter name="by_section" string="Bill" domain="[]"
+                            context="{'group_by': 'section_id'}"/>
+                    <filter name="by_project" string="Project" domain="[]"
+                            context="{'group_by': 'project_id'}"/>
+                    <filter name="by_discipline" string="Discipline" domain="[]"
+                            context="{'group_by': 'discipline'}"/>
+                    <filter name="by_work_type" string="Work Type" domain="[]"
+                            context="{'group_by': 'work_type_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_construction_boq_line" model="ir.actions.act_window">
+        <field name="name">Items</field>
+        <field name="res_model">construction.boq.line</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('display_type', '=', False)]</field>
+        <field name="context">{'search_default_by_section': 1}</field>
+    </record>
+
+    <!-- ================================================ the zone split -->
+
+    <record id="view_construction_boq_line_zone_list" model="ir.ui.view">
+        <field name="name">construction.boq.line.zone.list</field>
+        <field name="model">construction.boq.line.zone</field>
+        <field name="arch" type="xml">
+            <list string="Item by Zone" editable="bottom" multi_edit="1">
+                <field name="project_id" optional="hide"/>
+                <field name="line_id" optional="show"
+                       options="{'no_create': True}"/>
+                <field name="section_id" optional="hide"/>
+                <field name="work_type_id" optional="hide"/>
+                <field name="zone_id" options="{'no_quick_create': True}"/>
+                <field name="uom_id" readonly="1" optional="show"/>
+                <field name="quantity" sum="Quantity"/>
+                <field name="unit_price" readonly="1" optional="hide"/>
+                <field name="amount" sum="Value" readonly="1"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_construction_boq_line_zone_search" model="ir.ui.view">
+        <field name="name">construction.boq.line.zone.search</field>
+        <field name="model">construction.boq.line.zone</field>
+        <field name="arch" type="xml">
+            <search string="Item by Zone">
+                <field name="zone_id"/>
+                <field name="line_id"/>
+                <field name="project_id"/>
+                <field name="work_type_id"/>
+                <group>
+                    <filter name="by_zone" string="Zone" domain="[]"
+                            context="{'group_by': 'zone_id'}"/>
+                    <filter name="by_work_type" string="Work Type" domain="[]"
+                            context="{'group_by': 'work_type_id'}"/>
+                    <filter name="by_project" string="Project" domain="[]"
+                            context="{'group_by': 'project_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_construction_boq_line_zone" model="ir.actions.act_window">
+        <field name="name">Quantities by Zone</field>
+        <field name="res_model">construction.boq.line.zone</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_by_zone': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Split the bill across the building</p>
+            <p>
+                How much of each item is in which zone. This is what turns
+                "the ground floor blockwork is done" into a figure.
+            </p>
+        </field>
+    </record>
+
+</odoo>

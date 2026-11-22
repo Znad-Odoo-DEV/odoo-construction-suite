@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+      A bill opened on its own: the items in it, priced, with the total under
+      them.
+    -->
+    <record id="view_construction_boq_section_form" model="ir.ui.view">
+        <field name="name">construction.boq.section.form</field>
+        <field name="model">construction.boq.section</field>
+        <field name="arch" type="xml">
+            <form string="Bill">
+                <sheet>
+                    <div class="oe_title">
+                        <span class="o_form_label">Bill</span>
+                        <h1>
+                            <field name="code" placeholder="3" class="me-2"
+                                   style="max-width: 5rem;"/>
+                            <field name="name" placeholder="Block Works"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="boq_id" options="{'no_create': True}"
+                                   readonly="1"/>
+                            <field name="project_id" readonly="1"/>
+                            <field name="work_type_id"
+                                   options="{'no_quick_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="sequence"/>
+                            <field name="state" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="company_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Items" name="lines">
+                            <field name="line_ids"
+                                   readonly="state != 'draft'"
+                                   context="{'default_section_id': id}">
+                                <list editable="bottom"
+                                      decoration-bf="display_type == 'line_section'"
+                                      decoration-it="display_type == 'line_note'">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="display_type"
+                                           column_invisible="True"/>
+                                    <field name="code"/>
+                                    <field name="name" widget="text"/>
+                                    <field name="work_type_id" optional="hide"
+                                           options="{'no_quick_create': True}"/>
+                                    <field name="uom_id"
+                                           readonly="display_type"
+                                           options="{'no_create': True}"/>
+                                    <field name="quantity"
+                                           readonly="display_type"/>
+                                    <field name="unit_price"
+                                           readonly="display_type"/>
+                                    <field name="amount" sum="Bill Total"
+                                           readonly="1"/>
+                                    <field name="cost_unit" optional="hide"
+                                           readonly="display_type"
+                                           groups="construction_project.group_project_manager"/>
+                                    <field name="margin_percent" optional="hide"
+                                           widget="percentage" readonly="1"
+                                           decoration-danger="margin_percent &lt; 0"
+                                           groups="construction_project.group_project_manager"/>
+                                    <field name="quantity_unallocated"
+                                           string="Not split" optional="hide"
+                                           readonly="1"/>
+                                    <field name="currency_id"
+                                           column_invisible="True"/>
+                                    <button name="action_open_zones" type="object"
+                                            icon="fa-building-o"
+                                            title="Split this item across zones"
+                                            invisible="not id or display_type"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right">
+                                <field name="amount_cost" widget="monetary"
+                                       groups="construction_project.group_project_manager"/>
+                                <div class="oe_subtotal_footer_separator">
+                                    <label for="amount_total"/>
+                                </div>
+                                <field name="amount_total" nolabel="1"
+                                       class="oe_subtotal_footer_separator"
+                                       widget="monetary"/>
+                            </group>
+                        </page>
+                        <page string="Preamble" name="note">
+                            <field name="note" nolabel="1"
+                                   placeholder="What the rates in this bill are deemed to include."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_construction_boq_section_list" model="ir.ui.view">
+        <field name="name">construction.boq.section.list</field>
+        <field name="model">construction.boq.section</field>
+        <field name="arch" type="xml">
+            <list string="Bills">
+                <field name="sequence" widget="handle"/>
+                <field name="boq_id"/>
+                <field name="project_id" optional="show"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="work_type_id" optional="show"/>
+                <field name="discipline" widget="badge" optional="hide"/>
+                <field name="line_count" string="Items"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_construction_boq_section_search" model="ir.ui.view">
+        <field name="name">construction.boq.section.search</field>
+        <field name="model">construction.boq.section</field>
+        <field name="arch" type="xml">
+            <search string="Bills">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="boq_id"/>
+                <field name="project_id"/>
+                <field name="work_type_id"/>
+                <group>
+                    <filter name="by_boq" string="Bill of Quantities" domain="[]"
+                            context="{'group_by': 'boq_id'}"/>
+                    <filter name="by_project" string="Project" domain="[]"
+                            context="{'group_by': 'project_id'}"/>
+                    <filter name="by_discipline" string="Discipline" domain="[]"
+                            context="{'group_by': 'discipline'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+</odoo>

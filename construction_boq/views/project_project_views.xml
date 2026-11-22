@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_project_form_construction_boq" model="ir.ui.view">
+        <field name="name">project.project.form.construction.boq</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="construction_project.view_project_form_construction"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_open_zones']" position="after">
+                <button name="action_open_boq" type="object"
+                        class="oe_stat_button" icon="fa-list-ol"
+                        invisible="not is_construction"
+                        groups="construction_project.group_project_reader">
+                    <field name="construction_boq_count" widget="statinfo" string="Bills"/>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='construction_contract_value']" position="after">
+                <field name="construction_boq_id" readonly="1"
+                       invisible="not construction_boq_id"/>
+                <field name="construction_boq_amount" widget="monetary" readonly="1"
+                       invisible="not construction_boq_id"/>
+                <field name="construction_boq_cost" widget="monetary" readonly="1"
+                       invisible="not construction_boq_id"
+                       groups="construction_project.group_project_manager"/>
+                <field name="construction_actual_cost" widget="monetary" readonly="1"
+                       groups="construction_project.group_project_manager"/>
+                <field name="construction_cost_remaining" widget="monetary" readonly="1"
+                       invisible="not construction_boq_id"
+                       groups="construction_project.group_project_manager"
+                       decoration-danger="construction_cost_remaining &lt; 0"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

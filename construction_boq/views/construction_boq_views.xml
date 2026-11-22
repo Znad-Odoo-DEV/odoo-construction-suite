@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_construction_boq_list" model="ir.ui.view">
+        <field name="name">construction.boq.list</field>
+        <field name="model">construction.boq</field>
+        <field name="arch" type="xml">
+            <list string="Bills of Quantities"
+                  decoration-muted="state in ('superseded', 'cancelled')"
+                  decoration-bf="state == 'approved'">
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="revision"/>
+                <field name="purpose"/>
+                <field name="date"/>
+                <field name="client_id" optional="hide"/>
+                <field name="section_count" string="Bills" optional="hide"/>
+                <field name="line_count" string="Items" optional="show"/>
+                <field name="amount_total" sum="Bill Total"/>
+                <field name="amount_cost" sum="Budget" optional="hide"
+                       groups="construction_project.group_project_manager"/>
+                <field name="margin_percent" widget="percentage" optional="hide"
+                       groups="construction_project.group_project_manager"
+                       decoration-danger="margin_percent &lt; 0"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'approved'"
+                       decoration-info="state == 'draft'"
+                       decoration-muted="state in ('superseded', 'cancelled')"/>
+            </list>
+        </field>
+    </record>
+
+    <!--
+      The form is the bill the way a quantity surveyor reads it: the bills down
+      the page, each opening into its own items, and the totals at the bottom
+      right where the tender summary puts them.
+    -->
+    <record id="view_construction_boq_form" model="ir.ui.view">
+        <field name="name">construction.boq.form</field>
+        <field name="model">construction.boq</field>
+        <field name="arch" type="xml">
+            <form string="Bill of Quantities">
+                <header>
+                    <button name="action_approve" type="object" string="Approve"
+                            class="btn-primary" invisible="state != 'draft'"
+                            groups="construction_project.group_project_manager"
+                            confirm="Approving this supersedes whichever bill of this project was approved before it. Continue?"/>
+                    <button name="action_new_revision" type="object"
+                            string="New Revision"
+                            invisible="state != 'approved'"
+                            groups="construction_project.group_project_manager"/>
+                    <button name="action_reset_to_draft" type="object"
+                            string="Reset to Draft"
+                            invisible="state in ('draft', 'superseded')"
+                            groups="construction_project.group_project_manager"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state in ('cancelled', 'superseded')"
+                            groups="construction_project.group_project_manager"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,approved"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Superseded"
+                            bg_color="text-bg-secondary"
+                            invisible="state != 'superseded'"/>
+                    <widget name="web_ribbon" title="Cancelled"
+                            bg_color="text-bg-danger"
+                            invisible="state != 'cancelled'"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_lines" type="object"
+                                class="oe_stat_button" icon="fa-list-ol">
+                            <field name="line_count" widget="statinfo" string="Items"/>
+                        </button>
+                        <button name="action_open_lines" type="object"
+                                class="oe_stat_button" icon="fa-percent"
+                                groups="construction_project.group_project_manager"
+                                invisible="not amount_cost">
+                            <div class="o_stat_info">
+                                <field name="margin_percent" widget="percentage"
+                                       class="o_stat_value"/>
+                                <span class="o_stat_text">Margin</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <span class="o_form_label">Bill of Quantities</span>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="The job">
+                            <field name="project_id" readonly="state != 'draft'"
+                                   options="{'no_create': True}"/>
+                            <field name="client_id" readonly="1"/>
+                            <field name="company_id"
+                                   groups="base.group_multi_company"
+                                   readonly="state != 'draft'"/>
+                            <field name="currency_id"
+                                   groups="base.group_multi_currency"
+                                   readonly="state != 'draft'"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group string="This revision">
+                            <field name="revision" readonly="state != 'draft'"/>
+                            <field name="purpose" readonly="state != 'draft'"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Bills" name="sections">
+                            <field name="section_ids"
+                                   readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="work_type_id"
+                                           options="{'no_quick_create': True}"/>
+                                    <field name="line_count" string="Items"
+                                           readonly="1"/>
+                                    <field name="amount_total"
+                                           sum="Bill Total" readonly="1"/>
+                                    <field name="amount_cost" sum="Budget"
+                                           optional="hide" readonly="1"
+                                           groups="construction_project.group_project_manager"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <button name="action_open_lines" type="object"
+                                            icon="fa-list-ol" title="Open the items"
+                                            invisible="not id"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right">
+                                <field name="amount_cost" widget="monetary"
+                                       groups="construction_project.group_project_manager"/>
+                                <field name="margin_amount" widget="monetary"
+                                       groups="construction_project.group_project_manager"/>
+                                <div class="oe_subtotal_footer_separator">
+                                    <label for="amount_total"/>
+                                </div>
+                                <field name="amount_total" nolabel="1"
+                                       class="oe_subtotal_footer_separator"
+                                       widget="monetary"/>
+                            </group>
+                        </page>
+                        <page string="All Items" name="lines">
+                            <field name="line_ids" readonly="1">
+                                <list default_order="section_sequence, sequence"
+                                      decoration-bf="display_type == 'line_section'"
+                                      decoration-it="display_type == 'line_note'">
+                                    <field name="section_id"/>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="work_type_id" optional="hide"/>
+                                    <field name="uom_id"/>
+                                    <field name="quantity"/>
+                                    <field name="unit_price"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="quantity_unallocated"
+                                           string="Not split" optional="hide"/>
+                                    <field name="display_type" column_invisible="True"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Packages" name="packages">
+                            <field name="package_ids"
+                                   context="{'default_boq_id': id}">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="work_type_id"/>
+                                    <field name="line_count" readonly="1"/>
+                                    <field name="amount_total" sum="Packages"
+                                           readonly="1"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                            <div class="text-muted mt-2">
+                                A package is what a subcontract is let against
+                                and what a programme activity tracks. Its value
+                                is the items in it, so a quote can be put beside
+                                what the job was priced at.
+                            </div>
+                        </page>
+                        <page string="Notes" name="note">
+                            <field name="note" placeholder="Preambles, exclusions, the basis of the rates."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_construction_boq_search" model="ir.ui.view">
+        <field name="name">construction.boq.search</field>
+        <field name="model">construction.boq</field>
+        <field name="arch" type="xml">
+            <search string="Bills of Quantities">
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="client_id"/>
+                <separator/>
+                <filter name="approved" string="Approved"
+                        domain="[('state', '=', 'approved')]"/>
+                <filter name="draft" string="Draft"
+                        domain="[('state', '=', 'draft')]"/>
+                <filter name="live" string="Not Superseded"
+                        domain="[('state', 'not in', ('superseded', 'cancelled'))]"/>
+                <separator/>
+                <filter name="archived" string="Archived"
+                        domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="by_project" string="Project" domain="[]"
+                            context="{'group_by': 'project_id'}"/>
+                    <filter name="by_purpose" string="Purpose" domain="[]"
+                            context="{'group_by': 'purpose'}"/>
+                    <filter name="by_state" string="Status" domain="[]"
+                            context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_construction_boq" model="ir.actions.act_window">
+        <field name="name">Bills of Quantities</field>
+        <field name="res_model">construction.boq</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'search_default_live': 1, 'search_default_by_project': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Price a job</p>
+            <p>
+                One bill per project is the live one. Break it into its bills,
+                price the items, approve it - and the programme, the packages
+                and every margin figure read from there.
+            </p>
+        </field>
+    </record>
+
+    <record id="view_construction_boq_kanban" model="ir.ui.view">
+        <field name="name">construction.boq.kanban</field>
+        <field name="model">construction.boq</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" quick_create="false" sample="1">
+                <field name="state"/>
+                <field name="currency_id"/>
+                <progressbar field="state"
+                             colors='{"approved": "success", "superseded": "muted",
+                                      "draft": "200"}'/>
+                <templates>
+                    <t t-name="card"
+                       t-att-class="record.state.raw_value == 'superseded' ? 'opacity-50' : ''">
+                        <main>
+                            <div class="d-flex justify-content-between align-items-start">
+                                <field name="name" class="fw-bold fs-6"/>
+                                <span class="badge text-bg-secondary" invisible="revision == 0">
+                                    Rev <field name="revision"/>
+                                </span>
+                            </div>
+                            <field name="project_id" class="text-muted d-block"
+                                   options="{'no_open': True}"/>
+                            <div class="mt-2 d-flex justify-content-between">
+                                <span class="text-muted">Sold</span>
+                                <field name="amount_total" widget="monetary" class="fw-bold"/>
+                            </div>
+                            <!--
+                              The cost sits behind the same group that guards it
+                              everywhere else. A margin on a card is still a margin.
+                            -->
+                            <div class="d-flex justify-content-between"
+                                 groups="construction_project.group_project_manager">
+                                <span class="text-muted">Cost</span>
+                                <field name="amount_cost" widget="monetary"/>
+                            </div>
+                            <footer class="pt-1">
+                                <field name="activity_ids" widget="kanban_activity"/>
+                            </footer>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+</odoo>
