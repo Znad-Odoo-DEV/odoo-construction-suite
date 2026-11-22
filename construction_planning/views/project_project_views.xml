@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_project_form_construction_planning" model="ir.ui.view">
+        <field name="name">project.project.form.construction.planning</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="construction_project.view_project_form_construction"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_open_zones']" position="after">
+                <button name="action_open_programme" type="object"
+                        class="oe_stat_button" icon="fa-calendar"
+                        invisible="not is_construction"
+                        groups="construction_project.group_project_reader">
+                    <field name="construction_programme_count" widget="statinfo"
+                           string="Programmes"/>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='construction_date_completion']" position="after">
+                <field name="construction_programme_id" readonly="1"
+                       invisible="not construction_programme_id"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

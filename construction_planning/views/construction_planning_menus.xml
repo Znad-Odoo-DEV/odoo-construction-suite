@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_construction_programme"
+              name="Programmes"
+              parent="construction_project.menu_construction_planning_root"
+              action="action_construction_programme"
+              sequence="10"/>
+
+    <menuitem id="menu_construction_programme_activity"
+              name="Activities"
+              parent="construction_project.menu_construction_planning_root"
+              action="action_construction_programme_activity"
+              sequence="20"/>
+
+</odoo>

@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_construction_programme_activity_list" model="ir.ui.view">
+        <field name="name">construction.programme.activity.list</field>
+        <field name="model">construction.programme.activity</field>
+        <field name="arch" type="xml">
+            <list string="Activities" multi_edit="1"
+                  decoration-bf="is_summary"
+                  decoration-danger="slip_days &gt; 0"
+                  decoration-warning="out_of_sequence">
+                <field name="programme_id" optional="hide"/>
+                <field name="project_id" optional="show"/>
+                <field name="code"/>
+                <field name="complete_name" string="Activity"/>
+                <field name="name" column_invisible="True"/>
+                <field name="package_id" optional="show"/>
+                <field name="work_type_id" optional="hide"/>
+                <field name="discipline" widget="badge" optional="hide"/>
+                <field name="zone_id" optional="hide"/>
+                <field name="responsible_id" widget="many2one_avatar_user"
+                       optional="hide"/>
+                <field name="date_start"/>
+                <field name="date_finish"/>
+                <field name="duration_days" optional="show"/>
+                <field name="date_start_baseline" optional="hide"/>
+                <field name="date_finish_baseline" optional="hide"/>
+                <field name="slip_days" optional="show"/>
+                <field name="amount_planned" sum="Planned Value"/>
+                <field name="weight" sum="Weight" optional="show"/>
+                <field name="is_summary" column_invisible="True"/>
+                <field name="out_of_sequence" column_invisible="True"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="state" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_construction_programme_activity_form" model="ir.ui.view">
+        <field name="name">construction.programme.activity.form</field>
+        <field name="model">construction.programme.activity</field>
+        <field name="arch" type="xml">
+            <form string="Activity">
+                <sheet>
+                    <div class="oe_title">
+                        <span class="o_form_label">Activity</span>
+                        <h1>
+                            <field name="code" placeholder="3.2.1" class="me-2"
+                                   style="max-width: 8rem;"/>
+                            <field name="name" placeholder="Blockwork to Block A"/>
+                        </h1>
+                        <h3 class="text-muted">
+                            <field name="complete_name" readonly="1" nolabel="1"/>
+                        </h3>
+                    </div>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="not out_of_sequence">
+                        This starts before something it is supposed to follow
+                        has finished.
+                    </div>
+                    <group>
+                        <group string="What it delivers">
+                            <field name="programme_id"
+                                   options="{'no_create': True}"/>
+                            <field name="project_id" readonly="1"/>
+                            <field name="parent_id"
+                                   options="{'no_quick_create': True}"/>
+                            <field name="package_id"
+                                   options="{'no_quick_create': True}"/>
+                            <field name="work_type_id"
+                                   options="{'no_quick_create': True}"/>
+                            <field name="zone_id"
+                                   options="{'no_quick_create': True}"/>
+                            <field name="responsible_id"
+                                   widget="many2one_avatar_user"/>
+                            <field name="sequence"/>
+                            <field name="boq_id" invisible="1"/>
+                            <field name="state" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="is_summary" invisible="1"/>
+                            <field name="out_of_sequence" invisible="1"/>
+                        </group>
+                        <group string="When">
+                            <field name="date_start"
+                                   readonly="is_summary"/>
+                            <field name="date_finish"
+                                   readonly="is_summary"/>
+                            <field name="duration_days" readonly="1"/>
+                            <separator string="Baseline" colspan="2"
+                                       invisible="not date_start_baseline"/>
+                            <field name="date_start_baseline"
+                                   invisible="not date_start_baseline"/>
+                            <field name="date_finish_baseline"
+                                   invisible="not date_finish_baseline"/>
+                            <field name="slip_days"
+                                   invisible="not date_finish_baseline"
+                                   decoration-danger="slip_days &gt; 0"/>
+                            <separator string="What it is worth" colspan="2"/>
+                            <field name="amount_planned" widget="monetary"
+                                   readonly="package_id != False or is_summary"/>
+                            <field name="weight" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Logic" name="logic">
+                            <group>
+                                <group string="This happens after">
+                                    <field name="predecessor_ids" nolabel="1"
+                                           widget="many2many_tags"
+                                           options="{'no_quick_create': True}"/>
+                                </group>
+                                <group string="And before">
+                                    <field name="successor_ids" nolabel="1"
+                                           readonly="1"
+                                           widget="many2many_tags"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Sub-activities" name="children"
+                              invisible="not child_ids">
+                            <field name="child_ids" readonly="1">
+                                <list>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="date_start"/>
+                                    <field name="date_finish"/>
+                                    <field name="amount_planned" sum="Value"/>
+                                    <field name="weight" sum="Weight"/>
+                                    <field name="currency_id"
+                                           column_invisible="True"/>
+                                </list>
+                            </field>
+                            <div class="text-muted mt-2">
+                                A summary activity is worth what it holds, not
+                                its own package as well - counting both is how a
+                                programme comes to more than the contract.
+                            </div>
+                        </page>
+                        <page string="Note" name="note">
+                            <field name="note" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_construction_programme_activity_search" model="ir.ui.view">
+        <field name="name">construction.programme.activity.search</field>
+        <field name="model">construction.programme.activity</field>
+        <field name="arch" type="xml">
+            <search string="Activities">
+                <field name="complete_name" string="Activity"
+                       filter_domain="['|', ('complete_name', 'ilike', self), ('code', 'ilike', self)]"/>
+                <field name="programme_id"/>
+                <field name="project_id"/>
+                <field name="package_id"/>
+                <field name="work_type_id"/>
+                <field name="zone_id"/>
+                <separator/>
+                <filter name="late" string="Behind the Baseline"
+                        domain="[('slip_days', '&gt;', 0)]"/>
+                <filter name="out_of_sequence" string="Out of Sequence"
+                        domain="[('out_of_sequence', '=', True)]"/>
+                <filter name="undated" string="No Dates"
+                        domain="['|', ('date_start', '=', False), ('date_finish', '=', False)]"/>
+                <filter name="no_package" string="No Package"
+                        domain="[('package_id', '=', False), ('is_summary', '=', False)]"/>
+                <separator/>
+                <filter name="baseline" string="On the Baseline"
+                        domain="[('state', '=', 'baseline')]"/>
+                <separator/>
+                <filter name="starting" string="Starts This Month"
+                        date="date_start" default_period="month"/>
+                <group>
+                    <filter name="by_programme" string="Programme" domain="[]"
+                            context="{'group_by': 'programme_id'}"/>
+                    <filter name="by_project" string="Project" domain="[]"
+                            context="{'group_by': 'project_id'}"/>
+                    <filter name="by_discipline" string="Discipline" domain="[]"
+                            context="{'group_by': 'discipline'}"/>
+                    <filter name="by_zone" string="Zone" domain="[]"
+                            context="{'group_by': 'zone_id'}"/>
+                    <filter name="by_responsible" string="Responsible" domain="[]"
+                            context="{'group_by': 'responsible_id'}"/>
+                    <filter name="by_start" string="Start Month" domain="[]"
+                            context="{'group_by': 'date_start:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_construction_programme_activity_calendar" model="ir.ui.view">
+        <field name="name">construction.programme.activity.calendar</field>
+        <field name="model">construction.programme.activity</field>
+        <field name="arch" type="xml">
+            <calendar string="Activities" date_start="date_start"
+                      date_stop="date_finish" mode="month" color="discipline"
+                      event_open_popup="1">
+                <field name="complete_name"/>
+                <field name="project_id"/>
+                <field name="amount_planned"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="action_construction_programme_activity" model="ir.actions.act_window">
+        <field name="name">Activities</field>
+        <field name="res_model">construction.programme.activity</field>
+        <field name="view_mode">list,calendar,form</field>
+        <field name="context">{'search_default_by_programme': 1}</field>
+    </record>
+
+</odoo>

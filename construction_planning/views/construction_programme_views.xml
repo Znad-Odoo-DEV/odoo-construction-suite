@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_construction_programme_list" model="ir.ui.view">
+        <field name="name">construction.programme.list</field>
+        <field name="model">construction.programme</field>
+        <field name="arch" type="xml">
+            <list string="Programmes"
+                  decoration-muted="state in ('superseded', 'cancelled')"
+                  decoration-bf="state == 'baseline'">
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="revision"/>
+                <field name="purpose"/>
+                <field name="date_start"/>
+                <field name="date_finish"/>
+                <field name="duration_days" optional="hide"/>
+                <field name="activity_count" string="Activities"/>
+                <field name="amount_planned" sum="Programme Value"/>
+                <field name="amount_unplanned" optional="hide"
+                       decoration-warning="amount_unplanned != 0"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="company_id" groups="base.group_multi_company"
+                       optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'baseline'"
+                       decoration-info="state == 'draft'"
+                       decoration-muted="state in ('superseded', 'cancelled')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_construction_programme_form" model="ir.ui.view">
+        <field name="name">construction.programme.form</field>
+        <field name="model">construction.programme</field>
+        <field name="arch" type="xml">
+            <form string="Programme">
+                <header>
+                    <button name="action_generate_from_packages" type="object"
+                            string="Fill from Work Packages"
+                            invisible="state != 'draft'"
+                            groups="construction_project.group_project_engineer"
+                            help="One activity per package that is not on the programme yet."/>
+                    <button name="action_set_baseline" type="object"
+                            string="Set as Baseline" class="btn-primary"
+                            invisible="state != 'draft'"
+                            groups="construction_project.group_project_manager"
+                            confirm="This freezes the dates on every activity and supersedes the programme that was the baseline before it. Continue?"/>
+                    <button name="action_new_revision" type="object"
+                            string="Revise" invisible="state != 'baseline'"
+                            groups="construction_project.group_project_manager"/>
+                    <button name="action_reset_to_draft" type="object"
+                            string="Reset to Draft"
+                            invisible="state in ('draft', 'superseded')"
+                            groups="construction_project.group_project_manager"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state in ('cancelled', 'superseded')"
+                            groups="construction_project.group_project_manager"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,baseline"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Superseded"
+                            bg_color="text-bg-secondary"
+                            invisible="state != 'superseded'"/>
+                    <widget name="web_ribbon" title="Cancelled"
+                            bg_color="text-bg-danger"
+                            invisible="state != 'cancelled'"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_activities" type="object"
+                                class="oe_stat_button" icon="fa-tasks">
+                            <field name="activity_count" widget="statinfo"
+                                   string="Activities"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <span class="o_form_label">Programme</span>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="The job">
+                            <field name="project_id" readonly="state != 'draft'"
+                                   options="{'no_create': True}"/>
+                            <field name="boq_id" readonly="state != 'draft'"
+                                   options="{'no_create': True}"/>
+                            <field name="company_id"
+                                   groups="base.group_multi_company"
+                                   readonly="state != 'draft'"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group string="This revision">
+                            <field name="revision" readonly="state != 'draft'"/>
+                            <field name="purpose" readonly="state != 'draft'"/>
+                            <field name="date_baseline"
+                                   invisible="not date_baseline"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="When">
+                            <field name="date_start" readonly="1"/>
+                            <field name="date_finish" readonly="1"/>
+                            <field name="duration_days" readonly="1"/>
+                        </group>
+                        <group string="What it covers" name="covers">
+                            <field name="amount_planned" widget="monetary"
+                                   readonly="1"/>
+                            <label for="amount_unplanned"/>
+                            <div class="o_row">
+                                <field name="amount_unplanned"
+                                       widget="monetary" readonly="1"/>
+                                <span class="text-warning"
+                                      invisible="amount_unplanned == 0">
+                                    priced work nobody has programmed
+                                </span>
+                            </div>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Activities" name="activities">
+                            <field name="activity_ids"
+                                   readonly="state not in ('draft', 'baseline')">
+                                <list editable="bottom"
+                                      decoration-bf="is_summary"
+                                      decoration-danger="slip_days &gt; 0"
+                                      decoration-warning="out_of_sequence">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="parent_id" optional="hide"
+                                           options="{'no_quick_create': True}"/>
+                                    <field name="package_id"
+                                           options="{'no_quick_create': True}"/>
+                                    <field name="work_type_id" optional="hide"
+                                           options="{'no_quick_create': True}"/>
+                                    <field name="zone_id" optional="hide"
+                                           options="{'no_quick_create': True}"/>
+                                    <field name="date_start"
+                                           readonly="is_summary"/>
+                                    <field name="date_finish"
+                                           readonly="is_summary"/>
+                                    <field name="duration_days" readonly="1"
+                                           optional="show"/>
+                                    <field name="date_finish_baseline"
+                                           optional="hide" readonly="1"/>
+                                    <field name="slip_days" optional="hide"
+                                           readonly="1"/>
+                                    <field name="amount_planned"
+                                           sum="Programme Value"/>
+                                    <field name="weight" readonly="1"
+                                           sum="Weight" optional="show"/>
+                                    <field name="predecessor_ids"
+                                           widget="many2many_tags"
+                                           optional="hide"
+                                           options="{'no_quick_create': True}"/>
+                                    <field name="is_summary"
+                                           column_invisible="True"/>
+                                    <field name="out_of_sequence"
+                                           column_invisible="True"/>
+                                    <field name="currency_id"
+                                           column_invisible="True"/>
+                                    <field name="programme_id"
+                                           column_invisible="True"/>
+                                    <field name="boq_id"
+                                           column_invisible="True"/>
+                                    <field name="project_id"
+                                           column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="note">
+                            <field name="note"
+                                   placeholder="The assumptions the programme rests on."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_construction_programme_search" model="ir.ui.view">
+        <field name="name">construction.programme.search</field>
+        <field name="model">construction.programme</field>
+        <field name="arch" type="xml">
+            <search string="Programmes">
+                <field name="name"/>
+                <field name="project_id"/>
+                <separator/>
+                <filter name="baseline" string="Baseline"
+                        domain="[('state', '=', 'baseline')]"/>
+                <filter name="live" string="Not Superseded"
+                        domain="[('state', 'not in', ('superseded', 'cancelled'))]"/>
+                <separator/>
+                <filter name="gap" string="Work Not Programmed"
+                        domain="[('amount_unplanned', '!=', 0)]"/>
+                <separator/>
+                <filter name="archived" string="Archived"
+                        domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="by_project" string="Project" domain="[]"
+                            context="{'group_by': 'project_id'}"/>
+                    <filter name="by_purpose" string="Purpose" domain="[]"
+                            context="{'group_by': 'purpose'}"/>
+                    <filter name="by_state" string="Status" domain="[]"
+                            context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_construction_programme" model="ir.actions.act_window">
+        <field name="name">Programmes</field>
+        <field name="res_model">construction.programme</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'search_default_live': 1, 'search_default_by_project': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Lay the bill out in time</p>
+            <p>
+                Fill the programme from the work packages, date the activities,
+                set it as the baseline. The weights work themselves out and the
+                baseline dates stop moving.
+            </p>
+        </field>
+    </record>
+
+    <record id="view_construction_programme_kanban" model="ir.ui.view">
+        <field name="name">construction.programme.kanban</field>
+        <field name="model">construction.programme</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" quick_create="false" sample="1">
+                <field name="state"/>
+                <field name="currency_id"/>
+                <templates>
+                    <t t-name="card">
+                        <main>
+                            <div class="d-flex justify-content-between align-items-start">
+                                <field name="name" class="fw-bold fs-6"/>
+                                <span class="badge text-bg-secondary" invisible="revision == 0">
+                                    Rev <field name="revision"/>
+                                </span>
+                            </div>
+                            <field name="project_id" class="text-muted d-block"
+                                   options="{'no_open': True}"/>
+                            <div class="text-muted mt-1" invisible="not date_start">
+                                <field name="date_start" widget="date"/> -
+                                <field name="date_finish" widget="date"/>
+                            </div>
+                            <div class="mt-2 d-flex justify-content-between">
+                                <span class="text-muted">Planned</span>
+                                <field name="amount_planned" widget="monetary" class="fw-bold"/>
+                            </div>
+                            <!--
+                              Money on the bill and not on any activity. Shown
+                              only when there is some, because a nought here is
+                              the normal case and a card full of noughts is a
+                              card people stop reading.
+                            -->
+                            <div class="d-flex justify-content-between"
+                                 invisible="not amount_unplanned">
+                                <span class="text-danger">Not programmed</span>
+                                <field name="amount_unplanned" widget="monetary"
+                                       class="text-danger"/>
+                            </div>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+</odoo>
