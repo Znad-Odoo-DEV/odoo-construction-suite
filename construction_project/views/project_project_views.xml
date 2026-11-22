@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+      The construction facts go on Odoo's own project form, on a page of their
+      own, and the page only appears once the project has been marked as a
+      construction job - an internal project for the IT team should not be asked
+      for its plot number.
+    -->
+
+    <record id="view_project_form_construction" model="ir.ui.view">
+        <field name="name">project.project.form.construction</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_zones" type="object"
+                        class="oe_stat_button" icon="fa-building-o"
+                        invisible="not is_construction"
+                        groups="construction_project.group_project_reader">
+                    <field name="construction_zone_count" widget="statinfo" string="Zones"/>
+                </button>
+            </xpath>
+
+            <xpath expr="//div[hasclass('oe_title')]" position="after">
+                <field name="is_construction" invisible="1"/>
+            </xpath>
+
+            <xpath expr="//page[@name='description']" position="before">
+                <page string="Construction" name="construction"
+                      groups="construction_project.group_project_reader">
+                    <group>
+                        <group string="What it is">
+                            <field name="is_construction"
+                                   readonly="not id"
+                                   groups="construction_project.group_project_manager"/>
+                            <field name="construction_code" placeholder="PRJ-2026-017"/>
+                            <field name="construction_plot_no"/>
+                            <field name="construction_location"/>
+                        </group>
+                        <group string="Who">
+                            <field name="construction_client_id"
+                                   widget="res_partner_many2one"/>
+                            <field name="construction_consultant_id"
+                                   widget="res_partner_many2one"/>
+                            <field name="construction_main_contractor_id"
+                                   widget="res_partner_many2one"/>
+                        </group>
+                    </group>
+                    <group invisible="not is_construction">
+                        <group string="How big">
+                            <field name="construction_currency_id" invisible="1"/>
+                            <field name="construction_contract_value" widget="monetary"
+                                   options="{'currency_field': 'construction_currency_id'}"
+                                   groups="construction_project.group_project_manager"/>
+                            <field name="construction_built_up_area"/>
+                            <label for="construction_zone_area"/>
+                            <div class="o_row">
+                                <field name="construction_zone_area" readonly="1"/>
+                                <span class="text-muted"
+                                      invisible="not construction_built_up_area or not construction_zone_area or construction_zone_area == construction_built_up_area">
+                                    does not match what was typed above
+                                </span>
+                            </div>
+                            <field name="construction_floors"/>
+                            <field name="construction_units"/>
+                        </group>
+                        <group string="When">
+                            <field name="construction_date_award"/>
+                            <field name="construction_date_start"/>
+                            <field name="construction_duration_days"/>
+                            <field name="construction_eot_days"/>
+                            <field name="construction_date_completion"/>
+                        </group>
+                    </group>
+                    <separator string="Zones" invisible="not is_construction"/>
+                    <field name="construction_zone_ids" invisible="not is_construction"
+                           context="{'default_project_id': id}"
+                           readonly="not is_construction">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="parent_id"
+                                   domain="[('project_id', '=', parent.id)]"
+                                   options="{'no_quick_create': True}"/>
+                            <field name="kind"/>
+                            <field name="area_sqm"/>
+                            <field name="area_total" sum="Total m²"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_project_project_filter_construction" model="ir.ui.view">
+        <field name="name">project.project.select.construction</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.view_project_project_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="construction_code"/>
+                <field name="construction_client_id"/>
+                <filter name="construction" string="Construction"
+                        domain="[('is_construction', '=', True)]"/>
+                <filter name="construction_by_client" string="Employer" domain="[]"
+                        context="{'group_by': 'construction_client_id'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- the list the application opens on: construction jobs, commercially -->
+    <record id="view_construction_project_list" model="ir.ui.view">
+        <field name="name">project.project.list.construction</field>
+        <field name="model">project.project</field>
+        <field name="arch" type="xml">
+            <list string="Construction Projects" create="0">
+                <field name="construction_code"/>
+                <field name="name"/>
+                <field name="construction_client_id" optional="show"/>
+                <field name="construction_consultant_id" optional="hide"/>
+                <field name="construction_location" optional="hide"/>
+                <field name="construction_contract_value" sum="Contract Value"
+                       optional="show" widget="monetary"/>
+                <field name="construction_built_up_area" optional="hide"/>
+                <field name="construction_zone_count" string="Zones" optional="show"/>
+                <field name="construction_date_start" optional="show"/>
+                <field name="construction_date_completion" optional="show"
+                       decoration-danger="construction_date_completion &lt; current_date"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_construction_project" model="ir.actions.act_window">
+        <field name="name">Projects</field>
+        <field name="res_model">project.project</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_construction', '=', True)]</field>
+        <field name="context">{'default_is_construction': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No construction project yet</p>
+            <p>
+                Open a project and tick Construction on its Construction page.
+                The zones, the bill of quantities and the programme follow from
+                there.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_construction_project_list" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_construction_project_list"/>
+        <field name="act_window_id" ref="action_construction_project"/>
+    </record>
+
+    <record id="action_construction_project_form" model="ir.actions.act_window.view">
+        <field name="sequence">2</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="project.edit_project"/>
+        <field name="act_window_id" ref="action_construction_project"/>
+    </record>
+
+</odoo>

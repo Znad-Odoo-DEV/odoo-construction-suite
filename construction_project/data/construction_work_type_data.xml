@@ -1,0 +1,364 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!--
+          The disciplines, and under each the trades the bills are actually cut
+          into. The names are the usual bill sections - preliminaries,
+          sub-structure, block works, glazing, granite and marble, false
+          ceiling, civil defense.
+
+          noupdate, because an office adds its own trades and renames ours, and
+          an upgrade must not take that back.
+        -->
+
+        <!-- ============================================ preliminaries -->
+        <record id="work_preliminaries" model="construction.work.type">
+            <field name="name">Preliminaries</field>
+            <field name="code">PRE</field>
+            <field name="discipline">preliminaries</field>
+            <field name="sequence">1</field>
+        </record>
+
+        <!-- ============================================ substructure -->
+        <record id="work_substructure" model="construction.work.type">
+            <field name="name">Substructure</field>
+            <field name="code">SUB</field>
+            <field name="discipline">substructure</field>
+            <field name="sequence">10</field>
+        </record>
+        <record id="work_sub_excavation" model="construction.work.type">
+            <field name="name">Excavation and Backfilling</field>
+            <field name="code">SUB-EX</field>
+            <field name="parent_id" ref="work_substructure"/>
+            <field name="uom_id" ref="uom.product_uom_cubic_meter"/>
+        </record>
+        <record id="work_sub_foundations" model="construction.work.type">
+            <field name="name">Foundations and Ground Beams</field>
+            <field name="code">SUB-FN</field>
+            <field name="parent_id" ref="work_substructure"/>
+            <field name="uom_id" ref="uom.product_uom_cubic_meter"/>
+        </record>
+        <record id="work_sub_waterproofing" model="construction.work.type">
+            <field name="name">Waterproofing and Anti-termite</field>
+            <field name="code">SUB-WP</field>
+            <field name="parent_id" ref="work_substructure"/>
+            <field name="uom_id" ref="uom.product_uom_square_meter"/>
+        </record>
+
+        <!-- ============================================ structural -->
+        <record id="work_structural" model="construction.work.type">
+            <field name="name">Structural</field>
+            <field name="code">STR</field>
+            <field name="discipline">structural</field>
+            <field name="sequence">20</field>
+        </record>
+        <record id="work_str_concrete" model="construction.work.type">
+            <field name="name">Concrete Works</field>
+            <field name="code">STR-CN</field>
+            <field name="parent_id" ref="work_structural"/>
+            <field name="uom_id" ref="uom.product_uom_cubic_meter"/>
+        </record>
+        <record id="work_str_rebar" model="construction.work.type">
+            <field name="name">Reinforcement Steel</field>
+            <field name="code">STR-RB</field>
+            <field name="parent_id" ref="work_structural"/>
+            <field name="uom_id" ref="uom.product_uom_ton"/>
+        </record>
+        <record id="work_str_formwork" model="construction.work.type">
+            <field name="name">Formwork</field>
+            <field name="code">STR-FW</field>
+            <field name="parent_id" ref="work_structural"/>
+            <field name="uom_id" ref="uom.product_uom_square_meter"/>
+        </record>
+        <record id="work_str_steel" model="construction.work.type">
+            <field name="name">Structural Steel</field>
+            <field name="code">STR-ST</field>
+            <field name="parent_id" ref="work_structural"/>
+            <field name="uom_id" ref="uom.product_uom_ton"/>
+        </record>
+
+        <!-- ============================================ architectural -->
+        <record id="work_architectural" model="construction.work.type">
+            <field name="name">Architectural</field>
+            <field name="code">ARC</field>
+            <field name="discipline">architectural</field>
+            <field name="sequence">30</field>
+        </record>
+        <record id="work_arc_block" model="construction.work.type">
+            <field name="name">Block Works</field>
+            <field name="code">ARC-BW</field>
+            <field name="parent_id" ref="work_architectural"/>
+            <field name="uom_id" ref="uom.product_uom_square_meter"/>
+        </record>
+        <record id="work_arc_plaster" model="construction.work.type">
+            <field name="name">Plaster and Render</field>
+            <field name="code">ARC-PL</field>
+            <field name="parent_id" ref="work_architectural"/>
+            <field name="uom_id" ref="uom.product_uom_square_meter"/>
+        </record>
+        <record id="work_arc_glazing" model="construction.work.type">
+            <field name="name">Glazing and Aluminium Works</field>
+            <field name="code">ARC-GL</field>
+            <field name="parent_id" ref="work_architectural"/>
+            <field name="uom_id" ref="uom.product_uom_square_meter"/>
+        </record>
+        <record id="work_arc_doors" model="construction.work.type">
+            <field name="name">Wooden Doors</field>
+            <field name="code">ARC-WD</field>
+            <field name="parent_id" ref="work_architectural"/>
+            <field name="uom_id" ref="uom.product_uom_unit"/>
+        </record>
+        <record id="work_arc_metal" model="construction.work.type">
+            <field name="name">Miscellaneous Metal Items</field>
+            <field name="code">ARC-MT</field>
+            <field name="parent_id" ref="work_architectural"/>
+        </record>
+        <record id="work_arc_kitchen" model="construction.work.type">
+            <field name="name">Kitchen Cabinets and Joinery</field>
+            <field name="code">ARC-KJ</field>
+            <field name="parent_id" ref="work_architectural"/>
+            <field name="uom_id" ref="uom.product_uom_meter"/>
+        </record>
+
+        <!-- ============================================ finishes -->
+        <record id="work_finishes" model="construction.work.type">
+            <field name="name">Finishes</field>
+            <field name="code">FIN</field>
+            <field name="discipline">finishes</field>
+            <field name="sequence">40</field>
+        </record>
+        <record id="work_fin_ceramic" model="construction.work.type">
+            <field name="name">Ceramic and Porcelain Tiles</field>
+            <field name="code">FIN-CT</field>
+            <field name="parent_id" ref="work_finishes"/>
+            <field name="uom_id" ref="uom.product_uom_square_meter"/>
+        </record>
+        <record id="work_fin_marble" model="construction.work.type">
+            <field name="name">Granite and Marble</field>
+            <field name="code">FIN-GM</field>
+            <field name="parent_id" ref="work_finishes"/>
+            <field name="uom_id" ref="uom.product_uom_square_meter"/>
+        </record>
+        <record id="work_fin_flooring" model="construction.work.type">
+            <field name="name">Special Flooring</field>
+            <field name="code">FIN-SF</field>
+            <field name="parent_id" ref="work_finishes"/>
+            <field name="uom_id" ref="uom.product_uom_square_meter"/>
+        </record>
+        <record id="work_fin_ceiling" model="construction.work.type">
+            <field name="name">Suspended and False Ceilings</field>
+            <field name="code">FIN-FC</field>
+            <field name="parent_id" ref="work_finishes"/>
+            <field name="uom_id" ref="uom.product_uom_square_meter"/>
+        </record>
+        <record id="work_fin_paint" model="construction.work.type">
+            <field name="name">Painting Works</field>
+            <field name="code">FIN-PT</field>
+            <field name="parent_id" ref="work_finishes"/>
+            <field name="uom_id" ref="uom.product_uom_square_meter"/>
+        </record>
+        <record id="work_fin_wall" model="construction.work.type">
+            <field name="name">Wall Finishes</field>
+            <field name="code">FIN-WF</field>
+            <field name="parent_id" ref="work_finishes"/>
+            <field name="uom_id" ref="uom.product_uom_square_meter"/>
+        </record>
+        <record id="work_fin_misc" model="construction.work.type">
+            <field name="name">Miscellaneous Finishes</field>
+            <field name="code">FIN-MS</field>
+            <field name="parent_id" ref="work_finishes"/>
+        </record>
+
+        <!-- ============================================ electrical -->
+        <record id="work_electrical" model="construction.work.type">
+            <field name="name">Electrical</field>
+            <field name="code">ELE</field>
+            <field name="discipline">electrical</field>
+            <field name="sequence">50</field>
+        </record>
+        <record id="work_ele_containment" model="construction.work.type">
+            <field name="name">Containment and Conduits</field>
+            <field name="code">ELE-CN</field>
+            <field name="parent_id" ref="work_electrical"/>
+            <field name="uom_id" ref="uom.product_uom_meter"/>
+        </record>
+        <record id="work_ele_cabling" model="construction.work.type">
+            <field name="name">Wiring and Cabling</field>
+            <field name="code">ELE-CB</field>
+            <field name="parent_id" ref="work_electrical"/>
+            <field name="uom_id" ref="uom.product_uom_meter"/>
+        </record>
+        <record id="work_ele_boards" model="construction.work.type">
+            <field name="name">Distribution Boards and Panels</field>
+            <field name="code">ELE-DB</field>
+            <field name="parent_id" ref="work_electrical"/>
+            <field name="uom_id" ref="uom.product_uom_unit"/>
+        </record>
+        <record id="work_ele_lighting" model="construction.work.type">
+            <field name="name">Lighting and Accessories</field>
+            <field name="code">ELE-LT</field>
+            <field name="parent_id" ref="work_electrical"/>
+            <field name="uom_id" ref="uom.product_uom_unit"/>
+        </record>
+        <record id="work_ele_earthing" model="construction.work.type">
+            <field name="name">Earthing and Lightning Protection</field>
+            <field name="code">ELE-EA</field>
+            <field name="parent_id" ref="work_electrical"/>
+        </record>
+
+        <!-- ============================================ mechanical -->
+        <record id="work_mechanical" model="construction.work.type">
+            <field name="name">Mechanical / HVAC</field>
+            <field name="code">MEC</field>
+            <field name="discipline">mechanical</field>
+            <field name="sequence">60</field>
+        </record>
+        <record id="work_mec_ducting" model="construction.work.type">
+            <field name="name">Ducting and Insulation</field>
+            <field name="code">MEC-DC</field>
+            <field name="parent_id" ref="work_mechanical"/>
+            <field name="uom_id" ref="uom.product_uom_square_meter"/>
+        </record>
+        <record id="work_mec_equipment" model="construction.work.type">
+            <field name="name">HVAC Equipment</field>
+            <field name="code">MEC-EQ</field>
+            <field name="parent_id" ref="work_mechanical"/>
+            <field name="uom_id" ref="uom.product_uom_unit"/>
+        </record>
+        <record id="work_mec_chilled" model="construction.work.type">
+            <field name="name">Chilled Water Piping</field>
+            <field name="code">MEC-CW</field>
+            <field name="parent_id" ref="work_mechanical"/>
+            <field name="uom_id" ref="uom.product_uom_meter"/>
+        </record>
+        <record id="work_mec_ventilation" model="construction.work.type">
+            <field name="name">Ventilation and Grilles</field>
+            <field name="code">MEC-VN</field>
+            <field name="parent_id" ref="work_mechanical"/>
+            <field name="uom_id" ref="uom.product_uom_unit"/>
+        </record>
+        <record id="work_mec_lift" model="construction.work.type">
+            <field name="name">Conveying Systems (Lifts)</field>
+            <field name="code">MEC-LF</field>
+            <field name="parent_id" ref="work_mechanical"/>
+            <field name="uom_id" ref="uom.product_uom_unit"/>
+        </record>
+        <record id="work_mec_lpg" model="construction.work.type">
+            <field name="name">LPG Installation</field>
+            <field name="code">MEC-LP</field>
+            <field name="parent_id" ref="work_mechanical"/>
+        </record>
+
+        <!-- ============================================ plumbing -->
+        <record id="work_plumbing" model="construction.work.type">
+            <field name="name">Plumbing / Drainage</field>
+            <field name="code">PLM</field>
+            <field name="discipline">plumbing</field>
+            <field name="sequence">70</field>
+        </record>
+        <record id="work_plm_water" model="construction.work.type">
+            <field name="name">Water Supply Piping</field>
+            <field name="code">PLM-WS</field>
+            <field name="parent_id" ref="work_plumbing"/>
+            <field name="uom_id" ref="uom.product_uom_meter"/>
+        </record>
+        <record id="work_plm_drainage" model="construction.work.type">
+            <field name="name">Drainage and Waste</field>
+            <field name="code">PLM-DR</field>
+            <field name="parent_id" ref="work_plumbing"/>
+            <field name="uom_id" ref="uom.product_uom_meter"/>
+        </record>
+        <record id="work_plm_fixtures" model="construction.work.type">
+            <field name="name">Sanitary Fixtures</field>
+            <field name="code">PLM-SF</field>
+            <field name="parent_id" ref="work_plumbing"/>
+            <field name="uom_id" ref="uom.product_uom_unit"/>
+        </record>
+        <record id="work_plm_pumps" model="construction.work.type">
+            <field name="name">Pumps and Water Tanks</field>
+            <field name="code">PLM-PM</field>
+            <field name="parent_id" ref="work_plumbing"/>
+            <field name="uom_id" ref="uom.product_uom_unit"/>
+        </record>
+
+        <!-- ============================================ fire fighting -->
+        <record id="work_fire" model="construction.work.type">
+            <field name="name">Fire Fighting / Civil Defense</field>
+            <field name="code">FIR</field>
+            <field name="discipline">fire</field>
+            <field name="sequence">80</field>
+        </record>
+        <record id="work_fir_sprinkler" model="construction.work.type">
+            <field name="name">Sprinkler System</field>
+            <field name="code">FIR-SP</field>
+            <field name="parent_id" ref="work_fire"/>
+            <field name="uom_id" ref="uom.product_uom_meter"/>
+        </record>
+        <record id="work_fir_alarm" model="construction.work.type">
+            <field name="name">Fire Alarm and Detection</field>
+            <field name="code">FIR-AL</field>
+            <field name="parent_id" ref="work_fire"/>
+            <field name="uom_id" ref="uom.product_uom_unit"/>
+        </record>
+        <record id="work_fir_extinguish" model="construction.work.type">
+            <field name="name">Extinguishers and Hose Reels</field>
+            <field name="code">FIR-EX</field>
+            <field name="parent_id" ref="work_fire"/>
+            <field name="uom_id" ref="uom.product_uom_unit"/>
+        </record>
+
+        <!-- ============================================ ELV -->
+        <record id="work_elv" model="construction.work.type">
+            <field name="name">ELV / Low Current</field>
+            <field name="code">ELV</field>
+            <field name="discipline">elv</field>
+            <field name="sequence">90</field>
+        </record>
+        <record id="work_elv_data" model="construction.work.type">
+            <field name="name">Data and Telephone</field>
+            <field name="code">ELV-DT</field>
+            <field name="parent_id" ref="work_elv"/>
+        </record>
+        <record id="work_elv_cctv" model="construction.work.type">
+            <field name="name">CCTV and Access Control</field>
+            <field name="code">ELV-CC</field>
+            <field name="parent_id" ref="work_elv"/>
+        </record>
+
+        <!-- ============================================ external -->
+        <record id="work_external" model="construction.work.type">
+            <field name="name">External Works</field>
+            <field name="code">EXT</field>
+            <field name="discipline">external</field>
+            <field name="sequence">100</field>
+        </record>
+        <record id="work_ext_hardscape" model="construction.work.type">
+            <field name="name">Hardscape and Interlock</field>
+            <field name="code">EXT-HS</field>
+            <field name="parent_id" ref="work_external"/>
+            <field name="uom_id" ref="uom.product_uom_square_meter"/>
+        </record>
+        <record id="work_ext_landscape" model="construction.work.type">
+            <field name="name">Landscape and Irrigation</field>
+            <field name="code">EXT-LS</field>
+            <field name="parent_id" ref="work_external"/>
+            <field name="uom_id" ref="uom.product_uom_square_meter"/>
+        </record>
+        <record id="work_ext_boundary" model="construction.work.type">
+            <field name="name">Boundary Wall and Gates</field>
+            <field name="code">EXT-BW</field>
+            <field name="parent_id" ref="work_external"/>
+            <field name="uom_id" ref="uom.product_uom_meter"/>
+        </record>
+
+        <!-- ============================================ other -->
+        <record id="work_misc" model="construction.work.type">
+            <field name="name">Miscellaneous Items</field>
+            <field name="code">MSC</field>
+            <field name="discipline">other</field>
+            <field name="sequence">110</field>
+        </record>
+
+    </data>
+</odoo>

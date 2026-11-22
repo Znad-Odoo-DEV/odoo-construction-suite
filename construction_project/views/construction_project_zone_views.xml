@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_construction_project_zone_list" model="ir.ui.view">
+        <field name="name">construction.project.zone.list</field>
+        <field name="model">construction.project.zone</field>
+        <field name="arch" type="xml">
+            <list string="Zones" editable="bottom" multi_edit="1">
+                <field name="sequence" widget="handle"/>
+                <field name="project_id" optional="show"
+                       options="{'no_create': True}"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="parent_id" options="{'no_quick_create': True}"/>
+                <field name="kind"/>
+                <field name="area_sqm" optional="show"/>
+                <field name="area_total" string="Total m²" sum="Total m²" optional="hide"/>
+                <field name="company_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_construction_project_zone_form" model="ir.ui.view">
+        <field name="name">construction.project.zone.form</field>
+        <field name="model">construction.project.zone</field>
+        <field name="arch" type="xml">
+            <form string="Zone">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_children" type="object"
+                                class="oe_stat_button" icon="fa-sitemap"
+                                invisible="child_count == 0">
+                            <field name="child_count" widget="statinfo" string="Inside"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Second Floor"/></h1>
+                        <h3 class="text-muted">
+                            <field name="complete_name" readonly="1" nolabel="1"/>
+                        </h3>
+                    </div>
+                    <group>
+                        <group string="Where">
+                            <field name="project_id" options="{'no_create': True}"/>
+                            <field name="parent_id"
+                                   options="{'no_quick_create': True}"/>
+                            <field name="kind"/>
+                            <field name="code" placeholder="B2-F02"/>
+                        </group>
+                        <group string="How big">
+                            <field name="area_sqm"/>
+                            <field name="area_total" readonly="1"/>
+                            <field name="sequence"/>
+                            <field name="active" invisible="1"/>
+                            <field name="company_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook invisible="not child_ids">
+                        <page string="Zones Inside" name="children">
+                            <field name="child_ids"
+                                   context="{'default_project_id': project_id,
+                                             'default_parent_id': id}">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="kind"/>
+                                    <field name="area_sqm"/>
+                                    <field name="area_total" sum="Total m²"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                    <group string="Note">
+                        <field name="note" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_construction_project_zone_search" model="ir.ui.view">
+        <field name="name">construction.project.zone.search</field>
+        <field name="model">construction.project.zone</field>
+        <field name="arch" type="xml">
+            <search string="Zones">
+                <field name="complete_name" string="Zone"
+                       filter_domain="['|', ('complete_name', 'ilike', self), ('code', 'ilike', self)]"/>
+                <field name="project_id"/>
+                <field name="parent_id"/>
+                <separator/>
+                <filter name="tops" string="Top Level Only"
+                        domain="[('parent_id', '=', False)]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="by_project" string="Project" domain="[]"
+                            context="{'group_by': 'project_id'}"/>
+                    <filter name="by_parent" string="Part of" domain="[]"
+                            context="{'group_by': 'parent_id'}"/>
+                    <filter name="by_kind" string="Kind" domain="[]"
+                            context="{'group_by': 'kind'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_construction_project_zone" model="ir.actions.act_window">
+        <field name="name">Zones</field>
+        <field name="res_model">construction.project.zone</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_by_project': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Break the project into zones</p>
+            <p>
+                A building, a block, a floor, a villa. Quantities are measured in
+                a zone and certificates claim them there, so break the job down
+                as far as the work is actually reported.
+            </p>
+        </field>
+    </record>
+
+</odoo>

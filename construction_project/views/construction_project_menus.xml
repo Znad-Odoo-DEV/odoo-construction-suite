@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+      The application, and the shape of it. The four working menus are the four
+      questions a construction office asks in order: what are we building, what
+      did we price it at, when is it meant to happen, and where has it got to.
+
+      Only Projects and Configuration are filled here. The bill, the programme
+      and the progress are their own modules and hang themselves off these
+      parents, so this module installs on its own and the application grows
+      without any of it being rewritten.
+    -->
+
+    <menuitem id="menu_construction_progress_root"
+              name="Progress and Planning"
+              web_icon="construction_project,static/description/icon.png"
+              sequence="55"
+              groups="construction_project.group_project_reader"/>
+
+    <menuitem id="menu_construction_project"
+              name="Projects"
+              parent="menu_construction_progress_root"
+              action="action_construction_project"
+              sequence="10"/>
+
+    <!-- filled by construction_boq -->
+    <menuitem id="menu_construction_boq_root"
+              name="Bill of Quantities"
+              parent="menu_construction_progress_root"
+              sequence="20"/>
+
+    <!-- filled by construction_planning -->
+    <menuitem id="menu_construction_planning_root"
+              name="Planning"
+              parent="menu_construction_progress_root"
+              sequence="30"/>
+
+    <!-- filled by construction_progress -->
+    <menuitem id="menu_construction_progress_measure_root"
+              name="Progress"
+              parent="menu_construction_progress_root"
+              sequence="40"/>
+
+    <!-- filled by construction_subcontract -->
+    <menuitem id="menu_construction_procurement_root"
+              name="Subcontracts"
+              parent="menu_construction_progress_root"
+              sequence="50"/>
+
+    <menuitem id="menu_construction_project_config"
+              name="Configuration"
+              parent="menu_construction_progress_root"
+              sequence="90"
+              groups="construction_project.group_project_manager"/>
+
+    <menuitem id="menu_construction_project_zone"
+              name="Zones"
+              parent="menu_construction_project_config"
+              action="action_construction_project_zone"
+              sequence="10"/>
+
+    <menuitem id="menu_construction_work_type"
+              name="Work Types"
+              parent="menu_construction_project_config"
+              action="action_construction_work_type"
+              sequence="20"/>
+
+</odoo>

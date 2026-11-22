@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+
+        <!--
+          Three groups, because a construction office has three kinds of person
+          in front of these screens and not more:
+
+            the reader     a foreman, a QS junior, anybody who needs to see the
+                           bill and the programme and must not change them
+            the engineer   the site and planning engineers, who measure and
+                           report - they write progress, they do not reprice
+            the manager    the project and commercial managers, who set the
+                           bill, the rates and the baseline
+
+          They contain each other, so a manager never needs the other two.
+        -->
+
+        <record id="privilege_progress_planning" model="res.groups.privilege">
+            <field name="name">Progress and Planning</field>
+            <field name="category_id" ref="base.module_category_services"/>
+            <field name="sequence">30</field>
+        </record>
+
+        <record id="group_project_reader" model="res.groups">
+            <field name="name">Reader</field>
+            <field name="privilege_id" ref="privilege_progress_planning"/>
+            <field name="comment">Sees the projects, the zones, the bill and the
+                programme. Changes nothing.</field>
+        </record>
+
+        <record id="group_project_engineer" model="res.groups">
+            <field name="name">Site / Planning Engineer</field>
+            <field name="privilege_id" ref="privilege_progress_planning"/>
+            <field name="implied_ids" eval="[Command.link(ref('group_project_reader'))]"/>
+            <field name="comment">Measures and reports: keeps the zones, records
+                what was executed. Does not set rates.</field>
+        </record>
+
+        <record id="group_project_manager" model="res.groups">
+            <field name="name">Project / Commercial Manager</field>
+            <field name="privilege_id" ref="privilege_progress_planning"/>
+            <field name="implied_ids" eval="[Command.link(ref('group_project_engineer'))]"/>
+            <field name="comment">Sets the bill, the rates, the baseline and the
+                configuration.</field>
+        </record>
+
+        <record id="base.group_system" model="res.groups">
+            <field name="implied_ids" eval="[Command.link(ref('group_project_manager'))]"/>
+        </record>
+
+    </data>
+</odoo>

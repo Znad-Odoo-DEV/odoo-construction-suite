@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+      Trades are read far more often than they are edited, and they are read as
+      a tree - somebody looking for "where does false ceiling sit" wants to see
+      it under Finishes, not somewhere down a flat list. So the list is
+      hierarchical and opens expanded down one level.
+    -->
+
+    <record id="view_construction_work_type_list" model="ir.ui.view">
+        <field name="name">construction.work.type.list</field>
+        <field name="model">construction.work.type</field>
+        <field name="arch" type="xml">
+            <list string="Work Types" default_order="sequence, complete_name"
+                  editable="bottom" multi_edit="1">
+                <field name="sequence" widget="handle"/>
+                <field name="code"/>
+                <field name="complete_name" string="Work Type" readonly="1"/>
+                <field name="name" column_invisible="True"/>
+                <field name="parent_id" options="{'no_create_edit': True}"/>
+                <field name="discipline" widget="badge"/>
+                <field name="is_mep" optional="hide" widget="boolean_toggle"/>
+                <field name="uom_id" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_construction_work_type_form" model="ir.ui.view">
+        <field name="name">construction.work.type.form</field>
+        <field name="model">construction.work.type</field>
+        <field name="arch" type="xml">
+            <form string="Work Type">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Block Works"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code" placeholder="ARC-BW"/>
+                            <field name="parent_id"
+                                   options="{'no_quick_create': True}"/>
+                            <field name="discipline"
+                                   readonly="parent_id != False"
+                                   help="Set on the top of the branch; the trades under it follow."/>
+                            <field name="is_mep"/>
+                        </group>
+                        <group>
+                            <field name="uom_id"/>
+                            <field name="sequence"/>
+                            <field name="color" widget="color_picker"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook invisible="not child_ids">
+                        <page string="Trades Under This" name="children">
+                            <field name="child_ids" readonly="1">
+                                <list>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="uom_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                    <group string="Note">
+                        <field name="note" nolabel="1"
+                               placeholder="What this trade covers, and what it does not."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_construction_work_type_search" model="ir.ui.view">
+        <field name="name">construction.work.type.search</field>
+        <field name="model">construction.work.type</field>
+        <field name="arch" type="xml">
+            <search string="Work Types">
+                <field name="complete_name" string="Work Type"
+                       filter_domain="['|', ('complete_name', 'ilike', self), ('code', 'ilike', self)]"/>
+                <field name="discipline"/>
+                <separator/>
+                <filter name="mep" string="MEP" domain="[('is_mep', '=', True)]"/>
+                <filter name="builder" string="Builder's Work"
+                        domain="[('is_mep', '=', False)]"/>
+                <separator/>
+                <filter name="headings" string="Disciplines Only"
+                        domain="[('parent_id', '=', False)]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="by_discipline" string="Discipline" domain="[]"
+                            context="{'group_by': 'discipline'}"/>
+                    <filter name="by_parent" string="Under" domain="[]"
+                            context="{'group_by': 'parent_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_construction_work_type" model="ir.actions.act_window">
+        <field name="name">Work Types</field>
+        <field name="res_model">construction.work.type</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_by_discipline': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add a trade</p>
+            <p>
+                The disciplines a job is run under, and the trades each is built
+                out of. A bill line, a subcontract and a progress measurement all
+                say which trade they are, so they can be added up together.
+            </p>
+        </field>
+    </record>
+
+</odoo>
