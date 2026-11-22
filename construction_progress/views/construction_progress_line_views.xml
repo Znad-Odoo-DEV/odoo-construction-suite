@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_construction_progress_line_list" model="ir.ui.view">
+        <field name="name">construction.progress.line.list</field>
+        <field name="model">construction.progress.line</field>
+        <field name="arch" type="xml">
+            <list string="Measured Work" multi_edit="1"
+                  decoration-danger="is_over_measured">
+                <field name="period_id" optional="show"/>
+                <field name="project_id" optional="hide"/>
+                <field name="date_to" optional="hide"/>
+                <field name="section_id" optional="hide"/>
+                <field name="boq_line_id"/>
+                <field name="zone_id" optional="show"/>
+                <field name="work_type_id" optional="hide"/>
+                <field name="discipline" widget="badge" optional="hide"/>
+                <field name="uom_id" optional="hide"/>
+                <field name="quantity_contract" optional="hide"/>
+                <field name="quantity" sum="This Period"/>
+                <field name="quantity_cumulative" optional="hide"/>
+                <field name="percent_complete" widget="percentage"
+                       optional="show"/>
+                <field name="amount_period" sum="This Period"/>
+                <field name="amount_cumulative" optional="hide"/>
+                <field name="is_over_measured" column_invisible="True"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="state" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_construction_progress_line_form" model="ir.ui.view">
+        <field name="name">construction.progress.line.form</field>
+        <field name="model">construction.progress.line</field>
+        <field name="arch" type="xml">
+            <form string="Measured Work">
+                <sheet>
+                    <div class="alert alert-danger" role="alert"
+                         invisible="not is_over_measured">
+                        More has been measured here, in total, than the bill
+                        allows. A re-measure can genuinely exceed the tender,
+                        but somebody has to say so before this can be submitted.
+                    </div>
+                    <group>
+                        <group string="What was measured">
+                            <field name="period_id"
+                                   options="{'no_create': True}"/>
+                            <field name="boq_line_id"
+                                   options="{'no_create': True}"/>
+                            <field name="zone_id"
+                                   options="{'no_quick_create': True}"/>
+                            <field name="work_type_id" readonly="1"/>
+                            <field name="uom_id" readonly="1"/>
+                            <field name="unit_price" readonly="1"/>
+                            <field name="boq_id" invisible="1"/>
+                            <field name="project_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="state" invisible="1"/>
+                            <field name="is_over_measured" invisible="1"/>
+                        </group>
+                        <group string="How much">
+                            <field name="quantity_contract" readonly="1"/>
+                            <field name="quantity_previous" readonly="1"/>
+                            <field name="quantity"/>
+                            <field name="quantity_cumulative" readonly="1"/>
+                            <field name="quantity_remaining" readonly="1"/>
+                            <field name="percent_complete" widget="percentage"
+                                   readonly="1"/>
+                            <separator string="At bill rates" colspan="2"/>
+                            <field name="amount_contract" readonly="1"/>
+                            <field name="amount_previous" readonly="1"/>
+                            <field name="amount_period" readonly="1"/>
+                            <field name="amount_cumulative" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="The item">
+                        <field name="description" nolabel="1" readonly="1"/>
+                    </group>
+                    <group string="Remark">
+                        <field name="note" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_construction_progress_line_search" model="ir.ui.view">
+        <field name="name">construction.progress.line.search</field>
+        <field name="model">construction.progress.line</field>
+        <field name="arch" type="xml">
+            <search string="Measured Work">
+                <field name="boq_line_id"/>
+                <field name="period_id"/>
+                <field name="project_id"/>
+                <field name="zone_id"/>
+                <field name="work_type_id"/>
+                <separator/>
+                <filter name="approved" string="Approved"
+                        domain="[('state', '=', 'approved')]"/>
+                <filter name="measured" string="Something Measured"
+                        domain="[('quantity', '!=', 0)]"/>
+                <separator/>
+                <filter name="this_period" string="This Month"
+                        date="date_to" default_period="month"/>
+                <group>
+                    <filter name="by_period" string="Measurement" domain="[]"
+                            context="{'group_by': 'period_id'}"/>
+                    <filter name="by_project" string="Project" domain="[]"
+                            context="{'group_by': 'project_id'}"/>
+                    <filter name="by_zone" string="Zone" domain="[]"
+                            context="{'group_by': 'zone_id'}"/>
+                    <filter name="by_discipline" string="Discipline" domain="[]"
+                            context="{'group_by': 'discipline'}"/>
+                    <filter name="by_work_type" string="Work Type" domain="[]"
+                            context="{'group_by': 'work_type_id'}"/>
+                    <filter name="by_month" string="Period" domain="[]"
+                            context="{'group_by': 'date_to:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!--
+      The S-curve, without a chart library: value approved, by month, cumulated.
+      Odoo's own graph does the drawing.
+    -->
+    <record id="view_construction_progress_line_graph" model="ir.ui.view">
+        <field name="name">construction.progress.line.graph</field>
+        <field name="model">construction.progress.line</field>
+        <field name="arch" type="xml">
+            <graph string="Value Earned" type="line" sample="1"
+                   cumulated="1" stacked="0">
+                <field name="date_to" interval="month"/>
+                <field name="amount_period" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_construction_progress_line_pivot" model="ir.ui.view">
+        <field name="name">construction.progress.line.pivot</field>
+        <field name="model">construction.progress.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Value Earned" sample="1">
+                <field name="discipline" type="row"/>
+                <field name="date_to" interval="month" type="col"/>
+                <field name="amount_period" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_construction_progress_line" model="ir.actions.act_window">
+        <field name="name">Measured Work</field>
+        <field name="res_model">construction.progress.line</field>
+        <field name="view_mode">list,graph,pivot,form</field>
+        <field name="context">{'search_default_approved': 1, 'search_default_by_project': 1}</field>
+    </record>
+
+    <record id="action_construction_progress_curve" model="ir.actions.act_window">
+        <field name="name">S-Curve</field>
+        <field name="res_model">construction.progress.line</field>
+        <field name="view_mode">graph,pivot,list</field>
+        <field name="domain">[('state', '=', 'approved')]</field>
+        <field name="context">{'search_default_by_project': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing approved yet</p>
+            <p>
+                Value earned by month, cumulated. It is drawn from the
+                quantities on the approved measurements, so it cannot disagree
+                with them.
+            </p>
+        </field>
+    </record>
+
+</odoo>

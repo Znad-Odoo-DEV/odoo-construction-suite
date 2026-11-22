@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_construction_progress_period" model="ir.sequence">
+            <field name="name">Progress Measurement</field>
+            <field name="code">construction.progress.period</field>
+            <field name="prefix">PRG-M/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- the programme, with what has actually been built put beside it -->
+
+    <record id="view_construction_programme_form_progress" model="ir.ui.view">
+        <field name="name">construction.programme.form.progress</field>
+        <field name="model">construction.programme</field>
+        <field name="inherit_id" ref="construction_planning.view_construction_programme_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_activities" type="object"
+                        class="oe_stat_button" icon="fa-percent"
+                        invisible="state != 'baseline'">
+                    <div class="o_stat_info">
+                        <field name="percent_complete" widget="percentage"
+                               class="o_stat_value"/>
+                        <span class="o_stat_text">Complete</span>
+                    </div>
+                </button>
+            </xpath>
+            <xpath expr="//group[@name='covers']" position="inside">
+                <field name="amount_earned" widget="monetary" readonly="1"
+                       invisible="state != 'baseline'"/>
+                <field name="amount_planned_to_date" widget="monetary"
+                       readonly="1" invisible="state != 'baseline'"/>
+                <label for="schedule_variance"
+                       invisible="state != 'baseline'"/>
+                <div class="o_row" invisible="state != 'baseline'">
+                    <field name="schedule_variance" widget="monetary"
+                           readonly="1"/>
+                    <span class="text-danger"
+                          invisible="schedule_variance &gt;= 0">behind</span>
+                    <span class="text-success"
+                          invisible="schedule_variance &lt; 0">ahead</span>
+                </div>
+            </xpath>
+            <xpath expr="//field[@name='activity_ids']/list/field[@name='weight']"
+                   position="after">
+                <field name="percent_complete" widget="percentage"
+                       readonly="1" optional="show"/>
+                <field name="amount_earned" readonly="1" optional="hide"
+                       sum="Earned"/>
+                <field name="schedule_variance" readonly="1" optional="hide"
+                       sum="Variance"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_construction_programme_activity_list_progress" model="ir.ui.view">
+        <field name="name">construction.programme.activity.list.progress</field>
+        <field name="model">construction.programme.activity</field>
+        <field name="inherit_id"
+               ref="construction_planning.view_construction_programme_activity_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='weight']" position="after">
+                <field name="percent_complete" widget="percentage"
+                       optional="show"/>
+                <field name="amount_earned" sum="Earned" optional="show"/>
+                <field name="amount_planned_to_date" optional="hide"/>
+                <field name="schedule_variance" sum="Variance" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_construction_programme_activity_form_progress" model="ir.ui.view">
+        <field name="name">construction.programme.activity.form.progress</field>
+        <field name="model">construction.programme.activity</field>
+        <field name="inherit_id"
+               ref="construction_planning.view_construction_programme_activity_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='weight']" position="after">
+                <separator string="What has been built" colspan="2"/>
+                <field name="amount_earned" widget="monetary" readonly="1"/>
+                <field name="amount_planned_to_date" widget="monetary"
+                       readonly="1"/>
+                <field name="schedule_variance" widget="monetary" readonly="1"
+                       decoration-danger="schedule_variance &lt; 0"/>
+                <field name="percent_complete" widget="percentage"
+                       readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

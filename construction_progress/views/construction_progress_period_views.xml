@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_construction_progress_period_list" model="ir.ui.view">
+        <field name="name">construction.progress.period.list</field>
+        <field name="model">construction.progress.period</field>
+        <field name="arch" type="xml">
+            <list string="Progress Measurements"
+                  decoration-muted="state == 'rejected'"
+                  decoration-bf="state == 'approved'">
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="sequence_no" string="No."/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="line_count" string="Lines" optional="hide"/>
+                <field name="amount_period" sum="This Period"/>
+                <field name="amount_cumulative" optional="hide"/>
+                <field name="percent_complete" widget="percentage"
+                       optional="show"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="company_id" groups="base.group_multi_company"
+                       optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'approved'"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state == 'submitted'"
+                       decoration-danger="state == 'rejected'"/>
+            </list>
+        </field>
+    </record>
+
+    <!--
+      The sheet a site engineer fills in. Everything on it is read off the bill
+      except the one column called This Period, which is the only thing anybody
+      types anywhere in the measurement of a job.
+    -->
+    <record id="view_construction_progress_period_form" model="ir.ui.view">
+        <field name="name">construction.progress.period.form</field>
+        <field name="model">construction.progress.period</field>
+        <field name="arch" type="xml">
+            <form string="Progress Measurement">
+                <header>
+                    <button name="action_generate_lines" type="object"
+                            string="Fill from the Bill"
+                            invisible="state != 'draft'"
+                            groups="construction_project.group_project_engineer"
+                            help="Puts every priced item on the sheet at nought, once."/>
+                    <button name="action_submit" type="object" string="Submit"
+                            class="btn-primary" invisible="state != 'draft'"
+                            groups="construction_project.group_project_engineer"/>
+                    <button name="action_approve" type="object" string="Approve"
+                            class="btn-primary" invisible="state != 'submitted'"
+                            groups="construction_project.group_project_manager"/>
+                    <button name="action_reject" type="object" string="Reject"
+                            invisible="state != 'submitted'"
+                            groups="construction_project.group_project_manager"/>
+                    <button name="action_reset_to_draft" type="object"
+                            string="Reset to Draft" invisible="state == 'draft'"
+                            groups="construction_project.group_project_manager"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,submitted,approved"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Rejected"
+                            bg_color="text-bg-danger"
+                            invisible="state != 'rejected'"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_lines" type="object"
+                                class="oe_stat_button" icon="fa-list-ol">
+                            <field name="line_count" widget="statinfo"
+                                   string="Lines"/>
+                        </button>
+                        <button name="action_open_lines" type="object"
+                                class="oe_stat_button" icon="fa-percent">
+                            <div class="o_stat_info">
+                                <field name="percent_complete"
+                                       widget="percentage" class="o_stat_value"/>
+                                <span class="o_stat_text">of the Bill</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <span class="o_form_label">Measurement</span>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="The job">
+                            <field name="project_id" readonly="state != 'draft'"
+                                   options="{'no_create': True}"/>
+                            <field name="boq_id" readonly="state != 'draft'"
+                                   options="{'no_create': True}"/>
+                            <field name="sequence_no"/>
+                            <field name="company_id"
+                                   groups="base.group_multi_company"
+                                   readonly="state != 'draft'"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="The period">
+                            <field name="date_from" readonly="state != 'draft'"/>
+                            <field name="date_to" readonly="state != 'draft'"/>
+                            <field name="approved_by"
+                                   invisible="state != 'approved'"/>
+                            <field name="approved_on"
+                                   invisible="state != 'approved'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Measured Work" name="lines">
+                            <field name="line_ids"
+                                   readonly="state != 'draft'"
+                                   context="{'default_period_id': id}">
+                                <list editable="bottom"
+                                      decoration-danger="is_over_measured">
+                                    <field name="section_id" optional="show"
+                                           readonly="1"/>
+                                    <field name="boq_line_id"
+                                           options="{'no_create': True}"/>
+                                    <field name="description" optional="hide"
+                                           readonly="1"/>
+                                    <field name="zone_id"
+                                           options="{'no_quick_create': True}"/>
+                                    <field name="uom_id" readonly="1"
+                                           optional="show"/>
+                                    <field name="quantity_contract"
+                                           readonly="1" optional="show"/>
+                                    <field name="quantity_previous"
+                                           readonly="1" optional="show"/>
+                                    <field name="quantity"/>
+                                    <field name="quantity_cumulative"
+                                           readonly="1" optional="show"/>
+                                    <field name="quantity_remaining"
+                                           readonly="1" optional="hide"/>
+                                    <field name="percent_complete"
+                                           widget="percentage" readonly="1"
+                                           optional="show"/>
+                                    <field name="unit_price" readonly="1"
+                                           optional="hide"/>
+                                    <field name="amount_period"
+                                           sum="This Period" readonly="1"/>
+                                    <field name="amount_cumulative"
+                                           readonly="1" optional="hide"/>
+                                    <field name="note" optional="hide"/>
+                                    <field name="is_over_measured"
+                                           column_invisible="True"/>
+                                    <field name="currency_id"
+                                           column_invisible="True"/>
+                                    <field name="boq_id"
+                                           column_invisible="True"/>
+                                    <field name="project_id"
+                                           column_invisible="True"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right">
+                                <field name="amount_previous" widget="monetary"
+                                       readonly="1"/>
+                                <field name="amount_period" widget="monetary"
+                                       readonly="1"/>
+                                <div class="oe_subtotal_footer_separator">
+                                    <label for="amount_cumulative"/>
+                                </div>
+                                <field name="amount_cumulative" nolabel="1"
+                                       class="oe_subtotal_footer_separator"
+                                       widget="monetary" readonly="1"/>
+                            </group>
+                        </page>
+                        <page string="Notes" name="note">
+                            <field name="note"
+                                   placeholder="What was agreed on site, and what is still in dispute."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_construction_progress_period_search" model="ir.ui.view">
+        <field name="name">construction.progress.period.search</field>
+        <field name="model">construction.progress.period</field>
+        <field name="arch" type="xml">
+            <search string="Progress Measurements">
+                <field name="name"/>
+                <field name="project_id"/>
+                <separator/>
+                <filter name="approved" string="Approved"
+                        domain="[('state', '=', 'approved')]"/>
+                <filter name="submitted" string="Waiting for Approval"
+                        domain="[('state', '=', 'submitted')]"/>
+                <filter name="draft" string="Draft"
+                        domain="[('state', '=', 'draft')]"/>
+                <separator/>
+                <filter name="this_period" string="Ends This Month"
+                        date="date_to" default_period="month"/>
+                <group>
+                    <filter name="by_project" string="Project" domain="[]"
+                            context="{'group_by': 'project_id'}"/>
+                    <filter name="by_state" string="Status" domain="[]"
+                            context="{'group_by': 'state'}"/>
+                    <filter name="by_month" string="Period" domain="[]"
+                            context="{'group_by': 'date_to:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_construction_progress_period" model="ir.actions.act_window">
+        <field name="name">Progress Measurements</field>
+        <field name="res_model">construction.progress.period</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_by_project': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Measure what was built</p>
+            <p>
+                Fill the sheet from the bill, put the quantities executed this
+                period against the items, submit it. The value, the percentage
+                and the programme all follow from those quantities.
+            </p>
+        </field>
+    </record>
+
+</odoo>

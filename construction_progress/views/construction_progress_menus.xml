@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_construction_progress_period"
+              name="Measurements"
+              parent="construction_project.menu_construction_progress_measure_root"
+              action="action_construction_progress_period"
+              sequence="10"/>
+
+    <menuitem id="menu_construction_progress_line"
+              name="Measured Work"
+              parent="construction_project.menu_construction_progress_measure_root"
+              action="action_construction_progress_line"
+              sequence="20"/>
+
+    <menuitem id="menu_construction_progress_curve"
+              name="S-Curve"
+              parent="construction_project.menu_construction_progress_measure_root"
+              action="action_construction_progress_curve"
+              sequence="30"/>
+
+</odoo>
