@@ -1,0 +1,198 @@
+<odoo>
+
+    <!-- ============================================================ -->
+    <!-- Search -->
+    <!-- ============================================================ -->
+    <record id="view_construction_attendance_line_search" model="ir.ui.view">
+        <field name="name">construction.attendance.line.search</field>
+        <field name="model">construction.attendance.line</field>
+        <field name="arch" type="xml">
+            <search string="Attendance Analysis">
+                <field name="employee_id"/>
+                <field name="company_id"/>
+                <field name="project_id"/>
+                <field name="attendance_id"/>
+                <field name="date"/>
+                <separator/>
+                <filter name="present" string="Present" domain="[('first_punch', '!=', False)]"/>
+                <filter name="absent" string="Absent" domain="[('absent', '=', True), ('employee_id.active', '=', True)]"/>
+                <filter name="overtime" string="With Overtime" domain="[('total_ot', '&gt;', 0)]"/>
+                <filter name="manual_override" string="Manual Override" domain="[('manual_override', '=', True)]"/>
+                <separator/>
+                <filter name="on_leave" string="On Leave" domain="[('on_leave', '=', True)]"/>
+                <filter name="staff" string="Staff" domain="[('staff', '=', True)]"/>
+                <filter name="head_office" string="Head Office (Office / Engineer Staff)" domain="[('head_office_staff', '=', True)]" groups="construction_attendance.group_construction_hr_admin"/>
+                <separator/>
+                <filter name="regular_day" string="Regular Days" domain="[('attendance_type', '=', 'Regular Day')]"/>
+                <filter name="off_day" string="Off Days" domain="[('attendance_type', '=', 'Off Day')]"/>
+                <separator/>
+                <filter name="this_month" string="This Month"
+                        domain="[('date', '&gt;=', (context_today() + relativedelta(day=1)).strftime('%Y-%m-%d'))]"/>
+                <group>
+                    <filter name="group_employee" string="Employee" context="{'group_by': 'employee_id'}"/>
+                    <filter name="group_hr_employee" string="HR Employee" context="{'group_by': 'hr_employee_id'}"/>
+                    <filter name="group_company" string="Company" context="{'group_by': 'company_id'}"/>
+                    <filter name="group_project" string="Project" context="{'group_by': 'project_id'}"/>
+                    <filter name="group_day_type" string="Day Type" context="{'group_by': 'attendance_type'}"/>
+                    <filter name="group_date" string="Date" context="{'group_by': 'date'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- List -->
+    <!-- ============================================================ -->
+    <record id="view_construction_attendance_line_list" model="ir.ui.view">
+        <field name="name">construction.attendance.line.list</field>
+        <field name="model">construction.attendance.line</field>
+        <field name="arch" type="xml">
+            <list string="Attendance Lines" default_order="date desc, employee_id"
+                  decoration-danger="absent == True" decoration-muted="on_leave == True" create="0">
+                <field name="date"/>
+                <field name="employee_id" widget="many2one_avatar_employee"/>
+                <field name="hr_employee_id" optional="hide"/>
+                <field name="attendance_id"/>
+                <field name="company_id" optional="show"/>
+                <field name="project_id"/>
+                <field name="first_punch" optional="show"/>
+                <field name="last_punch" optional="show"/>
+                <field name="device_first_punch" optional="hide"/>
+                <field name="device_last_punch" optional="hide"/>
+                <field name="manual_override" optional="hide"/>
+                <field name="project_override" optional="hide"/>
+                <field name="total_time" sum="Total Hours"/>
+                <field name="total_ot" sum="Total OT"/>
+                <field name="absent" optional="show"/>
+                <field name="on_leave" optional="hide"/>
+                <field name="staff" optional="hide"/>
+                <field name="head_office_staff" optional="hide" groups="construction_attendance.group_construction_hr_admin"/>
+                <field name="attendance_type" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- Pivot -->
+    <!-- ============================================================ -->
+    <record id="view_construction_attendance_line_pivot" model="ir.ui.view">
+        <field name="name">construction.attendance.line.pivot</field>
+        <field name="model">construction.attendance.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Attendance Analysis" sample="1">
+                <field name="company_id" type="row"/>
+                <field name="date" type="col" interval="month"/>
+                <field name="total_time" type="measure"/>
+                <field name="total_ot" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- Graph -->
+    <!-- ============================================================ -->
+    <record id="view_construction_attendance_line_graph" model="ir.ui.view">
+        <field name="name">construction.attendance.line.graph</field>
+        <field name="model">construction.attendance.line</field>
+        <field name="arch" type="xml">
+            <graph string="Attendance Analysis" type="bar" sample="1">
+                <field name="date" interval="day"/>
+                <field name="total_time" type="measure"/>
+                <field name="total_ot" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- Calendar -->
+    <!-- ============================================================ -->
+    <record id="view_construction_attendance_line_calendar" model="ir.ui.view">
+        <field name="name">construction.attendance.line.calendar</field>
+        <field name="model">construction.attendance.line</field>
+        <field name="arch" type="xml">
+            <calendar string="Attendance" date_start="date" color="employee_id" mode="month" quick_create="0">
+                <field name="employee_id"/>
+                <field name="total_time"/>
+            </calendar>
+        </field>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- Form (read-oriented, opened from reports) -->
+    <!-- ============================================================ -->
+    <record id="view_construction_attendance_line_form" model="ir.ui.view">
+        <field name="name">construction.attendance.line.form</field>
+        <field name="model">construction.attendance.line</field>
+        <field name="arch" type="xml">
+            <!-- Everything is read-only except Check In / Check Out, which the
+                 time keepers are allowed to adjust. -->
+            <form string="Attendance Line">
+                <sheet>
+                    <field name="employee_avatar" widget="image" class="oe_avatar"
+                           options="{'size': [90, 90]}"/>
+                    <div class="oe_title">
+                        <label for="employee_id" string="Employee"/>
+                        <h1>
+                            <field name="employee_id" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Identification">
+                            <field name="attendance_id" readonly="1"/>
+                            <field name="hr_employee_id"/>
+                            <field name="company_id" readonly="1"/>
+                            <field name="project_id"/>
+                            <field name="project_override" readonly="1"/>
+                            <field name="punch_machine_id" readonly="1"/>
+                        </group>
+                        <group string="Day">
+                            <field name="external_id" readonly="1"/>
+                            <field name="date" readonly="1"/>
+                            <field name="attendance_type" readonly="1"/>
+                        </group>
+                        <group string="Punches">
+                            <field name="first_punch"/>
+                            <field name="last_punch"/>
+                            <field name="manual_override" readonly="1"/>
+                        </group>
+                        <group string="Result">
+                            <field name="total_time" readonly="1"/>
+                            <field name="total_ot" readonly="1"/>
+                            <field name="absent" readonly="1"/>
+                            <field name="on_leave" readonly="1"/>
+                            <field name="staff" readonly="1"/>
+                            <field name="head_office_staff" readonly="1" groups="construction_attendance.group_construction_hr_admin"/>
+                        </group>
+                    </group>
+                    <group string="Notes">
+                        <field name="error_note" nolabel="1" readonly="1"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- Reporting Action -->
+    <!-- ============================================================ -->
+    <record id="action_construction_attendance_line_report" model="ir.actions.act_window">
+        <field name="name">Attendance Analysis</field>
+        <field name="res_model">construction.attendance.line</field>
+        <field name="view_mode">list,pivot,graph,calendar,form</field>
+        <field name="search_view_id" ref="view_construction_attendance_line_search"/>
+        <field name="context">{'search_default_this_month': 1, 'search_default_group_company': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No attendance data to analyse yet
+            </p>
+            <p>
+                Analyse worked hours and overtime across employees, companies,
+                projects and periods. Use Group By and the pivot/graph views to
+                build the report you need, then save it as a favourite.
+            </p>
+        </field>
+    </record>
+
+</odoo>

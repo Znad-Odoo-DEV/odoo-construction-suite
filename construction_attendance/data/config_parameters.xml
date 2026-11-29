@@ -1,0 +1,24 @@
+<odoo>
+    <!--
+        Default BioCloud sync configuration. The API URL and token are entered by the
+        administrator in Settings and are deliberately not set here.
+        noupdate="1": set once on install, then editable from Settings without
+        being overwritten on module upgrades.
+    -->
+    <data noupdate="1">
+        <record id="construction_att_api_timeout" model="ir.config_parameter">
+            <field name="key">construction_attendance.api_timeout</field>
+            <field name="value">30</field>
+        </record>
+
+        <record id="construction_att_fetch_batch_days" model="ir.config_parameter">
+            <field name="key">construction_attendance.fetch_batch_days</field>
+            <field name="value">31</field>
+        </record>
+
+        <record id="construction_att_fetch_days_back" model="ir.config_parameter">
+            <field name="key">construction_attendance.fetch_days_back</field>
+            <field name="value">2</field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,24 @@
+<odoo>
+    <data noupdate="1">
+
+        <!-- On, so a fresh install keeps the daily project hours current.
+
+             noupdate so that switching it off again survives a module update.
+             It also means flipping this line does nothing to a database that
+             already has the record; those are switched from the interface. -->
+        <record id="ir_cron_construction_generate_timesheets" model="ir.cron">
+            <field name="name">Construction Attendance: Generate Project Timesheets</field>
+            <field name="model_id" ref="model_construction_attendance"/>
+            <field name="state">code</field>
+            <field name="code">model.construction_generate_timesheets()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <!-- An hour after the daily transfer, so the punches and their
+                 hr.attendance are already in place when this reads them. -->
+            <field name="nextcall"
+                   eval="(DateTime.now() + timedelta(days=1)).strftime('%Y-%m-%d 09:00:00')"/>
+            <field name="active" eval="True"/>
+        </record>
+
+    </data>
+</odoo>
