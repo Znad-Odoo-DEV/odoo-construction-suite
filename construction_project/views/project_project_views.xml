@@ -74,6 +74,45 @@
                             <field name="construction_date_completion"/>
                         </group>
                     </group>
+                    <!--
+                      How the job ends. The status is read off the dates;
+                      Close is the one step taken by hand, and it refuses
+                      while a measurement or a subcontract is still open.
+                    -->
+                    <group name="construction_closeout" string="Close-out"
+                           invisible="not is_construction">
+                        <group>
+                            <field name="construction_closeout_state" widget="badge"
+                                   decoration-info="construction_closeout_state == 'running'"
+                                   decoration-warning="construction_closeout_state in ('practical', 'in_dlp')"
+                                   decoration-success="construction_closeout_state == 'handed_over'"
+                                   decoration-muted="construction_closeout_state == 'closed'"/>
+                            <field name="construction_date_practical_completion"/>
+                            <field name="construction_date_handover"/>
+                            <field name="construction_dlp_months"/>
+                            <field name="construction_date_dlp_end"/>
+                        </group>
+                        <group>
+                            <field name="construction_final_account_amount" widget="monetary"
+                                   options="{'currency_field': 'construction_currency_id'}"
+                                   groups="construction_project.group_project_manager"/>
+                            <field name="construction_date_final_account"/>
+                            <field name="construction_date_closed"
+                                   invisible="not construction_date_closed"/>
+                            <div colspan="2" class="mt-2"
+                                 groups="construction_project.group_project_manager">
+                                <button name="action_construction_close" type="object"
+                                        string="Close Project" icon="fa-lock"
+                                        class="btn-secondary"
+                                        invisible="construction_date_closed or not id"
+                                        confirm="Close this project? It is refused while a measurement or a subcontract of the job is still open."/>
+                                <button name="action_construction_reopen" type="object"
+                                        string="Reopen" icon="fa-unlock"
+                                        class="btn-link"
+                                        invisible="not construction_date_closed"/>
+                            </div>
+                        </group>
+                    </group>
                     <separator string="Zones" invisible="not is_construction"/>
                     <field name="construction_zone_ids" invisible="not is_construction"
                            context="{'default_project_id': id}"
@@ -105,6 +144,18 @@
                 <field name="construction_client_id"/>
                 <filter name="construction" string="Construction"
                         domain="[('is_construction', '=', True)]"/>
+                <separator/>
+                <filter name="construction_closeout_running" string="Running"
+                        domain="[('construction_closeout_state', '=', 'running')]"/>
+                <filter name="construction_closeout_practical" string="Practically Complete"
+                        domain="[('construction_closeout_state', '=', 'practical')]"/>
+                <filter name="construction_closeout_handed_over" string="Handed Over"
+                        domain="[('construction_closeout_state', '=', 'handed_over')]"/>
+                <filter name="construction_closeout_in_dlp" string="In DLP"
+                        domain="[('construction_closeout_state', '=', 'in_dlp')]"/>
+                <filter name="construction_closeout_closed" string="Closed"
+                        domain="[('construction_closeout_state', '=', 'closed')]"/>
+                <separator/>
                 <filter name="construction_by_client" string="Employer" domain="[]"
                         context="{'group_by': 'construction_client_id'}"/>
             </xpath>
@@ -129,6 +180,13 @@
                 <field name="construction_date_start" optional="show"/>
                 <field name="construction_date_completion" optional="show"
                        decoration-danger="construction_date_completion &lt; current_date"/>
+                <field name="construction_date_handover" optional="hide"/>
+                <field name="construction_date_dlp_end" optional="hide"/>
+                <field name="construction_closeout_state" widget="badge" optional="show"
+                       decoration-info="construction_closeout_state == 'running'"
+                       decoration-warning="construction_closeout_state in ('practical', 'in_dlp')"
+                       decoration-success="construction_closeout_state == 'handed_over'"
+                       decoration-muted="construction_closeout_state == 'closed'"/>
                 <field name="currency_id" column_invisible="True"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
             </list>
