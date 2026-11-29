@@ -51,6 +51,11 @@
                             string="New Revision"
                             invisible="state != 'approved'"
                             groups="construction_project.group_project_manager"/>
+                    <button name="action_add_variation_items" type="object"
+                            string="Add Variation Items"
+                            invisible="state != 'approved'"
+                            groups="construction_project.group_project_manager"
+                            help="Price a Variation Order on this approved bill, in its Variations bill, item by item."/>
                     <button name="action_reset_to_draft" type="object"
                             string="Reset to Draft"
                             invisible="state in ('draft', 'superseded')"
@@ -58,6 +63,10 @@
                     <button name="action_cancel" type="object" string="Cancel"
                             invisible="state in ('cancelled', 'superseded')"
                             groups="construction_project.group_project_manager"/>
+                    <button name="%(action_construction_boq_material_norm_apply)d" type="action"
+                            string="Apply Material Norm"
+                            invisible="state in ('cancelled', 'superseded')"
+                            groups="construction_project.group_project_engineer"/>
                     <field name="state" widget="statusbar"
                            statusbar_visible="draft,approved"/>
                 </header>
@@ -117,6 +126,8 @@
                                     <field name="name"/>
                                     <field name="work_type_id"
                                            options="{'no_quick_create': True}"/>
+                                    <field name="is_variation" optional="hide"
+                                           string="Variations"/>
                                     <field name="line_count" string="Items"
                                            readonly="1"/>
                                     <field name="amount_total"
@@ -158,6 +169,9 @@
                                     <field name="amount" sum="Total"/>
                                     <field name="quantity_unallocated"
                                            string="Not split" optional="hide"/>
+                                    <field name="vo_request_id" optional="hide"/>
+                                    <field name="project_id" column_invisible="True"/>
+                                    <field name="company_id" column_invisible="True"/>
                                     <field name="display_type" column_invisible="True"/>
                                     <field name="currency_id" column_invisible="True"/>
                                 </list>

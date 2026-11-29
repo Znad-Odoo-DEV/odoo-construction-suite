@@ -20,16 +20,23 @@
                 <field name="unit_price"/>
                 <field name="amount" sum="Amount"/>
                 <field name="cost_unit" optional="hide"
-                       groups="construction_project.group_project_manager"/>
+                       groups="construction_project.group_project_engineer"/>
                 <field name="amount_cost" sum="Budget" optional="hide"
-                       groups="construction_project.group_project_manager"/>
+                       groups="construction_project.group_project_engineer"/>
                 <field name="margin_percent" widget="percentage" optional="hide"
                        decoration-danger="margin_percent &lt; 0"
                        groups="construction_project.group_project_manager"/>
+                <field name="labour_hours_rate" optional="hide"
+                       groups="construction_project.group_project_engineer"/>
+                <field name="labour_hours_budget" sum="Labour Hours" optional="hide"
+                       groups="construction_project.group_project_engineer"/>
+                <field name="material_count" optional="hide"/>
                 <field name="quantity_allocated" optional="hide"/>
                 <field name="quantity_unallocated" string="Not split"
                        optional="hide" decoration-warning="quantity_unallocated != 0"/>
+                <field name="vo_request_id" optional="hide"/>
                 <field name="display_type" column_invisible="True"/>
+                <field name="company_id" column_invisible="True"/>
                 <field name="currency_id" column_invisible="True"/>
                 <field name="state" column_invisible="True"/>
             </list>
@@ -61,6 +68,17 @@
                             <field name="product_id" optional="hide"/>
                             <field name="display_type"/>
                             <field name="sequence"/>
+                            <field name="is_variation" invisible="1"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="vo_request_id"
+                                   invisible="not is_variation"
+                                   required="is_variation and not display_type"
+                                   options="{'no_create': True}"/>
+                            <field name="vo_state" widget="badge"
+                                   invisible="not vo_request_id"
+                                   decoration-success="vo_state == 'approved'"
+                                   decoration-warning="vo_state in ('pe_review', 'hr_review', 'to_approve')"
+                                   decoration-info="vo_state == 'draft'"/>
                             <field name="state" invisible="1"/>
                             <field name="currency_id" invisible="1"/>
                         </group>
@@ -71,11 +89,15 @@
                             <field name="unit_price"/>
                             <field name="amount" readonly="1"/>
                             <separator string="Budget" colspan="2"
-                                       groups="construction_project.group_project_manager"/>
+                                       groups="construction_project.group_project_engineer"/>
                             <field name="cost_unit"
-                                   groups="construction_project.group_project_manager"/>
+                                   groups="construction_project.group_project_engineer"/>
                             <field name="amount_cost" readonly="1"
-                                   groups="construction_project.group_project_manager"/>
+                                   groups="construction_project.group_project_engineer"/>
+                            <field name="labour_hours_rate"
+                                   groups="construction_project.group_project_engineer"/>
+                            <field name="labour_hours_budget" readonly="1"
+                                   groups="construction_project.group_project_engineer"/>
                             <field name="margin_amount" readonly="1"
                                    groups="construction_project.group_project_manager"/>
                             <field name="margin_percent" widget="percentage"
@@ -114,6 +136,29 @@
                                 short of the bill is visible.
                             </div>
                         </page>
+                        <page string="Materials" name="materials">
+                            <field name="material_ids"
+                                   context="{'default_boq_line_id': id}">
+                                <list editable="bottom">
+                                    <field name="product_id"
+                                           options="{'no_quick_create': True}"/>
+                                    <field name="uom_id"/>
+                                    <field name="rate" optional="show"/>
+                                    <field name="waste_percent" optional="show"/>
+                                    <field name="formula" optional="hide"/>
+                                    <field name="quantity"/>
+                                    <field name="norm_line_id" optional="hide"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                            <div class="text-muted mt-2">
+                                The materials this item consumes, each for the
+                                whole item in the material's own unit. Material
+                                Requests compare what the site asks for with
+                                these figures. They can be corrected after the
+                                bill is approved.
+                            </div>
+                        </page>
                         <page string="Remark" name="note">
                             <field name="note" nolabel="1"/>
                         </page>
@@ -134,6 +179,7 @@
                 <field name="project_id"/>
                 <field name="section_id"/>
                 <field name="work_type_id"/>
+                <field name="vo_request_id"/>
                 <separator/>
                 <filter name="priced" string="Priced Items"
                         domain="[('display_type', '=', False)]"/>
@@ -141,12 +187,16 @@
                         domain="[('display_type', '=', False), ('unit_price', '=', 0)]"/>
                 <filter name="unsplit" string="Not Split by Zone"
                         domain="[('display_type', '=', False), ('zone_ids', '=', False)]"/>
+                <filter name="variation" string="Variation Items"
+                        domain="[('is_variation', '=', True)]"/>
                 <separator/>
                 <filter name="approved" string="On the Approved Bill"
                         domain="[('state', '=', 'approved')]"/>
                 <group>
                     <filter name="by_section" string="Bill" domain="[]"
                             context="{'group_by': 'section_id'}"/>
+                    <filter name="by_vo" string="Variation Order" domain="[]"
+                            context="{'group_by': 'vo_request_id'}"/>
                     <filter name="by_project" string="Project" domain="[]"
                             context="{'group_by': 'project_id'}"/>
                     <filter name="by_discipline" string="Discipline" domain="[]"
@@ -164,6 +214,102 @@
         <field name="view_mode">list,form</field>
         <field name="domain">[('display_type', '=', False)]</field>
         <field name="context">{'search_default_by_section': 1}</field>
+    </record>
+
+    <!-- The site engineer's list: the budget rate of every item, typed in a row. -->
+    <record id="view_construction_boq_line_budget_list" model="ir.ui.view">
+        <field name="name">construction.boq.line.budget.list</field>
+        <field name="model">construction.boq.line</field>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <list string="Item Budget Rates" editable="bottom" create="0" delete="0" multi_edit="1">
+                <field name="boq_id" readonly="1" optional="show"/>
+                <field name="code" readonly="1"/>
+                <field name="name" readonly="1"/>
+                <field name="work_type_id" readonly="1" optional="hide"/>
+                <field name="quantity" readonly="1"/>
+                <field name="uom_id" readonly="1"/>
+                <field name="unit_price" readonly="1" optional="hide"/>
+                <field name="cost_unit"/>
+                <field name="amount_cost" sum="Budget"/>
+                <field name="labour_hours_rate"/>
+                <field name="labour_hours_budget" sum="Labour Hours"/>
+                <field name="material_count" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_construction_boq_line_budget" model="ir.actions.act_window">
+        <field name="name">Item Budget Rates</field>
+        <field name="res_model">construction.boq.line</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_construction_boq_line_budget_list"/>
+        <field name="domain">[('display_type', '=', False)]</field>
+        <field name="context">{'search_default_approved': 1, 'search_default_by_section': 1}</field>
+    </record>
+
+    <!--
+      The commercial manager's list for a Variation Order: the items of the
+      Variations bill of an approved bill, typed in a row, each naming the
+      Variation Order request it comes from. Opened by Add Variation Items on
+      the bill, and by Bill of Quantities > Variation Items.
+    -->
+    <record id="view_construction_boq_line_variation_list" model="ir.ui.view">
+        <field name="name">construction.boq.line.variation.list</field>
+        <field name="model">construction.boq.line</field>
+        <field name="priority">40</field>
+        <field name="arch" type="xml">
+            <list string="Variation Items" editable="bottom"
+                  decoration-bf="display_type == 'line_section'"
+                  decoration-it="display_type == 'line_note'">
+                <field name="sequence" widget="handle"/>
+                <field name="section_id" optional="show"
+                       domain="[('is_variation', '=', True), ('state', '=', 'approved')]"
+                       options="{'no_create': True}"/>
+                <field name="project_id" optional="hide"/>
+                <field name="vo_request_id"
+                       required="not display_type"
+                       options="{'no_create': True}"/>
+                <field name="vo_state" widget="badge" optional="show"
+                       decoration-success="vo_state == 'approved'"
+                       decoration-warning="vo_state in ('pe_review', 'hr_review', 'to_approve')"
+                       decoration-info="vo_state == 'draft'"/>
+                <field name="code"/>
+                <field name="name" widget="text"/>
+                <field name="work_type_id" optional="hide"
+                       options="{'no_quick_create': True}"/>
+                <field name="uom_id" readonly="display_type"
+                       options="{'no_create': True}"/>
+                <field name="quantity" readonly="display_type"/>
+                <field name="unit_price" readonly="display_type"/>
+                <field name="amount" sum="Variations" readonly="1"/>
+                <field name="cost_unit" optional="hide" readonly="display_type"
+                       groups="construction_project.group_project_engineer"/>
+                <field name="display_type" column_invisible="True"/>
+                <field name="company_id" column_invisible="True"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="state" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_construction_boq_line_variation" model="ir.actions.act_window">
+        <field name="name">Variation Items</field>
+        <field name="res_model">construction.boq.line</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_construction_boq_line_variation_list"/>
+        <field name="domain">[('is_variation', '=', True)]</field>
+        <field name="context">{'search_default_by_vo': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No variation priced yet</p>
+            <p>
+                A Variation Order is approved as a request and priced on the
+                approved bill of quantities: open the bill and press Add
+                Variation Items. A new revision re-prices the whole job, and is
+                refused once work has been measured against the bill.
+            </p>
+        </field>
     </record>
 
     <!-- ================================================ the zone split -->

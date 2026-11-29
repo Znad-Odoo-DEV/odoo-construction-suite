@@ -38,6 +38,15 @@ class ConstructionBoqSection(models.Model):
     )
     sequence = fields.Integer(string="Sequence", default=10)
     note = fields.Text(string="Preamble")
+    # A variation is priced on the approved bill, not by a new revision: a
+    # revision copies every item to a new one, and the measurements, claims and
+    # subcontract items made against the old items stay behind on them.
+    is_variation = fields.Boolean(
+        string="Variations Bill",
+        help="The bill the variation orders are priced in. Each of its items "
+             "names the Variation Order it comes from, and it is added to on "
+             "the approved bill of quantities.",
+    )
 
     line_ids = fields.One2many(
         'construction.boq.line', 'section_id', string="Items", copy=True,

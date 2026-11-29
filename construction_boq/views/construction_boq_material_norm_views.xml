@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Material norms (Configuration) -->
+    <record id="view_construction_boq_material_norm_list" model="ir.ui.view">
+        <field name="name">construction.boq.material.norm.list</field>
+        <field name="model">construction.boq.material.norm</field>
+        <field name="arch" type="xml">
+            <list string="Material Norms">
+                <field name="name"/>
+                <field name="work_type_id"/>
+                <field name="uom_id"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_construction_boq_material_norm_form" model="ir.ui.view">
+        <field name="name">construction.boq.material.norm.form</field>
+        <field name="model">construction.boq.material.norm</field>
+        <field name="arch" type="xml">
+            <form string="Material Norm">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Internal Paint, 2 coats"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="work_type_id"/>
+                            <field name="uom_id"/>
+                            <field name="labour_hours_rate"/>
+                        </group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="line_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="product_id" options="{'no_quick_create': True}"/>
+                            <field name="uom_id"/>
+                            <field name="rate"/>
+                            <field name="waste_percent"/>
+                            <field name="formula" placeholder="qty * rate * (1 + waste / 100)"/>
+                            <field name="note" optional="hide"/>
+                        </list>
+                    </field>
+                    <div class="text-muted mt-2">
+                        Each material: how much of it, in its own unit, one unit of the
+                        BOQ item needs (Qty per Unit), and the waste on top. A formula
+                        replaces that when a rate is not enough; it may use qty (the
+                        item's quantity), rate, waste and ceil, floor, round, min, max,
+                        for example ceil(qty * 0.12 * 2 / 18).
+                    </div>
+                    <field name="note" placeholder="Notes"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_construction_boq_material_norm_search" model="ir.ui.view">
+        <field name="name">construction.boq.material.norm.search</field>
+        <field name="model">construction.boq.material.norm</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="work_type_id"/>
+                <field name="line_ids" string="Material" filter_domain="[('line_ids.product_id', 'ilike', self)]"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <filter name="group_work_type" string="Work Type" context="{'group_by': 'work_type_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_construction_boq_material_norm" model="ir.actions.act_window">
+        <field name="name">Material Norms</field>
+        <field name="res_model">construction.boq.material.norm</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No material norm yet</p>
+            <p>A norm says how much of each material one unit of a kind of work
+               needs, such as primer and paint per m2 of internal painting. Applied
+               to BOQ items, it writes their materials.</p>
+        </field>
+    </record>
+
+    <!-- Every material of every BOQ item, in one list that can be imported. -->
+    <record id="view_construction_boq_material_list" model="ir.ui.view">
+        <field name="name">construction.boq.material.list</field>
+        <field name="model">construction.boq.material</field>
+        <field name="arch" type="xml">
+            <list string="BOQ Materials" editable="bottom">
+                <field name="boq_id" optional="show"/>
+                <field name="boq_line_id" options="{'no_create': True}"/>
+                <field name="item_quantity" optional="show"/>
+                <field name="item_uom_id" optional="show"/>
+                <field name="product_id" options="{'no_quick_create': True}"/>
+                <field name="uom_id"/>
+                <field name="rate"/>
+                <field name="waste_percent" optional="show"/>
+                <field name="formula" optional="show"/>
+                <field name="quantity"/>
+                <field name="norm_line_id" optional="hide"/>
+                <field name="note" optional="hide"/>
+                <field name="company_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_construction_boq_material_search" model="ir.ui.view">
+        <field name="name">construction.boq.material.search</field>
+        <field name="model">construction.boq.material</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_id"/>
+                <field name="boq_line_id"/>
+                <field name="boq_id"/>
+                <field name="project_id"/>
+                <filter name="approved" string="Approved Bills" domain="[('state', '=', 'approved')]"/>
+                <filter name="from_norm" string="From a Norm" domain="[('norm_line_id', '!=', False)]"/>
+                <group>
+                    <filter name="group_boq" string="Bill of Quantities" context="{'group_by': 'boq_id'}"/>
+                    <filter name="group_item" string="BOQ Item" context="{'group_by': 'boq_line_id'}"/>
+                    <filter name="group_product" string="Material" context="{'group_by': 'product_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_construction_boq_material" model="ir.actions.act_window">
+        <field name="name">BOQ Materials</field>
+        <field name="res_model">construction.boq.material</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_construction_boq_material_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No material on any BOQ item yet</p>
+            <p>Add them here line by line, import them from a spreadsheet
+               (Favorites, Import records), or apply a material norm from a bill
+               of quantities.</p>
+        </field>
+    </record>
+
+    <!-- Apply a norm -->
+    <record id="view_construction_boq_material_norm_apply_form" model="ir.ui.view">
+        <field name="name">construction.boq.material.norm.apply.form</field>
+        <field name="model">construction.boq.material.norm.apply</field>
+        <field name="arch" type="xml">
+            <form string="Apply Material Norm">
+                <group>
+                    <field name="boq_id" readonly="1"/>
+                    <field name="norm_id" options="{'no_create': True}"/>
+                    <field name="from_selection" invisible="1"/>
+                </group>
+                <field name="line_ids" options="{'no_create': True}">
+                    <list>
+                        <field name="code"/>
+                        <field name="name"/>
+                        <field name="work_type_id"/>
+                        <field name="quantity"/>
+                        <field name="uom_id"/>
+                    </list>
+                </field>
+                <div class="text-muted">
+                    The norm's materials are written on every item listed, worked
+                    out from the item's quantity. A material the item already has
+                    takes the norm's rate and formula; its other materials stay.
+                </div>
+                <footer>
+                    <button name="action_apply" type="object" string="Apply" class="btn-primary"/>
+                    <button string="Discard" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_construction_boq_material_norm_apply" model="ir.actions.act_window">
+        <field name="name">Apply Material Norm</field>
+        <field name="res_model">construction.boq.material.norm.apply</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="model_construction_boq_line"/>
+        <field name="binding_view_types">list</field>
+        <field name="group_ids" eval="[Command.link(ref('construction_project.group_project_engineer'))]"/>
+    </record>
+
+    <!-- Menus: the norms sit in Configuration, which engineers now open too. -->
+    <record id="construction_project.menu_construction_project_config" model="ir.ui.menu">
+        <field name="group_ids" eval="[Command.link(ref('construction_project.group_project_engineer'))]"/>
+    </record>
+
+    <menuitem id="menu_construction_boq_material_norm"
+              name="Material Norms"
+              parent="construction_project.menu_construction_project_config"
+              action="action_construction_boq_material_norm"
+              groups="construction_project.group_project_engineer"
+              sequence="30"/>
+
+    <menuitem id="menu_construction_boq_material"
+              name="BOQ Materials"
+              parent="construction_project.menu_construction_boq_root"
+              action="action_construction_boq_material"
+              sequence="25"/>
+
+</odoo>

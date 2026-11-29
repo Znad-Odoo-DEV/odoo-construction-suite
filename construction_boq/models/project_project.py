@@ -40,7 +40,9 @@ class ProjectProject(models.Model):
         currency_field='currency_id',
         groups='construction_project.group_project_manager',
         help="Every cost posted to the project's analytic account so far: "
-             "supplier and subcontractor bills, payroll, petty cash.",
+             "supplier and subcontractor bills, payroll, petty cash and the "
+             "materials issued from its stores, less refunds, returns and "
+             "transfers out. Revenue is not counted.",
     )
     construction_cost_remaining = fields.Monetary(
         string="Budget Remaining", compute='_compute_construction_actual_cost',
@@ -67,16 +69,33 @@ class ProjectProject(models.Model):
 
         Not stored: analytic lines arrive from every application all day, and
         none of them knows to wake this field. Read when asked, it is always
-        right. Costs are the negative amounts; revenue on the same account is
-        positive and is not a cost. sudo, because a project manager may read
-        the project without being allowed to read the ledger behind it.
+        right. sudo, because a project manager may read the project without
+        being allowed to read the ledger behind it.
+
+        The cost is minus the sum of the account's cost lines, whatever their
+        sign. A cost comes back as a positive line - a vendor refund,
+        materials returned from site, the giving side of a transfer to
+        another job's store, a penalty taken off a subcontractor - and
+        counting only the negative lines left every one of those out: a
+        transfer between two jobs was cost to both. The cost lines are:
+
+        - those on an expense account (internal group "expense": direct
+          costs, expenses, depreciation), from bills, payroll and petty cash;
+        - those with no financial account at all: the stock moves Odoo
+          values on the project, timesheets and other analytic entries.
+
+        Lines on an income account are revenue. Lines on a balance sheet
+        account are neither: a stocked purchase is an asset until it is
+        issued, and the issue has its own line.
         """
         Line = self.env['account.analytic.line'].sudo()
         spent = {}
         accounts = self.mapped('account_id')
         if accounts:
             for account, total in Line._read_group(
-                    [('account_id', 'in', accounts.ids), ('amount', '<', 0)],
+                    [('account_id', 'in', accounts.ids),
+                     '|', ('general_account_id', '=', False),
+                     ('general_account_id.internal_group', 'in', ['expense'])],
                     ['account_id'], ['amount:sum']):
                 spent[account.id] = -total
         for project in self:

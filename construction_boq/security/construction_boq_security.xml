@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- A company sees the materials of its own bills only. -->
+    <record id="rule_construction_boq_material_company" model="ir.rule">
+        <field name="name">BOQ Line Material: own companies</field>
+        <field name="model_id" ref="model_construction_boq_material"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <!-- A norm of no company serves all; one of a company, that company. -->
+    <record id="rule_construction_boq_material_norm_company" model="ir.rule">
+        <field name="name">BOQ Material Norm: own companies or none</field>
+        <field name="model_id" ref="model_construction_boq_material_norm"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <!-- Every other record of a bill is held to the company of the bill. -->
+    <record id="rule_construction_boq_company" model="ir.rule">
+        <field name="name">Bill of Quantities: own companies</field>
+        <field name="model_id" ref="model_construction_boq"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_construction_boq_section_company" model="ir.rule">
+        <field name="name">BOQ Section: own companies</field>
+        <field name="model_id" ref="model_construction_boq_section"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_construction_boq_line_company" model="ir.rule">
+        <field name="name">BOQ Line: own companies</field>
+        <field name="model_id" ref="model_construction_boq_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_construction_boq_package_company" model="ir.rule">
+        <field name="name">BOQ Package: own companies</field>
+        <field name="model_id" ref="model_construction_boq_package"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_construction_boq_line_zone_company" model="ir.rule">
+        <field name="name">BOQ Line by Zone: own companies</field>
+        <field name="model_id" ref="model_construction_boq_line_zone"/>
+        <field name="domain_force">[('boq_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_construction_boq_material_norm_line_company" model="ir.rule">
+        <field name="name">BOQ Material Norm Line: own companies or none</field>
+        <field name="model_id" ref="model_construction_boq_material_norm_line"/>
+        <field name="domain_force">['|', ('norm_id.company_id', '=', False), ('norm_id.company_id', 'in', company_ids)]</field>
+    </record>
+
+</odoo>

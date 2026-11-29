@@ -13,7 +13,7 @@ the preamble a bill needs sits where it belongs instead of in a text field
 nobody prints.
 """
 from odoo import api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 
 
 class ConstructionBoqLine(models.Model):
@@ -88,14 +88,27 @@ class ConstructionBoqLine(models.Model):
 
     cost_unit = fields.Monetary(
         string="Budget Rate", currency_field='currency_id',
-        groups='construction_project.group_project_manager',
+        groups='construction_project.group_project_engineer',
         help="What the item is budgeted to cost us. A subcontract rate above "
              "this one is losing money on that item.",
+    )
+    labour_hours_rate = fields.Float(
+        string="Man-hours per Unit", digits=(16, 4),
+        groups='construction_project.group_project_engineer',
+        help="How many man-hours one unit of the item needs; the labour hours "
+             "budget is this rate times the quantity.",
+    )
+    labour_hours_budget = fields.Float(
+        string="Labour Hours Budget", compute='_compute_labour_hours_budget',
+        store=True, digits=(16, 2),
+        groups='construction_project.group_project_engineer',
+        help="The man-hours the item is budgeted to take, to compare with the "
+             "hours really spent.",
     )
     amount_cost = fields.Monetary(
         string="Budgeted Cost", compute='_compute_amount', store=True,
         currency_field='currency_id',
-        groups='construction_project.group_project_manager',
+        groups='construction_project.group_project_engineer',
     )
     margin_amount = fields.Monetary(
         string="Margin", compute='_compute_amount', store=True,
@@ -122,7 +135,40 @@ class ConstructionBoqLine(models.Model):
              "take-off that does not add up is visible.",
     )
 
+    material_ids = fields.One2many(
+        'construction.boq.material', 'boq_line_id', string="Materials", copy=True,
+        help="The products this item consumes and how much of each. They "
+             "follow the item into the next revision.",
+    )
+    material_count = fields.Integer(
+        string="Material Count", compute='_compute_material_count')
+
+    # The Variation Order the item was added by: a request of type VO on the
+    # same project, approved through the requests' own review chain.
+    vo_request_id = fields.Many2one(
+        'construction.request', string="Variation Order", index='btree_not_null',
+        ondelete='restrict', check_company=True,
+        domain="[('type_code', '=', 'VO'), ('project_id', '=', project_id), "
+               "('state', 'not in', ('rejected', 'cancelled'))]",
+        help="The Variation Order request this item was added by. Every "
+             "priced item of the Variations bill names one.",
+    )
+    vo_state = fields.Selection(
+        related='vo_request_id.state', string="VO Status")
+    is_variation = fields.Boolean(
+        string="Variation Item", compute='_compute_is_variation',
+        store=True, index=True,
+        help="Added to the bill by a Variation Order, after it was priced.",
+    )
+
     note = fields.Text(string="Remark")
+
+    @api.depends('quantity', 'labour_hours_rate', 'display_type')
+    def _compute_labour_hours_budget(self):
+        for line in self:
+            line.labour_hours_budget = (
+                0.0 if line.display_type
+                else line.quantity * line.labour_hours_rate)
 
     @api.depends('quantity', 'unit_price', 'cost_unit', 'display_type')
     def _compute_amount(self):
@@ -142,6 +188,60 @@ class ConstructionBoqLine(models.Model):
         for line in self:
             if not line.work_type_id:
                 line.work_type_id = line.section_id.work_type_id
+
+    @api.depends('section_id.is_variation', 'vo_request_id')
+    def _compute_is_variation(self):
+        for line in self:
+            line.is_variation = bool(
+                line.section_id.is_variation or line.vo_request_id)
+
+    @api.constrains('vo_request_id', 'section_id', 'display_type')
+    def _check_variation_order(self):
+        """A variation item names a Variation Order of its own project.
+
+        Read as superuser: the commercial manager pricing the item need not be
+        a reviewer of requests to be told the one picked is the wrong kind.
+        """
+        for line in self:
+            request = line.vo_request_id.sudo()
+            if request and request.type_code != 'VO':
+                raise ValidationError(self.env._(
+                    "%(request)s is not a Variation Order, so item %(item)s "
+                    "cannot be priced against it.",
+                    request=request.display_name, item=line.display_name))
+            if request and request.project_id != line.project_id:
+                raise ValidationError(self.env._(
+                    "Variation Order %(request)s is for another project than "
+                    "item %(item)s.",
+                    request=request.display_name, item=line.display_name))
+            if (line.section_id.is_variation and not line.display_type
+                    and not request):
+                raise ValidationError(self.env._(
+                    "Item %(item)s is in the Variations bill, so it names the "
+                    "Variation Order it comes from.",
+                    item=line.display_name))
+
+    @api.depends('material_ids')
+    def _compute_material_count(self):
+        counts = dict(self.env['construction.boq.material']._read_group(
+            [('boq_line_id', 'in', self.ids)], ['boq_line_id'], ['__count']))
+        for line in self:
+            line.material_count = counts.get(line, 0)
+
+    # A site engineer budgets the items (their rate and their materials); what
+    # was priced to the client - the description, the quantity, the selling
+    # rate - stays the commercial manager's.
+    _ENGINEER_FIELDS = frozenset({'cost_unit', 'labour_hours_rate', 'material_ids'})
+
+    def write(self, vals):
+        if (not self.env.su
+                and self.env.user.has_group('construction_project.group_project_engineer')
+                and not self.env.user.has_group('construction_project.group_project_manager')
+                and set(vals) - self._ENGINEER_FIELDS):
+            raise AccessError(self.env._(
+                "A site engineer may change only the budget rate, the "
+                "man-hours rate and the materials of a BOQ item."))
+        return super().write(vals)
 
     @api.depends('work_type_id.uom_id', 'product_id')
     def _compute_uom_id(self):

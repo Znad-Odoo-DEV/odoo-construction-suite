@@ -186,9 +186,28 @@ class ConstructionBoq(models.Model):
         self.write({'state': 'cancelled'})
         return True
 
+    def _construction_revision_blockers(self):
+        """Why this bill may not be revised, one short reason each; empty when
+        it may.
+
+        A revision copies every item to a new one, and whatever was measured,
+        claimed or let against the old items stays behind on them. A module
+        that keeps such records against the items says so here - construction_progress
+        refuses once the project has approved measurements - and the change
+        goes on as Variation items of this same bill instead.
+        """
+        self.ensure_one()
+        return []
+
     def action_new_revision(self):
         """Copy the bill forward, so the priced change starts from the priced job."""
         self.ensure_one()
+        reasons = self._construction_revision_blockers()
+        if reasons:
+            raise UserError(self.env._(
+                "%(bill)s cannot be revised: %(reasons)s. Price the change as "
+                "Variation items on this bill instead (Add Variation Items).",
+                bill=self.display_name, reasons="; ".join(reasons)))
         new = self.copy({
             'state': 'draft',
             'purpose': 'variation',
@@ -201,6 +220,47 @@ class ConstructionBoq(models.Model):
             'res_model': 'construction.boq',
             'res_id': new.id,
             'view_mode': 'form',
+        }
+
+    def _variation_section(self):
+        """The Variations bill of this bill of quantities, made if missing."""
+        self.ensure_one()
+        section = self.section_ids.filtered('is_variation')[:1]
+        if not section:
+            section = self.env['construction.boq.section'].create({
+                'boq_id': self.id,
+                'name': self.env._("Variations"),
+                'code': 'VO',
+                'is_variation': True,
+                'sequence': max(self.section_ids.mapped('sequence'),
+                                default=0) + 10,
+            })
+        return section
+
+    def action_add_variation_items(self):
+        """Price a Variation Order on the approved bill itself.
+
+        Not a new revision: the items already measured, claimed and let keep
+        their records, and the new ones go in a bill of their own, each naming
+        the Variation Order request it comes from.
+        """
+        self.ensure_one()
+        if self.state != 'approved':
+            raise UserError(self.env._(
+                "Variation items are added to the approved bill of quantities, "
+                "and %s is not approved.", self.display_name))
+        section = self._variation_section()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': self.env._("Variations of %s", self.display_name),
+            'res_model': 'construction.boq.line',
+            'views': [
+                (self.env.ref('construction_boq.view_construction_boq_line_variation_list').id,
+                 'list'),
+                (False, 'form'),
+            ],
+            'domain': [('section_id', '=', section.id)],
+            'context': {'default_section_id': section.id},
         }
 
     def action_open_lines(self):

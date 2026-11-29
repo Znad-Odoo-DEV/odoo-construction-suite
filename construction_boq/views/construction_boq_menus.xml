@@ -13,6 +13,11 @@
               action="action_construction_boq_line"
               sequence="20"/>
 
+    <menuitem id="menu_construction_boq_line_variation"
+              name="Variation Items"
+              parent="construction_project.menu_construction_boq_root"
+              action="action_construction_boq_line_variation"
+              sequence="25"/>
     <menuitem id="menu_construction_boq_line_zone"
               name="Quantities by Zone"
               parent="construction_project.menu_construction_boq_root"
@@ -24,5 +29,12 @@
               parent="construction_project.menu_construction_boq_root"
               action="action_construction_boq_package"
               sequence="40"/>
+
+    <menuitem id="menu_construction_boq_line_budget"
+              name="Item Budget Rates"
+              parent="construction_project.menu_construction_boq_root"
+              action="action_construction_boq_line_budget"
+              groups="construction_project.group_project_engineer"
+              sequence="22"/>
 
 </odoo>
