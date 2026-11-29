@@ -9,8 +9,30 @@ That is why an activity points at a package rather than typing its own value:
 the package is worth what its bill items are worth, so the programme is cost
 loaded the moment it is drawn, and it cannot drift away from the bill.
 """
+import secrets
+
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
+
+# A programme's status and baseline are changed by its buttons, which check who
+# may press them, and by nothing else. The buttons write with this key in the
+# context; it is made when the server starts and a client cannot send it, so a
+# write of the status or of a baseline date over RPC (the engineer has write on
+# the programme to fill it in) is refused.
+ACTION_KEY = 'construction_planning_action'
+ACTION_TOKEN = secrets.token_hex(16)
+
+
+def refuse_unless_action(records, vals_list, fields_guarded):
+    """Refuse a write of the guarded fields that did not come from a button."""
+    env = records.env
+    if env.su or env.context.get(ACTION_KEY) == ACTION_TOKEN:
+        return
+    for vals in vals_list:
+        if fields_guarded & set(vals):
+            raise AccessError(env._(
+                "The status and the baseline of a programme are set with its "
+                "buttons, not by writing on it."))
 
 
 class ConstructionProgramme(models.Model):
@@ -135,8 +157,24 @@ class ConstructionProgramme(models.Model):
             programme.amount_unplanned = (
                 programme.boq_id.amount_total - programme.amount_planned)
 
+    _GUARDED_FIELDS = frozenset({'state', 'date_baseline'})
+
+    def write(self, vals):
+        refuse_unless_action(self, [vals], self._GUARDED_FIELDS)
+        return super().write(vals)
+
+    def _action_write(self, vals):
+        return self.with_context(**{ACTION_KEY: ACTION_TOKEN}).write(vals)
+
     @api.model_create_multi
     def create(self, vals_list):
+        refuse_unless_action(
+            self,
+            [{key: value for key, value in vals.items()
+              if key in self._GUARDED_FIELDS
+              and not (key == 'state' and value == 'draft') and value}
+             for vals in vals_list],
+            self._GUARDED_FIELDS)
         for vals in vals_list:
             if vals.get('name', self.env._("New")) == self.env._("New"):
                 company_id = vals.get('company_id') or self.env.company.id
@@ -193,16 +231,16 @@ class ConstructionProgramme(models.Model):
                 ('state', '=', 'baseline'),
                 ('id', '!=', programme.id),
             ])
-            previous.write({'state': 'superseded'})
+            previous._action_write({'state': 'superseded'})
             for old in previous:
                 old.message_post(body=self.env._(
                     "Superseded by %s.", programme.display_name))
             for activity in programme.activity_ids:
-                activity.write({
+                activity._action_write({
                     'date_start_baseline': activity.date_start,
                     'date_finish_baseline': activity.date_finish,
                 })
-            programme.write({
+            programme._action_write({
                 'state': 'baseline',
                 'date_baseline': fields.Date.context_today(programme),
             })
@@ -215,11 +253,11 @@ class ConstructionProgramme(models.Model):
                 raise UserError(self.env._(
                     "%s was superseded. Raise a revised programme rather than "
                     "reopening this one.", programme.display_name))
-        self.write({'state': 'draft'})
+        self._action_write({'state': 'draft'})
         return True
 
     def action_cancel(self):
-        self.write({'state': 'cancelled'})
+        self._action_write({'state': 'cancelled'})
         return True
 
     def action_new_revision(self):

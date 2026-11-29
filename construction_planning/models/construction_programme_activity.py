@@ -14,6 +14,8 @@ dates rather than one that somebody keeps correcting.
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
+from .construction_programme import ACTION_KEY, ACTION_TOKEN, refuse_unless_action
+
 
 class ConstructionProgrammeActivity(models.Model):
     _name = 'construction.programme.activity'
@@ -102,6 +104,25 @@ class ConstructionProgrammeActivity(models.Model):
     date_finish_baseline = fields.Date(
         string="Baseline Finish", readonly=True, copy=False,
     )
+    _GUARDED_FIELDS = frozenset({'date_start_baseline', 'date_finish_baseline'})
+
+    def write(self, vals):
+        refuse_unless_action(self, [vals], self._GUARDED_FIELDS)
+        return super().write(vals)
+
+    def _action_write(self, vals):
+        return self.with_context(**{ACTION_KEY: ACTION_TOKEN}).write(vals)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        refuse_unless_action(
+            self,
+            [{key: value for key, value in vals.items()
+              if key in self._GUARDED_FIELDS and value}
+             for vals in vals_list],
+            self._GUARDED_FIELDS)
+        return super().create(vals_list)
+
     slip_days = fields.Integer(
         string="Slip (days)", compute='_compute_slip', store=True,
         help="How far the finish has moved from the baseline. Positive is late.",
