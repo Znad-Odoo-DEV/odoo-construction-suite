@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+      The Interim Payment Certificate: what the consultant checks and the
+      employer pays against. Printed on the company's own letterhead, in the
+      language of whoever prints it, the labels being ordinary report terms;
+      the layout reads right to left in Arabic, so nothing here is placed by a
+      left or a right, only by a start and an end.
+
+      The summary is the invoice's, where the sheet has one; worked out with
+      the invoice's rules where it has none yet.
+    -->
+    <record id="action_report_ipc" model="ir.actions.report">
+        <field name="name">Interim Payment Certificate</field>
+        <field name="model">construction.progress.period</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">construction_progress.report_ipc</field>
+        <field name="report_file">construction_progress.report_ipc</field>
+        <field name="print_report_name">'IPC %s - %s' % (object.sequence_no, (object.name or '').replace('/', '-'))</field>
+        <field name="binding_model_id" ref="model_construction_progress_period"/>
+        <field name="binding_type">report</field>
+        <field name="group_ids" eval="[Command.link(ref('construction_project.group_project_reader'))]"/>
+    </record>
+
+    <template id="report_ipc_document">
+        <t t-call="web.external_layout">
+            <t t-set="f" t-value="figures[o.id]"/>
+            <t t-set="currency" t-value="f['currency']"/>
+            <t t-set="project" t-value="o.project_id"/>
+            <t t-set="money" t-value="{'widget': 'monetary', 'display_currency': currency}"/>
+            <div class="page o_construction_ipc" style="font-size: 11px;">
+
+                <div class="text-center mb-2">
+                    <h4 class="mb-0">Interim Payment Certificate</h4>
+                    <div class="fw-bold">
+                        <span>Certificate No.</span>
+                        <span t-out="o.sequence_no"/>
+                    </div>
+                </div>
+
+                <div t-if="o.state == 'submitted'"
+                     class="alert alert-warning text-center py-1 mb-2">
+                    Submitted for approval: the measurement is not approved yet,
+                    so these figures are not final.
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-6">
+                        <table class="table table-sm table-borderless mb-0">
+                            <tr>
+                                <td class="text-start fw-bold">Project</td>
+                                <td class="text-start">
+                                    <span t-out="project.display_name"/>
+                                    <span t-if="project.construction_code" class="text-muted"
+                                          t-out="project.construction_code"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-start fw-bold">Employer</td>
+                                <td class="text-start"
+                                    t-out="(project.construction_client_id or project.partner_id).display_name"/>
+                            </tr>
+                            <tr t-if="project.construction_consultant_id">
+                                <td class="text-start fw-bold">Consultant</td>
+                                <td class="text-start"
+                                    t-out="project.construction_consultant_id.display_name"/>
+                            </tr>
+                            <tr>
+                                <td class="text-start fw-bold">Contract Value (Bill of Quantities)</td>
+                                <td class="text-start">
+                                    <span t-if="o.boq_id" t-field="o.boq_id.amount_total"/>
+                                    <span t-else="" t-field="project.construction_contract_value"/>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-6">
+                        <table class="table table-sm table-borderless mb-0">
+                            <tr>
+                                <td class="text-start fw-bold">Measurement</td>
+                                <td class="text-start" t-out="o.name"/>
+                            </tr>
+                            <tr>
+                                <td class="text-start fw-bold">Period</td>
+                                <td class="text-start" t-out="f['period']"/>
+                            </tr>
+                            <tr>
+                                <td class="text-start fw-bold">Complete to Date</td>
+                                <td class="text-start" t-out="f['complete']"/>
+                            </tr>
+                            <tr t-if="f['invoice_name']">
+                                <td class="text-start fw-bold">Tax Invoice</td>
+                                <td class="text-start" t-out="f['invoice_name']"/>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <table class="table table-sm table-bordered mb-3">
+                    <thead>
+                        <tr class="table-light">
+                            <th class="text-start">Summary</th>
+                            <th class="text-end">Previously Certified</th>
+                            <th class="text-end">This Period</th>
+                            <th class="text-end">To Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="text-start">Work done (at the measurement rates)</td>
+                            <td class="text-end" t-out="f['work']['previous']" t-options="money"/>
+                            <td class="text-end" t-out="f['work']['period']" t-options="money"/>
+                            <td class="text-end" t-out="f['work']['to_date']" t-options="money"/>
+                        </tr>
+                        <tr>
+                            <td class="text-start">
+                                <span>Less retention</span>
+                                <span class="text-muted" t-out="f['retention_percent']"/>
+                            </td>
+                            <td class="text-end" t-out="-f['retention']['previous'] or 0.0" t-options="money"/>
+                            <td class="text-end" t-out="-f['retention']['period'] or 0.0" t-options="money"/>
+                            <td class="text-end" t-out="-f['retention']['to_date'] or 0.0" t-options="money"/>
+                        </tr>
+                        <tr>
+                            <td class="text-start">
+                                <span>Less advance recovered</span>
+                                <span class="text-muted" t-out="f['recovery_percent']"/>
+                            </td>
+                            <td class="text-end" t-out="-f['recovery']['previous'] or 0.0" t-options="money"/>
+                            <td class="text-end" t-out="-f['recovery']['period'] or 0.0" t-options="money"/>
+                            <td class="text-end" t-out="-f['recovery']['to_date'] or 0.0" t-options="money"/>
+                        </tr>
+                        <tr class="fw-bold">
+                            <td class="text-start">Net certified</td>
+                            <td class="text-end" t-out="f['net']['previous']" t-options="money"/>
+                            <td class="text-end" t-out="f['net']['period']" t-options="money"/>
+                            <td class="text-end" t-out="f['net']['to_date']" t-options="money"/>
+                        </tr>
+                        <tr>
+                            <td class="text-start" colspan="2">VAT on this certificate</td>
+                            <td class="text-end" t-out="f['tax']" t-options="money"/>
+                            <td/>
+                        </tr>
+                        <tr class="fw-bold table-light">
+                            <td class="text-start" colspan="2">Total due on this certificate</td>
+                            <td class="text-end" t-out="f['total']" t-options="money"/>
+                            <td/>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h6 class="fw-bold">Measured Work</h6>
+                <table class="table table-sm table-bordered" style="font-size: 10px;">
+                    <thead>
+                        <tr class="table-light">
+                            <th class="text-start">Code</th>
+                            <th class="text-start">Description</th>
+                            <th class="text-center">Unit</th>
+                            <th class="text-end">Contract Qty</th>
+                            <th class="text-end">Previous</th>
+                            <th class="text-end">This Period</th>
+                            <th class="text-end">To Date</th>
+                            <th class="text-end">Rate</th>
+                            <th class="text-end">Amount This Period</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="rows[o.id]" t-as="row">
+                            <tr t-if="row['section']" class="fw-bold">
+                                <td class="text-start" t-out="row['section'].code or ''"/>
+                                <td class="text-start" colspan="8" t-out="row['section'].name"/>
+                            </tr>
+                            <tr t-else="">
+                                <t t-set="line" t-value="row['line']"/>
+                                <td class="text-start" t-out="line.boq_line_id.code or ''"/>
+                                <td class="text-start">
+                                    <span t-out="line.description"/>
+                                    <div t-if="line.zone_id" class="text-muted"
+                                         t-out="line.zone_id.name"/>
+                                </td>
+                                <td class="text-center" t-out="line.uom_id.name or ''"/>
+                                <td class="text-end"><span t-field="line.quantity_contract"/></td>
+                                <td class="text-end"><span t-field="line.quantity_previous"/></td>
+                                <td class="text-end"><span t-field="line.quantity"/></td>
+                                <td class="text-end"><span t-field="line.quantity_cumulative"/></td>
+                                <td class="text-end"><span t-field="line.unit_price"/></td>
+                                <td class="text-end"><span t-field="line.amount_period"/></td>
+                            </tr>
+                        </t>
+                        <tr t-if="not rows[o.id]">
+                            <td colspan="9" class="text-center text-muted">
+                                Nothing is measured on this certificate.
+                            </td>
+                        </tr>
+                        <tr class="fw-bold">
+                            <td class="text-start" colspan="8">Total this period</td>
+                            <td class="text-end"><span t-field="o.amount_period"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <table class="table table-bordered mt-4" style="page-break-inside: avoid;">
+                    <tr class="table-light">
+                        <th class="text-center" style="width: 33%;">Prepared by</th>
+                        <th class="text-center" style="width: 33%;">Checked by</th>
+                        <th class="text-center" style="width: 34%;">Consultant</th>
+                    </tr>
+                    <tr style="height: 70px;">
+                        <td class="text-start align-bottom">
+                            <div>Name:</div>
+                            <div>Signature:</div>
+                            <div>Date:</div>
+                        </td>
+                        <td class="text-start align-bottom">
+                            <div>Name:</div>
+                            <div>Signature:</div>
+                            <div>Date:</div>
+                        </td>
+                        <td class="text-start align-bottom">
+                            <div>
+                                <span>Name:</span>
+                                <span t-if="project.construction_consultant_id"
+                                      t-out="project.construction_consultant_id.name"/>
+                            </div>
+                            <div>Signature:</div>
+                            <div>Date:</div>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_ipc">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="construction_progress.report_ipc_document"/>
+            </t>
+        </t>
+    </template>
+
+</odoo>

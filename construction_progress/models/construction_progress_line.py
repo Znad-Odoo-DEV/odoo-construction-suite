@@ -10,8 +10,11 @@ mean every approved sheet had to be rewritten when an earlier one was corrected,
 and the day somebody forgot, the job would be over-claimed and nothing would
 say so.
 """
+from collections import defaultdict
+
 from odoo import api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
+from odoo.tools import float_compare
 
 
 class ConstructionProgressLine(models.Model):
@@ -57,8 +60,15 @@ class ConstructionProgressLine(models.Model):
         related='boq_line_id.discipline', store=True, index=True,
     )
     uom_id = fields.Many2one(related='boq_line_id.uom_id')
+    # the rate claimed: it follows the bill while the sheet is a draft and is
+    # kept once the sheet is submitted, so a rate changed on the bill later
+    # moves neither an approved measurement nor what its invoice billed
     unit_price = fields.Monetary(
-        related='boq_line_id.unit_price', string="Rate",
+        string="Rate", compute='_compute_unit_price', store=True,
+        currency_field='currency_id',
+        help="The bill item's rate, followed while the measurement is a "
+             "draft and kept as it was once the measurement is submitted. "
+             "Reopening the measurement lets it follow the bill again.",
     )
     description = fields.Text(related='boq_line_id.name', string="Description")
 
@@ -110,10 +120,22 @@ class ConstructionProgressLine(models.Model):
     )
     is_over_measured = fields.Boolean(
         string="Over Measured", compute='_compute_previous',
-        help="More has been measured, in total, than the bill allows here. It "
-             "is not refused - a re-measure can genuinely exceed the tender - "
-             "but a measurement carrying one cannot be submitted until "
-             "somebody has looked at it.",
+        help="More has been measured, in total, than the bill allows here or "
+             "on the item as a whole. It is not refused - a re-measure can "
+             "genuinely exceed the tender - but only the project manager can "
+             "submit a measurement carrying one.",
+    )
+    quantity_item_to_date = fields.Float(
+        string="Item to Date", compute='_compute_previous',
+        digits='Product Unit',
+        help="Everything claimed of the bill item to date, every zone "
+             "together, this measurement included.",
+    )
+    quantity_over = fields.Float(
+        string="Over the Bill", compute='_compute_previous',
+        digits='Product Unit',
+        help="How far this line, or its item as a whole, is past the bill "
+             "quantity.",
     )
 
     note = fields.Char(string="Remark")
@@ -123,6 +145,14 @@ class ConstructionProgressLine(models.Model):
         "An item can only be measured once per zone on one measurement. "
         "Change the quantity rather than adding a second line.",
     )
+
+    @api.depends('boq_line_id.unit_price', 'period_id.state')
+    def _compute_unit_price(self):
+        for line in self:
+            # a line already saved on a sheet past draft keeps what it holds
+            if line._origin and line.period_id.state not in (False, 'draft'):
+                continue
+            line.unit_price = line.boq_line_id.unit_price
 
     @api.depends('boq_line_id.quantity', 'boq_line_id.unit_price',
                  'boq_line_id.zone_ids.quantity', 'zone_id')
@@ -139,23 +169,48 @@ class ConstructionProgressLine(models.Model):
 
     @api.depends('boq_line_id', 'zone_id', 'period_id.date_to',
                  'period_id.project_id', 'quantity', 'unit_price',
-                 'quantity_contract')
+                 'quantity_contract', 'period_id.line_ids.quantity')
     def _compute_previous(self):
         """What earlier approved measurements already claimed for this item here.
 
         Asked rather than stored: an earlier sheet being corrected has to change
         this answer, and a stored one would have to be chased down every time.
+        It is asked once for the whole batch, not once per line: a sheet filled
+        from the bill carries every item of it, and a question per line was a
+        query per line.
+
+        Over-measured is checked twice. Against what the take-off put in this
+        zone, as before, and against the item as a whole. An item can be
+        measured in a zone the take-off never put it in; the zone allows
+        nothing there, and since nothing was ever too much against nothing,
+        the item could be claimed past its bill quantity with nothing to say so.
         """
-        for line in self:
-            earlier = self.search([
-                ('boq_line_id', '=', line.boq_line_id.id),
-                ('zone_id', '=', line.zone_id.id),
+        digits = self.env['decimal.precision'].precision_get('Product Unit')
+        dated = self.filtered(
+            lambda line: line.boq_line_id and line.period_id.date_to)
+        by_item = defaultdict(list)
+        if dated:
+            for other in self.search([
+                ('boq_line_id', 'in', dated.boq_line_id.ids),
                 ('state', '=', 'approved'),
-                ('date_to', '<', line.period_id.date_to),
-                ('id', '!=', line._origin.id),
-            ]) if line.boq_line_id and line.period_id.date_to else self.browse()
+                ('date_to', '<', max(dated.mapped('period_id.date_to'))),
+            ]):
+                by_item[other.boq_line_id.id].append(other)
+        # what each sheet claims of each item, all zones together
+        on_sheet = defaultdict(float)
+        for period in dated.period_id:
+            for sibling in period.line_ids:
+                on_sheet[period, sibling.boq_line_id.id] += sibling.quantity
+        for line in self:
+            item = line.boq_line_id
+            day = line.period_id.date_to
+            before = [
+                other for other in by_item.get(item.id, ())
+                if day and other.date_to < day and other.id != line._origin.id
+            ]
+            here = [other for other in before if other.zone_id == line.zone_id]
             rate = line.unit_price
-            line.quantity_previous = sum(earlier.mapped('quantity'))
+            line.quantity_previous = sum(other.quantity for other in here)
             line.quantity_cumulative = line.quantity_previous + line.quantity
             line.quantity_remaining = (
                 line.quantity_contract - line.quantity_cumulative)
@@ -164,14 +219,70 @@ class ConstructionProgressLine(models.Model):
             line.percent_complete = (
                 line.quantity_cumulative / line.quantity_contract * 100.0
                 if line.quantity_contract else 0.0)
-            line.is_over_measured = (
+            over_here = (
                 line.quantity_contract > 0
-                and line.quantity_cumulative > line.quantity_contract)
+                and float_compare(line.quantity_cumulative,
+                                  line.quantity_contract,
+                                  precision_digits=digits) > 0)
+            # only a line that claims something this period is held up by the
+            # item as a whole, so nobody is stopped by an item they never touched
+            item_total = (sum(other.quantity for other in before)
+                          + on_sheet[line.period_id, item.id])
+            over_item = (
+                item.quantity > 0
+                and float_compare(line.quantity, 0.0,
+                                  precision_digits=digits) > 0
+                and float_compare(item_total, item.quantity,
+                                  precision_digits=digits) > 0)
+            line.is_over_measured = over_here or over_item
+            line.quantity_item_to_date = item_total
+            line.quantity_over = max(
+                line.quantity_cumulative - line.quantity_contract
+                if over_here else 0.0,
+                item_total - item.quantity if over_item else 0.0)
 
     @api.depends('quantity', 'unit_price')
     def _compute_amount_period(self):
         for line in self:
             line.amount_period = line.quantity * line.unit_price
+
+    # --- once it is submitted, it is what was claimed ------------------------
+
+    # A remark can still be added to a line somebody has already approved; the
+    # figures cannot.
+    _OPEN_FIELDS = frozenset({'note'})
+
+    def _check_period_draft(self):
+        """Only a draft sheet can have its figures changed.
+
+        The sheet's own form locks its lines, but the Measured Work list edits
+        lines directly, several at a time, and nothing stopped it rewriting a
+        quantity on a sheet that had been approved - or invoiced to the client.
+        """
+        closed = self.filtered(lambda line: line.period_id.state != 'draft')
+        if closed:
+            raise UserError(self.env._(
+                "%(sheets)s are no longer drafts. Reset a sheet to draft before "
+                "changing what was measured on it.",
+                sheets=", ".join(closed.period_id.mapped('display_name'))))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        lines = super().create(vals_list)
+        lines._check_period_draft()
+        return lines
+
+    def write(self, vals):
+        if set(vals) - self._OPEN_FIELDS:
+            self._check_period_draft()
+        result = super().write(vals)
+        if 'period_id' in vals:
+            self._check_period_draft()
+        return result
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_only_draft(self):
+        self._check_period_draft()
 
     @api.constrains('zone_id', 'boq_line_id')
     def _check_zone_project(self):

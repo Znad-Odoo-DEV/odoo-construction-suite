@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- A company sees the measurements of its own jobs only. -->
+    <record id="rule_construction_progress_period_company" model="ir.rule">
+        <field name="name">Progress Measurement: own companies</field>
+        <field name="model_id" ref="model_construction_progress_period"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_construction_progress_line_company" model="ir.rule">
+        <field name="name">Progress Line: own companies</field>
+        <field name="model_id" ref="model_construction_progress_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <!-- The S-curve is read straight off both, so it is held to the same. -->
+    <record id="rule_construction_progress_curve_company" model="ir.rule">
+        <field name="name">S-Curve: own companies</field>
+        <field name="model_id" ref="model_construction_progress_curve"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+</odoo>

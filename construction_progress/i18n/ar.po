@@ -1,0 +1,2570 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# * construction_progress
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-26 11:40+0000\n"
+"PO-Revision-Date: 2026-11-26 11:40+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
+"Generated-By: Babel 2.10.3\n"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/project_client_billing.py:0
+msgid ""
+"%(company)s has no customer advances account. Set it in the Invoicing "
+"settings before invoicing the advance of %(project)s."
+msgstr ""
+"ليس لدى %(company)s حساب دفعات عملاء مقدمة. حدده في إعدادات الفوترة قبل "
+"فوترة الدفعة المقدمة لـ %(project)s."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/project_client_billing.py:0
+msgid ""
+"%(company)s has no retention receivable account. Set it in the Invoicing "
+"settings before releasing the retention of %(project)s."
+msgstr ""
+"ليس لدى %(company)s حساب محتجزات مدينة. حدده في إعدادات الفوترة قبل الإفراج "
+"عن محتجزات %(project)s."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_period.py:0
+msgid ""
+"%(item)s in %(zone)s: %(done)s to date against %(allowed)s on the bill, "
+"%(over)s over."
+msgstr ""
+"%(item)s في %(zone)s: المنفذ حتى تاريخه %(done)s مقابل %(allowed)s في "
+"الجدول، بتجاوز قدره %(over)s."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_line.py:0
+msgid "%(item)s is not on the bill this measurement is made against."
+msgstr "%(item)s ليس ضمن الجدول الذي يُجرى عليه هذا الحصر."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_period.py:0
+msgid ""
+"%(item)s, all zones together: %(done)s to date against %(allowed)s on the "
+"bill, %(over)s over."
+msgstr ""
+"%(item)s، لجميع المناطق معًا: المنفذ حتى تاريخه %(done)s مقابل %(allowed)s "
+"في الجدول، بتجاوز قدره %(over)s."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_period.py:0
+msgid "%(name)s (No. %(number)s to %(date)s)"
+msgstr "%(name)s (رقم %(number)s حتى %(date)s)"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/project_client_billing.py:0
+msgid ""
+"%(project)s holds %(left)s of retention not yet released on its posted "
+"certificates; %(amount)s cannot be released."
+msgstr ""
+"يحتجز %(project)s مبلغ %(left)s من المحتجزات لم يُفرج عنه بعد في مستخلصاته "
+"المُرحلة؛ لا يمكن الإفراج عن %(amount)s."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_invoice.py:0
+msgid ""
+"%(project)s holds %(percent)s%% retention and %(company)s has no retention "
+"receivable account. Set it in the Invoicing settings before raising the "
+"invoice."
+msgstr ""
+"يحتجز %(project)s نسبة %(percent)s%% محتجزات وليس لدى %(company)s حساب "
+"محتجزات مدينة. حدده في إعدادات الفوترة قبل إنشاء الفاتورة."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_invoice.py:0
+msgid ""
+"%(project)s recovers %(percent)s%% of the advance and %(company)s has no "
+"customer advances account. Set it in the Invoicing settings before raising "
+"the invoice."
+msgstr ""
+"يسترد %(project)s نسبة %(percent)s%% من الدفعة المقدمة وليس لدى %(company)s "
+"حساب دفعات عملاء مقدمة. حدده في إعدادات الفوترة قبل إنشاء الفاتورة."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_period.py:0
+msgid ""
+"%(sheet)s claims more than the bill allows, in total and not only this period. Only the project manager can submit it:\n"
+"%(items)s"
+msgstr ""
+"يطالب %(sheet)s بأكثر مما يسمح به الجدول، في الإجمالي وليس في هذه الفترة فقط. يمكن لمدير المشروع وحده تقديمه:\n"
+"%(items)s"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_invoice.py:0
+msgid ""
+"%(sheet)s is already invoiced: %(invoices)s. Cancel that invoice, or reverse"
+" it with a credit note, to invoice the measurement again."
+msgstr ""
+"تمت فوترة %(sheet)s بالفعل: %(invoices)s. ألغِ تلك الفاتورة، أو اعكسها "
+"بإشعار دائن، لفوترة الحصر مرة أخرى."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_period.py:0
+msgid ""
+"%(sheet)s measures Variation items whose Variation Order is not approved yet. Approve the order first, or leave them at nought:\n"
+"%(items)s"
+msgstr ""
+"يتضمن %(sheet)s كميات لبنود أوامر تغيير لم يُعتمد أمرها بعد. اعتمد أمر التغيير أولاً، أو اترك كمياتها صفراً:\n"
+"%(items)s"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_line.py:0
+msgid ""
+"%(sheets)s are no longer drafts. Reset a sheet to draft before changing what"
+" was measured on it."
+msgstr ""
+"%(sheets)s لم تعد مسودات. أعد الكشف إلى مسودة قبل تغيير ما تم حصره فيه."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_line.py:0
+msgid "%(zone)s is not a zone of %(project)s."
+msgstr "%(zone)s ليست من مناطق %(project)s."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/account_move.py:0
+msgid ""
+"%s already has a client invoice. Cancel it, or reverse it with a credit "
+"note, before invoicing the measurement again."
+msgstr ""
+"لدى %s فاتورة عميل بالفعل. ألغِها، أو اعكسها بإشعار دائن، قبل فوترة الحصر "
+"مرة أخرى."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_period.py:0
+msgid "%s does not say which bill it is measured against."
+msgstr "%s لا يحدد الجدول الذي يُحصر عليه."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_invoice.py:0
+msgid ""
+"%s has a client invoice. Cancel the invoice, or reverse it with a credit "
+"note, before reopening the measurement it bills."
+msgstr ""
+"لدى %s فاتورة عميل. ألغِ الفاتورة، أو اعكسها بإشعار دائن، قبل إعادة فتح "
+"الحصر الذي تفوتره."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/project_client_billing.py:0
+msgid ""
+"%s has no contract advance to invoice. Set the advance on the project first."
+msgstr ""
+"ليس لدى %s دفعة مقدمة في العقد لفوترتها. حدد الدفعة المقدمة في المشروع "
+"أولًا."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/res_company.py:0
+msgid ""
+"%s has no revenue accrual journal. Choose its miscellaneous journal in the "
+"Invoicing settings, under Month-end Revenue Accrual, before accruing "
+"revenue."
+msgstr ""
+"ليس لدى %s يومية لاستحقاق الإيراد. اختر يوميتها المتنوعة في إعدادات الفوترة،"
+" تحت استحقاق الإيراد في نهاية الشهر، قبل قيد استحقاق الإيراد."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/project_client_billing.py:0
+msgid "%s has no sales journal to raise the client invoice in."
+msgstr "ليس لدى %s دفتر يومية مبيعات لإنشاء فاتورة العميل فيه."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_period.py:0
+msgid "%s has not been submitted."
+msgstr "لم يتم تقديم %s."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_period.py:0
+msgid "%s has nothing measured on it."
+msgstr "لا يوجد أي حصر في %s."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_period.py:0
+msgid "%s is approved. Reset it to draft before deleting it."
+msgstr "تمت الموافقة على %s. أعده إلى مسودة قبل حذفه."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_period.py:0
+msgid ""
+"%s is no longer a draft. Reset it to draft before changing its job, bill, "
+"dates or lines."
+msgstr ""
+"لم يعد %s مسودة. أعده إلى مسودة قبل تغيير المشروع أو الجدول أو التواريخ أو "
+"البنود."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_period.py:0
+msgid "%s is not a draft."
+msgstr "%s ليس مسودة."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_invoice.py:0
+msgid ""
+"%s is not approved. Only an approved measurement is invoiced to the client."
+msgstr "%s غير معتمد. لا يُفوتر للعميل إلا الحصر المعتمد."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_invoice.py:0
+msgid "%s is worth nothing at bill rates; there is nothing to invoice."
+msgstr "قيمة %s بأسعار الجدول صفر؛ لا يوجد ما يُفوتر."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_period.py:0
+msgid "%s lines put on the sheet from the bill."
+msgstr "تمت إضافة %s بند إلى الكشف من الجدول."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_invoice.py:0
+#: code:addons/construction_progress/models/project_client_billing.py:0
+msgid "%s names no employer and no customer to invoice."
+msgstr "لا يحدد %s صاحب عمل ولا عميلًا للفوترة."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
+msgid ""
+"%s needs both a contract asset and a contract liability account. Set them in"
+" the Invoicing settings, under Month-end Revenue Accrual, before accruing "
+"revenue."
+msgstr ""
+"تحتاج %s إلى حساب أصل عقد وحساب التزام عقد معًا. حدّدهما في إعدادات الفوترة،"
+" تحت استحقاق الإيراد في نهاية الشهر، قبل استحقاق الإيراد."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/project_project.py:0
+msgid ""
+"%s: retention and advance recovery are each between 0 and 100%%, and "
+"together no more than the certificate."
+msgstr ""
+"%s: تكون كل من نسبة المحتجزات ونسبة استرداد الدفعة المقدمة بين 0 و100%%، ولا"
+" يتجاوز مجموعهما قيمة المستخلص."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/project_project.py:0
+msgid ""
+"%s: the advance is between 0 and 100%% of the bill, and never a negative "
+"amount."
+msgstr ""
+"%s: تكون الدفعة المقدمة بين 0 و100%% من قيمة الجدول، ولا تكون مبلغًا سالبًا "
+"أبدًا."
+
+#. module: construction_progress
+#: model:ir.actions.report,print_report_name:construction_progress.action_report_ipc
+msgid ""
+"'IPC %s - %s' % (object.sequence_no, (object.name or '').replace('/', '-'))"
+msgstr ""
+"'مستخلص %s - %s' % (object.sequence_no, (object.name or '').replace('/', "
+"'-'))"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_form
+msgid "<span class=\"o_form_label\">Measurement</span>"
+msgstr "<span class=\"o_form_label\">الحصر</span>"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_programme_form_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_project_form_construction_progress
+msgid "<span class=\"o_stat_text\">Complete</span>"
+msgstr "<span class=\"o_stat_text\">مكتمل</span>"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_form
+msgid "<span class=\"o_stat_text\">of the Bill</span>"
+msgstr "<span class=\"o_stat_text\">من الجدول</span>"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_programme_form_progress
+msgid ""
+"<span class=\"text-danger\" invisible=\"schedule_variance &gt;= 0\">behind</span>\n"
+"                    <span class=\"text-success\" invisible=\"schedule_variance &lt; 0\">ahead</span>"
+msgstr ""
+"<span class=\"text-danger\" invisible=\"schedule_variance &gt;= 0\">متأخر</span>\n"
+"                    <span class=\"text-success\" invisible=\"schedule_variance &lt; 0\">متقدم</span>"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+msgid "<span>Certificate No.</span>"
+msgstr "<span>رقم المستخلص</span>"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+msgid "<span>Less advance recovered</span>"
+msgstr "<span>يُخصم: استرداد الدفعة المقدمة</span>"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+msgid "<span>Less retention</span>"
+msgstr "<span>يُخصم: المحتجزات</span>"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+msgid "<span>Name:</span>"
+msgstr "<span>الاسم:</span>"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_form
+msgid ""
+"<strong>Past the bill.</strong>\n"
+"                            This measurement claims more than the bill allows.\n"
+"                            Only the project manager can submit it, and the\n"
+"                            submission is recorded below."
+msgstr ""
+"<strong>تجاوز الجدول.</strong>\n"
+"                            يطالب هذا الحصر بأكثر مما يسمح به الجدول.\n"
+"                            يمكن لمدير المشروع وحده تقديمه، ويُسجَّل\n"
+"                            التقديم أدناه."
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_progress_period__is_invoiced
+msgid ""
+"A client invoice that is neither cancelled nor reversed by a posted credit "
+"note bills this measurement."
+msgstr "فاتورة عميل غير ملغاة ولم يعكسها إشعار دائن مُرحل تفوتر هذا الحصر."
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.res_config_settings_view_form_construction_progress
+msgid ""
+"A current asset account: the work done and approved but not billed yet at a "
+"month end (IFRS 15)."
+msgstr ""
+"حساب أصول متداولة: الأعمال المنفذة والمعتمدة التي لم تُفوتر بعد في نهاية "
+"الشهر (المعيار الدولي لإعداد التقارير المالية 15)."
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_res_company__construction_contract_asset_account_id
+#: model:ir.model.fields,help:construction_progress.field_res_config_settings__construction_contract_asset_account_id
+msgid ""
+"A current asset account: the work done and approved but not billed yet at a "
+"month end, debited by the month-end revenue accrual (IFRS 15)."
+msgstr ""
+"حساب أصول متداولة: الأعمال المنفذة والمعتمدة التي لم تُفوتر بعد في نهاية "
+"الشهر، يُجعل مدينًا باستحقاق الإيراد في نهاية الشهر (المعيار الدولي لإعداد "
+"التقارير المالية 15)."
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.res_config_settings_view_form_construction_progress
+msgid ""
+"A current liability account: what the client was billed ahead of the work "
+"done and approved at a month end (IFRS 15)."
+msgstr ""
+"حساب التزامات متداولة: ما فُوتر على العميل قبل الأعمال المنفذة والمعتمدة في "
+"نهاية الشهر (المعيار الدولي لإعداد التقارير المالية 15)."
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_res_company__construction_contract_liability_account_id
+#: model:ir.model.fields,help:construction_progress.field_res_config_settings__construction_contract_liability_account_id
+msgid ""
+"A current liability account: what the client was billed ahead of the work "
+"done and approved at a month end, credited by the month-end revenue accrual "
+"(IFRS 15)."
+msgstr ""
+"حساب التزامات متداولة: ما فُوتر على العميل قبل الأعمال المنفذة والمعتمدة في "
+"نهاية الشهر، يُجعل دائنًا باستحقاق الإيراد في نهاية الشهر (المعيار الدولي "
+"لإعداد التقارير المالية 15)."
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_form
+msgid ""
+"A draft client invoice of this period's work, less the project's retention "
+"and advance recovery."
+msgstr ""
+"مسودة فاتورة عميل لأعمال هذه الفترة، مخصومًا منها محتجزات المشروع واسترداد "
+"الدفعة المقدمة."
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_project_form_construction_progress
+msgid ""
+"A draft tax invoice to the employer of the contract advance not yet "
+"invoiced, on the customer advances account, with VAT."
+msgstr ""
+"مسودة فاتورة ضريبية لصاحب العمل بالجزء غير المفوتر من الدفعة المقدمة للعقد، "
+"على حساب دفعات العملاء المقدمة، مع ضريبة القيمة المضافة."
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_project_form_construction_progress
+msgid ""
+"A draft tax invoice to the employer releasing retention held on the posted "
+"certificates, on the retention receivable account, with VAT."
+msgstr ""
+"مسودة فاتورة ضريبية لصاحب العمل تُفرج عن المحتجزات المحجوزة في المستخلصات "
+"المُرحلة، على حساب المحتجزات المدينة، مع ضريبة القيمة المضافة."
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_retention_release_form
+msgid ""
+"A draft tax invoice to the employer: the amount on the retention\n"
+"                    receivable account, with VAT, since the certificates held the\n"
+"                    retention back before VAT."
+msgstr ""
+"مسودة فاتورة ضريبية لصاحب العمل: المبلغ على حساب المحتجزات المدينة، مع ضريبة"
+" القيمة المضافة، لأن المستخلصات حجزت المحتجزات قبل الضريبة."
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.res_config_settings_view_form_construction_progress
+msgid ""
+"A liability account: the advance the client paid against its tax invoice, "
+"drawn down by each certificate."
+msgstr ""
+"حساب التزامات: الدفعة المقدمة التي دفعها العميل مقابل فاتورتها الضريبية، "
+"ويُسترد منها مع كل مستخلص."
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_res_company__construction_advance_account_id
+#: model:ir.model.fields,help:construction_progress.field_res_config_settings__construction_advance_account_id
+msgid ""
+"A liability account: the advance the client paid, drawn down by each "
+"certificate. Needed only on a job with advance recovery."
+msgstr ""
+"حساب التزامات: الدفعة المقدمة التي دفعها العميل، ويُسترد منها مع كل مستخلص. "
+"مطلوب فقط في مشروع فيه استرداد للدفعة المقدمة."
+
+#. module: construction_progress
+#: model:ir.model.constraint,message:construction_progress.constraint_construction_progress_period_period_dates
+msgid "A measurement cannot end before it starts."
+msgstr "لا يمكن أن ينتهي الحصر قبل أن يبدأ."
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_account_bank_statement_line__construction_accrual_date
+#: model:ir.model.fields,field_description:construction_progress.field_account_move__construction_accrual_date
+#: model:ir.model.fields,field_description:construction_progress.field_construction_revenue_accrual__date
+msgid "Accrual Date"
+msgstr "تاريخ الاستحقاق"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.res_config_settings_view_form_construction_progress
+msgid "Accrual Journal"
+msgstr "يومية الاستحقاق"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__message_needaction
+msgid "Action Needed"
+msgstr "إجراء مطلوب"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__activity_ids
+msgid "Activities"
+msgstr "الأنشطة"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "زخرفة استثناء النشاط"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__activity_state
+msgid "Activity State"
+msgstr "حالة النشاط"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "أيقونة نوع النشاط"
+
+#. module: construction_progress
+#: model:ir.model.fields.selection,name:construction_progress.selection__account_move__construction_invoice_kind__advance
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_project_form_construction_progress
+msgid "Advance"
+msgstr "الدفعة المقدمة"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_project_project__construction_advance_percent
+msgid "Advance %"
+msgstr "نسبة الدفعة المقدمة %"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_project_project__construction_advance_invoiced
+msgid "Advance Invoiced"
+msgstr "الدفعة المقدمة المفوترة"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/project_client_billing.py:0
+msgid "Advance Invoices"
+msgstr "فواتير الدفعة المقدمة"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_project_project__construction_advance_to_recover
+msgid "Advance Left"
+msgstr "المتبقي من الدفعة المقدمة"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_project_project__construction_advance_recovered
+msgid "Advance Recovered"
+msgstr "الدفعة المقدمة المستردة"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_project_project__construction_advance_recovery_percent
+msgid "Advance Recovery %"
+msgstr "نسبة استرداد الدفعة المقدمة %"
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_project_project__construction_advance_to_recover
+msgid ""
+"Advance invoiced less advance recovered: the most the next certificate can "
+"take back."
+msgstr ""
+"الدفعة المقدمة المفوترة ناقص المستردة: أقصى ما يمكن أن يسترده المستخلص "
+"التالي."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/project_client_billing.py:0
+msgid ""
+"Advance payment on %(project)s: %(amount)s of the contract advance of "
+"%(advance)s"
+msgstr ""
+"دفعة مقدمة على %(project)s: %(amount)s من الدفعة المقدمة للعقد البالغة "
+"%(advance)s"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_project_project__construction_advance_to_invoice
+msgid "Advance to Invoice"
+msgstr "الدفعة المقدمة المتبقية للفوترة"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+msgid "Amount This Period"
+msgstr "قيمة هذه الفترة"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_retention_release__amount
+msgid "Amount to Release"
+msgstr "المبلغ المُفرج عنه"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.res_config_settings_view_form_construction_progress
+msgid ""
+"An asset account (Retention receivable), not the customer's receivable: the "
+"retention the client holds back on each certificate. Allow reconciliation on"
+" it, so the retention of each certificate can be matched with its release."
+msgstr ""
+"حساب أصول (المحتجزات المدينة)، وليس حساب ذمم العميل المدينة: المحتجزات التي "
+"يحجزها العميل من كل مستخلص. فعّل السماح بالتسوية عليه، لتُطابَق محتجزات كل "
+"مستخلص مع الإفراج عنها."
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_res_company__construction_retention_account_id
+#: model:ir.model.fields,help:construction_progress.field_res_config_settings__construction_retention_account_id
+msgid ""
+"An asset account, not the customer's receivable: the retention the client "
+"holds back on each certificate, until it is released. Needed only on a job "
+"with retention."
+msgstr ""
+"حساب أصول، وليس حساب ذمم العميل المدينة: المحتجزات التي يحجزها العميل من كل "
+"مستخلص إلى حين الإفراج عنها. مطلوب فقط في مشروع فيه محتجزات."
+
+#. module: construction_progress
+#: model:ir.model.constraint,message:construction_progress.constraint_construction_progress_line_line_unique
+msgid ""
+"An item can only be measured once per zone on one measurement. Change the "
+"quantity rather than adding a second line."
+msgstr ""
+"يمكن حصر البند مرة واحدة فقط لكل منطقة في الحصر الواحد. عدّل الكمية بدلًا من"
+" إضافة بند ثانٍ."
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_form
+msgid "Approve"
+msgstr "موافقة"
+
+#. module: construction_progress
+#: model:ir.model.fields.selection,name:construction_progress.selection__construction_progress_period__state__approved
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_line_search
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_search
+msgid "Approved"
+msgstr "تمت الموافقة"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__approved_by
+msgid "Approved by"
+msgstr "تمت الموافقة من قِبل"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__approved_on
+msgid "Approved on"
+msgstr "تاريخ الموافقة"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_line_form
+msgid "At bill rates"
+msgstr "بأسعار الجدول"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__message_attachment_count
+msgid "Attachment Count"
+msgstr "عدد المرفقات"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__section_id
+msgid "Bill"
+msgstr "الجدول"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__boq_line_id
+msgid "Bill Item"
+msgstr "بند جدول الكميات"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__quantity_contract
+msgid "Bill Quantity"
+msgstr "كمية الجدول"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__section_sequence
+msgid "Bill Sequence"
+msgstr "تسلسل الجدول"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__amount_contract
+msgid "Bill Value"
+msgstr "قيمة الجدول"
+
+#. module: construction_progress
+#: model:ir.model,name:construction_progress.model_construction_boq
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__boq_id
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__boq_id
+msgid "Bill of Quantities"
+msgstr "جدول الكميات"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_account_bank_statement_line__construction_project_id
+#: model:ir.model.fields,field_description:construction_progress.field_account_move__construction_project_id
+msgid "Billed Project"
+msgstr "المشروع المفوتر"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
+msgid ""
+"Book a provision for foreseeable losses (IAS 37) for each project below: the"
+" whole expected loss, at once. It is not posted here."
+msgstr ""
+"سجّل مخصصًا للخسائر المتوقعة (معيار المحاسبة الدولي 37) لكل مشروع أدناه: "
+"كامل الخسارة المتوقعة دفعة واحدة. لا يُرحَّل هنا."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
+msgid "Booked as"
+msgstr "يُسجَّل بصفته"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.res_config_settings_view_form_construction_progress
+msgid "Certificate Journal"
+msgstr "دفتر يومية المستخلصات"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+msgid "Checked by"
+msgstr "دقّقه"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
+msgid "Choose the projects to accrue."
+msgstr "اختر المشاريع المراد استحقاق إيرادها."
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_res_company__construction_ipc_journal_id
+#: model:ir.model.fields,field_description:construction_progress.field_res_config_settings__construction_ipc_journal_id
+msgid "Client Certificate Journal"
+msgstr "دفتر يومية مستخلصات العميل"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_account_bank_statement_line__construction_invoice_kind
+#: model:ir.model.fields,field_description:construction_progress.field_account_move__construction_invoice_kind
+msgid "Client Document"
+msgstr "مستند العميل"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.res_config_settings_view_form_construction_progress
+msgid "Client Interim Certificates"
+msgstr "المستخلصات المرحلية للعميل"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_invoice.py:0
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__invoice_ids
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_form
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_project_form_construction_progress
+msgid "Client Invoices"
+msgstr "فواتير العميل"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_invoice.py:0
+#: code:addons/construction_progress/models/project_client_billing.py:0
+msgid "Client Invoices of %s"
+msgstr "فواتير العميل لـ %s"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_project_form_construction_progress
+msgid "Client Invoicing"
+msgstr "فوترة العميل"
+
+#. module: construction_progress
+#: model:ir.model,name:construction_progress.model_construction_retention_release
+msgid "Client Retention Release"
+msgstr "الإفراج عن محتجزات العميل"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+msgid "Code"
+msgstr "الرمز"
+
+#. module: construction_progress
+#: model:ir.model,name:construction_progress.model_res_company
+msgid "Companies"
+msgstr "الشركات"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_curve__company_id
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__company_id
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__company_id
+#: model:ir.model.fields,field_description:construction_progress.field_construction_revenue_accrual__company_id
+msgid "Company"
+msgstr "الشركة"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_programme__percent_complete
+#: model:ir.model.fields,field_description:construction_progress.field_construction_programme_activity__percent_complete
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__percent_complete
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__percent_complete
+#: model:ir.model.fields,field_description:construction_progress.field_project_project__construction_percent_complete
+msgid "Complete %"
+msgstr "نسبة الإنجاز %"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+msgid "Complete to Date"
+msgstr "نسبة الإنجاز حتى تاريخه"
+
+#. module: construction_progress
+#: model:ir.model,name:construction_progress.model_res_config_settings
+msgid "Config Settings"
+msgstr "تهيئة الإعدادات"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+msgid "Consultant"
+msgstr "الاستشاري"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_project_project__construction_advance_amount
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_project_form_construction_progress
+msgid "Contract Advance"
+msgstr "الدفعة المقدمة للعقد"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.res_config_settings_view_form_construction_progress
+msgid "Contract Asset"
+msgstr "أصل العقد"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_res_company__construction_contract_asset_account_id
+#: model:ir.model.fields,field_description:construction_progress.field_res_config_settings__construction_contract_asset_account_id
+msgid "Contract Asset Account"
+msgstr "حساب أصل العقد"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.res_config_settings_view_form_construction_progress
+msgid "Contract Liability"
+msgstr "التزام العقد"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_res_company__construction_contract_liability_account_id
+#: model:ir.model.fields,field_description:construction_progress.field_res_config_settings__construction_contract_liability_account_id
+msgid "Contract Liability Account"
+msgstr "حساب التزام العقد"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+msgid "Contract Qty"
+msgstr "كمية العقد"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
+msgid "Contract Value"
+msgstr "قيمة العقد"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+msgid "Contract Value (Bill of Quantities)"
+msgstr "قيمة العقد (جدول الكميات)"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
+msgid "Contract asset"
+msgstr "أصل عقد"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
+msgid "Contract asset: work done not yet billed on %(project)s to %(date)s"
+msgstr "أصل عقد: أعمال منفذة لم تُفوتر بعد على %(project)s حتى %(date)s"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
+msgid "Contract liability"
+msgstr "التزام عقد"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
+msgid ""
+"Contract liability: work billed ahead of the work done on %(project)s to "
+"%(date)s"
+msgstr "التزام عقد: أعمال مفوترة قبل تنفيذها على %(project)s حتى %(date)s"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_project_form_construction_progress
+msgid "Create Advance Invoice"
+msgstr "إنشاء فاتورة الدفعة المقدمة"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_form
+msgid "Create Client Invoice"
+msgstr "إنشاء فاتورة العميل"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_revenue_accrual_form
+msgid "Create Draft Entries"
+msgstr "إنشاء القيود كمسودة"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_retention_release_form
+msgid "Create Invoice"
+msgstr "إنشاء فاتورة"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_project_form_construction_progress
+msgid "Create Retention Release Invoice"
+msgstr "إنشاء فاتورة الإفراج عن المحتجزات"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__create_uid
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__create_uid
+#: model:ir.model.fields,field_description:construction_progress.field_construction_retention_release__create_uid
+#: model:ir.model.fields,field_description:construction_progress.field_construction_revenue_accrual__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__create_date
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__create_date
+#: model:ir.model.fields,field_description:construction_progress.field_construction_retention_release__create_date
+#: model:ir.model.fields,field_description:construction_progress.field_construction_revenue_accrual__create_date
+msgid "Created on"
+msgstr "أنشئ في"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_curve__currency_id
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__currency_id
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__currency_id
+#: model:ir.model.fields,field_description:construction_progress.field_construction_retention_release__currency_id
+#: model:ir.model.fields,field_description:construction_progress.field_construction_revenue_accrual__currency_id
+msgid "Currency"
+msgstr "العملة"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_curve__kind
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_curve_search
+msgid "Curve"
+msgstr "المنحنى"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.res_config_settings_view_form_construction_progress
+msgid "Customer Advances"
+msgstr "دفعات العملاء المقدمة"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_res_company__construction_advance_account_id
+#: model:ir.model.fields,field_description:construction_progress.field_res_config_settings__construction_advance_account_id
+msgid "Customer Advances Account"
+msgstr "حساب دفعات العملاء المقدمة"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_curve__date
+msgid "Date"
+msgstr "التاريخ"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+msgid "Date:"
+msgstr "التاريخ:"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__description
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+msgid "Description"
+msgstr "الوصف"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_retention_release_form
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_revenue_accrual_form
+msgid "Discard"
+msgstr "تجاهل"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__discipline
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_line_search
+msgid "Discipline"
+msgstr "التخصص"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_account_move__display_name
+#: model:ir.model.fields,field_description:construction_progress.field_construction_boq__display_name
+#: model:ir.model.fields,field_description:construction_progress.field_construction_programme__display_name
+#: model:ir.model.fields,field_description:construction_progress.field_construction_programme_activity__display_name
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_curve__display_name
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__display_name
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__display_name
+#: model:ir.model.fields,field_description:construction_progress.field_construction_retention_release__display_name
+#: model:ir.model.fields,field_description:construction_progress.field_construction_revenue_accrual__display_name
+#: model:ir.model.fields,field_description:construction_progress.field_project_project__display_name
+#: model:ir.model.fields,field_description:construction_progress.field_report_construction_progress_report_ipc__display_name
+#: model:ir.model.fields,field_description:construction_progress.field_res_company__display_name
+#: model:ir.model.fields,field_description:construction_progress.field_res_config_settings__display_name
+msgid "Display Name"
+msgstr "اسم العرض"
+
+#. module: construction_progress
+#: model:ir.model.fields.selection,name:construction_progress.selection__construction_progress_period__state__draft
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_search
+msgid "Draft"
+msgstr "مسودة"
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_progress_period__over_measure_warning
+msgid "Each item this sheet takes past the bill, and by how much."
+msgstr "كل بند يتجاوز به هذا الكشف الجدول، ومقدار التجاوز."
+
+#. module: construction_progress
+#: model:ir.model.fields.selection,name:construction_progress.selection__construction_progress_curve__kind__earned
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_programme_activity_list_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_programme_form_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_curve_search
+msgid "Earned"
+msgstr "المكتسب"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_programme__amount_earned
+#: model:ir.model.fields,field_description:construction_progress.field_construction_programme_activity__amount_earned
+msgid "Earned Value"
+msgstr "القيمة المكتسبة"
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_programme_activity__schedule_variance
+msgid "Earned less what should have been earned. Negative is behind."
+msgstr ""
+"القيمة المكتسبة مطروحًا منها ما كان ينبغي اكتسابه. القيمة السالبة تعني "
+"التأخر."
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_programme_activity__percent_complete
+msgid "Earned over planned. Nobody types it."
+msgstr "المكتسب إلى المخطط. تُحسب تلقائيًا ولا تُدخل يدويًا."
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_project_project__construction_amount_earned
+msgid "Earned to Date"
+msgstr "المكتسب حتى تاريخه"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+msgid "Employer"
+msgstr "صاحب العمل"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_search
+msgid "Ends This Month"
+msgstr "ينتهي هذا الشهر"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
+msgid "Estimate at Completion"
+msgstr "التقدير عند الإنجاز"
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_progress_line__quantity_item_to_date
+msgid ""
+"Everything claimed of the bill item to date, every zone together, this "
+"measurement included."
+msgstr ""
+"إجمالي ما تمت المطالبة به من بند الجدول حتى تاريخه في جميع المناطق معًا، بما"
+" في ذلك هذا الحصر."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
+#: model:ir.model.fields,field_description:construction_progress.field_construction_revenue_accrual__loss_html
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_revenue_accrual_form
+msgid "Expected Loss"
+msgstr "الخسارة المتوقعة"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_form
+msgid "Fill from the Bill"
+msgstr "تعبئة من الجدول"
+
+#. module: construction_progress
+#: model_terms:ir.actions.act_window,help:construction_progress.action_construction_progress_period
+msgid ""
+"Fill the sheet from the bill, put the quantities executed this\n"
+"                period against the items, submit it. The value, the percentage\n"
+"                and the programme all follow from those quantities."
+msgstr ""
+"املأ الكشف من الجدول، وسجّل الكميات المنفذة في هذه\n"
+"                الفترة أمام البنود، ثم قدّمه. القيمة والنسبة\n"
+"                والبرنامج الزمني كلها تُحتسب من هذه الكميات."
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__message_follower_ids
+msgid "Followers"
+msgstr "المتابعين"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "المتابعين (الشركاء)"
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_progress_period__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "أيقونة من Font awesome مثال: fa-tasks"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__date_from
+msgid "From"
+msgstr "من"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__has_message
+msgid "Has Message"
+msgstr "يحتوي على رسالة"
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_progress_line__quantity_over
+msgid "How far this line, or its item as a whole, is past the bill quantity."
+msgstr "مقدار تجاوز هذا البند، أو بنده ككل، لكمية الجدول."
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_line_form
+msgid "How much"
+msgstr "الكمية"
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_progress_line__quantity
+msgid ""
+"How much was executed between the two dates. The only figure anybody types "
+"on this line."
+msgstr ""
+"الكمية المنفذة بين التاريخين. هذا هو الرقم الوحيد الذي يُدخل يدويًا في هذا "
+"البند."
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_account_move__id
+#: model:ir.model.fields,field_description:construction_progress.field_construction_boq__id
+#: model:ir.model.fields,field_description:construction_progress.field_construction_programme__id
+#: model:ir.model.fields,field_description:construction_progress.field_construction_programme_activity__id
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_curve__id
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__id
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__id
+#: model:ir.model.fields,field_description:construction_progress.field_construction_retention_release__id
+#: model:ir.model.fields,field_description:construction_progress.field_construction_revenue_accrual__id
+#: model:ir.model.fields,field_description:construction_progress.field_project_project__id
+#: model:ir.model.fields,field_description:construction_progress.field_report_construction_progress_report_ipc__id
+#: model:ir.model.fields,field_description:construction_progress.field_res_company__id
+#: model:ir.model.fields,field_description:construction_progress.field_res_config_settings__id
+msgid "ID"
+msgstr "المعرف"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__activity_exception_icon
+msgid "Icon"
+msgstr "الأيقونة"
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_progress_period__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "الأيقونة للإشارة إلى النشاط المستثنى."
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_progress_period__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "إذا كان محددًا، فهناك رسائل جديدة عليك رؤيتها."
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_progress_period__message_has_error
+#: model:ir.model.fields,help:construction_progress.field_construction_progress_period__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "إذا كان محددًا، فقد حدث خطأ في تسليم بعض الرسائل."
+
+#. module: construction_progress
+#: model:ir.model.fields.selection,name:construction_progress.selection__account_move__construction_invoice_kind__ipc
+msgid "Interim Certificate"
+msgstr "مستخلص مرحلي"
+
+#. module: construction_progress
+#: model:ir.actions.report,name:construction_progress.action_report_ipc
+#: model:ir.model,name:construction_progress.model_report_construction_progress_report_ipc
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+msgid "Interim Payment Certificate"
+msgstr "مستخلص الدفعة المرحلية"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__is_invoiced
+msgid "Invoiced"
+msgstr "مفوتر"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__message_is_follower
+msgid "Is Follower"
+msgstr "متابع"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__quantity_item_to_date
+msgid "Item to Date"
+msgstr "البند حتى تاريخه"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_revenue_accrual__journal_id
+msgid "Journal"
+msgstr "اليومية"
+
+#. module: construction_progress
+#: model:ir.model,name:construction_progress.model_account_move
+msgid "Journal Entry"
+msgstr "قيد اليومية"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__write_uid
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__write_uid
+#: model:ir.model.fields,field_description:construction_progress.field_construction_retention_release__write_uid
+#: model:ir.model.fields,field_description:construction_progress.field_construction_revenue_accrual__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__write_date
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__write_date
+#: model:ir.model.fields,field_description:construction_progress.field_construction_retention_release__write_date
+#: model:ir.model.fields,field_description:construction_progress.field_construction_revenue_accrual__write_date
+msgid "Last Updated on"
+msgstr "آخر تحديث في"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_invoice.py:0
+msgid ""
+"Less advance recovery %(percent)s%% of %(amount)s (%(full)s), capped at the "
+"advance left to recover: %(left)s, the advance invoiced less what earlier "
+"certificates recovered - %(sheet)s"
+msgstr ""
+"يُخصم استرداد دفعة مقدمة %(percent)s%% من %(amount)s (%(full)s)، بحد أقصى هو"
+" المتبقي من الدفعة المقدمة للاسترداد: %(left)s، أي الدفعة المقدمة المفوترة "
+"ناقص ما استردته المستخلصات السابقة - %(sheet)s"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_invoice.py:0
+msgid "Less advance recovery %(percent)s%% of %(amount)s - %(sheet)s"
+msgstr "يُخصم استرداد دفعة مقدمة %(percent)s%% من %(amount)s - %(sheet)s"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_invoice.py:0
+msgid "Less retention %(percent)s%% of %(amount)s - %(sheet)s"
+msgstr "يُخصم محتجزات %(percent)s%% من %(amount)s - %(sheet)s"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_form
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_list
+msgid "Lines"
+msgstr "البنود"
+
+#. module: construction_progress
+#: model_terms:ir.actions.act_window,help:construction_progress.action_construction_progress_period
+msgid "Measure what was built"
+msgstr "احصر ما تم تنفيذه"
+
+#. module: construction_progress
+#: model:ir.actions.act_window,name:construction_progress.action_construction_progress_line
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__line_ids
+#: model:ir.ui.menu,name:construction_progress.menu_construction_progress_line
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_line_form
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_line_list
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_line_search
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_form
+msgid "Measured Work"
+msgstr "الأعمال المحصورة"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_period.py:0
+msgid "Measured on %s"
+msgstr "حُصر في %s"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_account_bank_statement_line__construction_progress_period_id
+#: model:ir.model.fields,field_description:construction_progress.field_account_move__construction_progress_period_id
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__period_id
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_line_search
+msgid "Measurement"
+msgstr "الحصر"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__sequence_no
+msgid "Measurement No."
+msgstr "رقم الحصر"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_project_project__construction_progress_ids
+#: model:ir.ui.menu,name:construction_progress.menu_construction_progress_period
+msgid "Measurements"
+msgstr "كشوف الحصر"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/project_project.py:0
+msgid "Measurements of %s"
+msgstr "كشوف حصر %s"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__message_has_error
+msgid "Message Delivery error"
+msgstr "خطأ في تسليم الرسائل"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__message_ids
+msgid "Messages"
+msgstr "الرسائل"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_curve_search
+msgid "Month"
+msgstr "الشهر"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_account_bank_statement_line__construction_accrual_role
+#: model:ir.model.fields,field_description:construction_progress.field_account_move__construction_accrual_role
+msgid "Month-end Accrual"
+msgstr "استحقاق نهاية الشهر"
+
+#. module: construction_progress
+#: model:ir.actions.act_window,name:construction_progress.action_construction_revenue_accrual
+#: model:ir.model,name:construction_progress.model_construction_revenue_accrual
+#: model:ir.ui.menu,name:construction_progress.menu_construction_revenue_accrual
+#: model:ir.ui.menu,name:construction_progress.menu_construction_revenue_accrual_closing
+#: model_terms:ir.ui.view,arch_db:construction_progress.res_config_settings_view_form_construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_revenue_accrual_form
+msgid "Month-end Revenue Accrual"
+msgstr "استحقاق الإيراد في نهاية الشهر"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
+msgid "Month-end revenue accrual to %s (IFRS 15)"
+msgstr ""
+"استحقاق الإيراد في نهاية الشهر حتى %s (المعيار الدولي لإعداد التقارير "
+"المالية 15)"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_line_form
+msgid ""
+"More has been measured here, in total, than the bill\n"
+"                        allows. A re-measure can genuinely exceed the tender,\n"
+"                        but only the project manager can submit it."
+msgstr ""
+"تم هنا حصر كميات تفوق إجمالي ما يسمح به الجدول.\n"
+"                        قد يتجاوز إعادة الحصر المناقصة فعلًا،\n"
+"                        لكن يمكن لمدير المشروع وحده تقديمه."
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_progress_line__is_over_measured
+msgid ""
+"More has been measured, in total, than the bill allows here or on the item "
+"as a whole. It is not refused - a re-measure can genuinely exceed the tender"
+" - but only the project manager can submit a measurement carrying one."
+msgstr ""
+"تم حصر كميات تفوق ما يسمح به الجدول هنا أو على البند ككل. لا يُرفض ذلك، فقد "
+"يتجاوز إعادة الحصر المناقصة فعلًا، لكن يمكن لمدير المشروع وحده تقديم حصر "
+"يتضمن تجاوزًا."
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "الموعد النهائي لنشاطاتي"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+msgid "Name:"
+msgstr "الاسم:"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+msgid "Net certified"
+msgstr "الصافي المعتمد"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_period.py:0
+msgid "New"
+msgstr "جديد"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "الموعد النهائي للنشاط التالي"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__activity_summary
+msgid "Next Activity Summary"
+msgstr "ملخص النشاط التالي"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__activity_type_id
+msgid "Next Activity Type"
+msgstr "نوع النشاط التالي"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
+msgid ""
+"No estimate at completion yet (no cost performance index, or no budget you "
+"can read): %s."
+msgstr ""
+"لا يوجد تقدير عند الإنجاز بعد (لا مؤشر لأداء التكلفة، أو لا موازنة يمكنك "
+"قراءتها): %s."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
+msgid "No project chosen is expected to cost more than its contract value."
+msgstr "لا يُتوقع أن تتجاوز تكلفة أي مشروع مختار قيمة عقده."
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_list
+msgid "No."
+msgstr "الرقم"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__note
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_form
+msgid "Notes"
+msgstr "ملاحظات"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+msgid "Nothing is measured on this certificate."
+msgstr "لا توجد كميات محصورة في هذا المستخلص."
+
+#. module: construction_progress
+#: model_terms:ir.actions.act_window,help:construction_progress.action_construction_progress_curve
+msgid "Nothing planned or approved yet"
+msgstr "لا يوجد شيء مخطط أو معتمد بعد"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
+msgid "Nothing to accrue"
+msgstr "لا شيء للاستحقاق"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
+msgid ""
+"Nothing to accrue to %s: on every project chosen the work done equals the "
+"work billed."
+msgstr ""
+"لا شيء للاستحقاق حتى %s: في كل مشروع مختار تساوي الأعمال المنفذة الأعمال "
+"المفوترة."
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__message_needaction_counter
+msgid "Number of Actions"
+msgstr "عدد الإجراءات"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_project_project__construction_client_invoice_count
+msgid "Number of Client Documents"
+msgstr "عدد مستندات العميل"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__invoice_count
+msgid "Number of Client Invoices"
+msgstr "عدد فواتير العميل"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__line_count
+msgid "Number of Lines"
+msgstr "عدد البنود"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_project_project__construction_progress_count
+msgid "Number of Measurements"
+msgstr "عدد كشوف الحصر"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__message_has_error_counter
+msgid "Number of errors"
+msgstr "عدد الأخطاء"
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_progress_period__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "عدد الرسائل التي تتطلب اتخاذ إجراء"
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_progress_period__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "عدد الرسائل الحادث بها خطأ في التسليم"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_period.py:0
+msgid "Only a draft measurement can be filled in."
+msgstr "لا يمكن تعبئة سوى الحصر في حالة المسودة."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_period.py:0
+msgid "Only a project manager can approve a measurement."
+msgstr "يمكن لمدير المشروع وحده الموافقة على الحصر."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_period.py:0
+msgid "Only a project manager can reject a measurement."
+msgstr "يمكن لمدير المشروع وحده رفض الحصر."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_period.py:0
+msgid "Only a project manager can reopen a measurement."
+msgstr "يمكن لمدير المشروع وحده إعادة فتح الحصر."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/report/construction_ipc_report.py:0
+msgid ""
+"Only a submitted or approved measurement has an Interim Payment Certificate:"
+" %s."
+msgstr "لا يصدر مستخلص الدفعة المرحلية إلا لحصر مقدَّم أو معتمد: %s."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
+msgid "Only an accountant can make the month-end revenue accrual."
+msgstr "لا يُجري استحقاق الإيراد في نهاية الشهر إلا محاسب."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_invoice.py:0
+msgid "Only an invoicing user can raise a client invoice from a measurement."
+msgstr "يمكن لمستخدم الفوترة وحده إنشاء فاتورة عميل من الحصر."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/project_client_billing.py:0
+msgid ""
+"Only an invoicing user who can read the job raises its client invoices."
+msgstr ""
+"لا ينشئ فواتير العميل للمشروع إلا مستخدم فوترة يمكنه الاطلاع على المشروع."
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__is_over_measured
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__is_over_measured
+msgid "Over Measured"
+msgstr "تجاوز كميات الجدول"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__quantity_over
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__over_measure_warning
+msgid "Over the Bill"
+msgstr "تجاوز الجدول"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_line_search
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_search
+msgid "Period"
+msgstr "الفترة"
+
+#. module: construction_progress
+#: model:ir.model.fields.selection,name:construction_progress.selection__construction_progress_curve__kind__planned
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_curve_search
+msgid "Planned"
+msgstr "المخطط"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+msgid "Prepared by"
+msgstr "أعدّه"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+msgid "Previous"
+msgstr "السابق"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__quantity_previous
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__amount_previous
+msgid "Previously"
+msgstr "سابقًا"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+msgid "Previously Certified"
+msgstr "المعتمد سابقًا"
+
+#. module: construction_progress
+#: model:ir.model,name:construction_progress.model_construction_programme
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_curve__programme_id
+msgid "Programme"
+msgstr "البرنامج الزمني"
+
+#. module: construction_progress
+#: model:ir.model,name:construction_progress.model_construction_programme_activity
+msgid "Programme Activity"
+msgstr "نشاط البرنامج الزمني"
+
+#. module: construction_progress
+#: model:ir.model,name:construction_progress.model_construction_progress_line
+msgid "Progress Line"
+msgstr "بند الإنجاز"
+
+#. module: construction_progress
+#: model:ir.model,name:construction_progress.model_construction_progress_period
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_form
+msgid "Progress Measurement"
+msgstr "حصر الأعمال المنفذة"
+
+#. module: construction_progress
+#: model:ir.actions.act_window,name:construction_progress.action_construction_progress_period
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_list
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_search
+msgid "Progress Measurements"
+msgstr "كشوف حصر الأعمال المنفذة"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
+#: model:ir.model,name:construction_progress.model_project_project
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_curve__project_id
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__project_id
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__project_id
+#: model:ir.model.fields,field_description:construction_progress.field_construction_retention_release__project_id
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_curve_search
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_line_search
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_search
+msgid "Project"
+msgstr "المشروع"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_revenue_accrual__project_ids
+msgid "Projects"
+msgstr "المشاريع"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_form
+msgid "Puts every priced item on the sheet at nought, once."
+msgstr "يضع كل بند مسعّر في الكشف بكمية صفر، مرة واحدة."
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__unit_price
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+msgid "Rate"
+msgstr "السعر"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__rating_ids
+msgid "Ratings"
+msgstr "التقييمات"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__name
+msgid "Reference"
+msgstr "المرجع"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_form
+msgid "Reject"
+msgstr "رفض"
+
+#. module: construction_progress
+#: model:ir.model.fields.selection,name:construction_progress.selection__construction_progress_period__state__rejected
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_form
+msgid "Rejected"
+msgstr "مرفوض"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_retention_release_form
+msgid "Release Retention"
+msgstr "الإفراج عن المحتجزات"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/project_client_billing.py:0
+msgid "Release Retention of %s"
+msgstr "الإفراج عن محتجزات %s"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/project_client_billing.py:0
+msgid "Release a positive amount of retention."
+msgstr "أفرج عن مبلغ موجب من المحتجزات."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/project_client_billing.py:0
+msgid "Release of retention held on %(project)s: %(amount)s"
+msgstr "الإفراج عن المحتجزات المحجوزة على %(project)s: %(amount)s"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__quantity_remaining
+msgid "Remaining"
+msgstr "المتبقي"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__note
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_line_form
+msgid "Remark"
+msgstr "ملاحظة"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_form
+msgid "Reset to Draft"
+msgstr "إعادة إلى مسودة"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__activity_user_id
+msgid "Responsible User"
+msgstr "المستخدم المسؤول"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.res_config_settings_view_form_construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_project_form_construction_progress
+msgid "Retention"
+msgstr "المحتجزات"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_project_project__construction_retention_percent
+msgid "Retention %"
+msgstr "نسبة المحتجزات %"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_retention_release__retention_held
+#: model:ir.model.fields,field_description:construction_progress.field_project_project__construction_retention_held
+msgid "Retention Held"
+msgstr "المحتجزات المحجوزة"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_retention_release__retention_to_release
+#: model:ir.model.fields,field_description:construction_progress.field_project_project__construction_retention_to_release
+msgid "Retention Left"
+msgstr "المتبقي من المحتجزات"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_res_company__construction_retention_account_id
+#: model:ir.model.fields,field_description:construction_progress.field_res_config_settings__construction_retention_account_id
+msgid "Retention Receivable Account"
+msgstr "حساب المحتجزات المدينة"
+
+#. module: construction_progress
+#: model:ir.model.fields.selection,name:construction_progress.selection__account_move__construction_invoice_kind__retention
+msgid "Retention Release"
+msgstr "الإفراج عن المحتجزات"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/wizard/construction_retention_release.py:0
+msgid "Retention Release Invoice"
+msgstr "فاتورة الإفراج عن المحتجزات"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_retention_release__retention_released
+#: model:ir.model.fields,field_description:construction_progress.field_project_project__construction_retention_released
+msgid "Retention Released"
+msgstr "المحتجزات المُفرج عنها"
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_project_project__construction_retention_to_release
+msgid ""
+"Retention held less retention released: the most a release invoice can give "
+"back."
+msgstr ""
+"المحتجزات المحجوزة ناقص المُفرج عنها: أقصى ما يمكن أن تُفرج عنه فاتورة "
+"إفراج."
+
+#. module: construction_progress
+#: model:ir.model.fields.selection,name:construction_progress.selection__account_move__construction_accrual_role__accrual
+msgid "Revenue Accrual"
+msgstr "استحقاق إيراد"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_res_company__construction_accrual_journal_id
+#: model:ir.model.fields,field_description:construction_progress.field_res_config_settings__construction_accrual_journal_id
+msgid "Revenue Accrual Journal"
+msgstr "يومية استحقاق الإيراد"
+
+#. module: construction_progress
+#: model:ir.model.fields.selection,name:construction_progress.selection__account_move__construction_accrual_role__reversal
+msgid "Revenue Accrual Reversal"
+msgstr "عكس استحقاق إيراد"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
+msgid "Revenue Accrual to %s"
+msgstr "استحقاق الإيراد حتى %s"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
+msgid ""
+"Revenue billed ahead of the work done on %(project)s to %(date)s (IFRS 15)"
+msgstr ""
+"إيراد مفوتر قبل تنفيذ الأعمال على %(project)s حتى %(date)s (المعيار الدولي "
+"لإعداد التقارير المالية 15)"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
+msgid "Revenue earned not yet billed on %(project)s to %(date)s (IFRS 15)"
+msgstr ""
+"إيراد مكتسب لم يُفوتر بعد على %(project)s حتى %(date)s (المعيار الدولي "
+"لإعداد التقارير المالية 15)"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_revenue_accrual_form
+msgid ""
+"Revenue is earned as the work is done: the approved\n"
+"                    measurements at their rates. What is done and not billed\n"
+"                    yet is a contract asset, what is billed ahead of the work a\n"
+"                    contract liability (IFRS 15). Both entries are made in\n"
+"                    draft, the accrual at the date and its reversal on the\n"
+"                    first day of the next month, for you to review and post."
+msgstr ""
+"يُكتسب الإيراد مع تنفيذ الأعمال: الحصر المعتمد بأسعاره. ما نُفِّذ ولم يُفوتر"
+" بعد أصلُ عقد، وما فُوتر قبل تنفيذه التزامُ عقد (المعيار الدولي لإعداد "
+"التقارير المالية 15). يُنشأ القيدان كمسودة، الاستحقاق في التاريخ وعكسه في "
+"أول يوم من الشهر التالي، لتراجعهما وترحّلهما."
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_revenue_accrual__reversal_date
+msgid "Reversal Date"
+msgstr "تاريخ العكس"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
+msgid "Reversal of the month-end revenue accrual to %s"
+msgstr "عكس استحقاق الإيراد في نهاية الشهر حتى %s"
+
+#. module: construction_progress
+#: model:ir.actions.act_window,name:construction_progress.action_construction_progress_curve
+#: model:ir.model,name:construction_progress.model_construction_progress_curve
+#: model:ir.ui.menu,name:construction_progress.menu_construction_progress_curve
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_curve_graph
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_curve_pivot
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_curve_search
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_project_form_construction_progress
+msgid "S-Curve"
+msgstr "منحنى S"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/project_project.py:0
+msgid "S-Curve of %s"
+msgstr "منحنى S لـ %s"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "خطأ في تسليم الرسائل النصية القصيرة"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_programme__schedule_variance
+#: model:ir.model.fields,field_description:construction_progress.field_construction_programme_activity__schedule_variance
+msgid "Schedule Variance"
+msgstr "انحراف الجدول الزمني"
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_progress_line__discipline
+msgid "Set it on the top of the branch; everything under it inherits it."
+msgstr "حدده على رأس الفرع؛ وكل ما تحته يرثه."
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_programme__amount_planned_to_date
+#: model:ir.model.fields,field_description:construction_progress.field_construction_programme_activity__amount_planned_to_date
+msgid "Should Have Earned"
+msgstr "المفترض اكتسابه"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+msgid "Signature:"
+msgstr "التوقيع:"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_line_search
+msgid "Something Measured"
+msgstr "يوجد حصر"
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_progress_period__is_over_measured
+msgid ""
+"Something on the sheet takes an item, or a zone of it, past what the bill "
+"allows."
+msgstr "يوجد في الكشف ما يتجاوز بالبند، أو بمنطقة منه، ما يسمح به الجدول."
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__state
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__state
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_search
+msgid "Status"
+msgstr "الحالة"
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_progress_period__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"الحالة حسب الأنشطة\n"
+"متأخر: تاريخ الاستحقاق قد مر\n"
+"اليوم: تاريخ النشاط هو اليوم\n"
+"مخطط: الأنشطة المستقبلية."
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_form
+msgid "Submit"
+msgstr "تقديم"
+
+#. module: construction_progress
+#: model:ir.model.fields.selection,name:construction_progress.selection__construction_progress_period__state__submitted
+msgid "Submitted"
+msgstr "مقدَّم"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+msgid ""
+"Submitted for approval: the measurement is not approved yet,\n"
+"                    so these figures are not final."
+msgstr "مقدَّم للاعتماد: لم يُعتمد الحصر بعد، فهذه الأرقام ليست نهائية."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_period.py:0
+msgid "Submitted past the bill by %s:"
+msgstr "قُدّم بتجاوز الجدول من قِبل %s:"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+msgid "Summary"
+msgstr "الملخص"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+msgid "Tax Invoice"
+msgstr "الفاتورة الضريبية"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
+msgid ""
+"The Progress and Planning dashboard is not installed: there is no estimate "
+"at completion to check."
+msgstr "لوحة التقدم والتخطيط غير مثبتة: لا يوجد تقدير عند الإنجاز للتحقق منه."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/project_client_billing.py:0
+msgid ""
+"The advance of %(project)s, %(amount)s, is already invoiced: %(invoices)s. "
+"Cancel that invoice, or reverse it with a credit note, to invoice it again."
+msgstr ""
+"الدفعة المقدمة لـ %(project)s، وقدرها %(amount)s، مفوترة بالفعل: "
+"%(invoices)s. ألغِ تلك الفاتورة، أو اعكسها بإشعار دائن، لفوترتها مرة أخرى."
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_project_project__construction_advance_invoiced
+msgid ""
+"The advance on posted advance invoices, less posted credit notes that "
+"reverse them. Only this can be recovered."
+msgstr ""
+"الدفعة المقدمة في فواتير الدفعة المقدمة المُرحلة، ناقص الإشعارات الدائنة "
+"المُرحلة التي تعكسها. هذا وحده ما يمكن استرداده."
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_project_project__construction_advance_amount
+msgid ""
+"The advance the contract lets the client pay up front, invoiced to him as a "
+"tax invoice with Create Advance Invoice. Filled from the advance % and the "
+"approved bill's value, or typed as the contract states it."
+msgstr ""
+"الدفعة المقدمة التي يسمح العقد للعميل بدفعها مقدمًا، وتُفوتر له بفاتورة "
+"ضريبية عبر زر إنشاء فاتورة الدفعة المقدمة. تُملأ من نسبة الدفعة المقدمة "
+"وقيمة الجدول المعتمد، أو تُكتب كما ينص العقد."
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_account_bank_statement_line__construction_progress_period_id
+#: model:ir.model.fields,help:construction_progress.field_account_move__construction_progress_period_id
+msgid "The approved measurement this client invoice bills."
+msgstr "الحصر المعتمد الذي تفوتره فاتورة العميل هذه."
+
+#. module: construction_progress
+#: model_terms:ir.actions.act_window,help:construction_progress.action_construction_progress_curve
+msgid ""
+"The baseline programme's value run out month by month, beside\n"
+"                the value on the approved measurements. Pick a project in the\n"
+"                search to see one job."
+msgstr ""
+"قيمة البرنامج الزمني للخط الأساسي موزعة شهرًا بشهر، بجانب\n"
+"                قيمة كشوف الحصر المعتمدة. اختر مشروعًا في\n"
+"                البحث لعرض مشروع واحد."
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_progress_line__unit_price
+msgid ""
+"The bill item's rate, followed while the measurement is a draft and kept as "
+"it was once the measurement is submitted. Reopening the measurement lets it "
+"follow the bill again."
+msgstr ""
+"سعر بند الجدول، يتبعه السطر ما دام الحصر مسودة، ويُحفظ كما هو بمجرد تقديم "
+"الحصر. إعادة فتح الحصر تجعله يتبع الجدول مرة أخرى."
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_revenue_accrual__journal_id
+msgid ""
+"The company's revenue accrual journal, set in the Invoicing settings; the "
+"accrual is refused until it is set."
+msgstr ""
+"يومية استحقاق الإيراد للشركة المحددة في إعدادات الفوترة؛ ويُرفض الاستحقاق "
+"إلى أن تُحدَّد."
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_account_bank_statement_line__construction_project_id
+#: model:ir.model.fields,help:construction_progress.field_account_move__construction_project_id
+msgid ""
+"The construction job this client document bills: an interim certificate, the"
+" contract advance or a retention release, or the credit note that reverses "
+"one of them."
+msgstr ""
+"مشروع الإنشاء الذي يفوتره مستند العميل هذا: مستخلص مرحلي، أو الدفعة المقدمة "
+"للعقد، أو الإفراج عن المحتجزات، أو الإشعار الدائن الذي يعكس أحدها."
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_revenue_accrual__project_ids
+msgid ""
+"The construction jobs to accrue. By default every job of the company with an"
+" approved measurement."
+msgstr ""
+"مشاريع الإنشاء المراد استحقاق إيرادها. افتراضيًا كل مشروع للشركة لديه حصر "
+"معتمد."
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_revenue_accrual_form
+msgid "The construction projects to accrue"
+msgstr "مشاريع الإنشاء المراد استحقاق إيرادها"
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_project_project__construction_advance_percent
+msgid ""
+"The contract advance as a share of the approved bill's value. Typing it "
+"fills the advance amount; a later revision of the bill leaves the amount as "
+"it is, as the contract advance does not move with variations."
+msgstr ""
+"الدفعة المقدمة للعقد كنسبة من قيمة جدول الكميات المعتمد. إدخالها يملأ مبلغ "
+"الدفعة المقدمة؛ ومراجعة الجدول لاحقًا تترك المبلغ كما هو، لأن الدفعة المقدمة"
+" للعقد لا تتغير بالأوامر التغييرية."
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_project_project__construction_advance_to_invoice
+msgid ""
+"The contract advance not yet on a live advance invoice, drafts included."
+msgstr ""
+"الجزء من الدفعة المقدمة للعقد الذي لم يرد بعد في فاتورة دفعة مقدمة قائمة، "
+"بما فيها المسودات."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/res_company.py:0
+msgid ""
+"The contract asset account of %(company)s must be a current asset account, "
+"not %(account)s."
+msgstr ""
+"يجب أن يكون حساب أصل العقد لدى %(company)s حساب أصول متداولة، وليس "
+"%(account)s."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/res_company.py:0
+msgid ""
+"The contract liability account of %(company)s must be a current liability "
+"account, not %(account)s."
+msgstr ""
+"يجب أن يكون حساب التزام العقد لدى %(company)s حساب التزامات متداولة، وليس "
+"%(account)s."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/res_company.py:0
+msgid ""
+"The customer advances account of %(company)s must be a current or non-"
+"current liability account, not %(account)s."
+msgstr ""
+"يجب أن يكون حساب دفعات العملاء المقدمة لدى %(company)s حساب التزامات متداولة"
+" أو غير متداولة، وليس %(account)s."
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_revenue_accrual__reversal_date
+msgid ""
+"The first day of the next month, the date of the draft entry that reverses "
+"the accrual."
+msgstr "أول يوم من الشهر التالي، تاريخ قيد المسودة الذي يعكس الاستحقاق."
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_line_form
+msgid "The item"
+msgstr "البند"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_form
+msgid "The job"
+msgstr "المشروع"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/project_client_billing.py:0
+msgid "The journal %s has no default income account."
+msgstr "ليس لدفتر اليومية %s حساب دخل افتراضي."
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.res_config_settings_view_form_construction_progress
+msgid ""
+"The miscellaneous journal of the accrual and its reversal. Until it is set, "
+"the accrual is refused."
+msgstr "اليومية المتنوعة للاستحقاق وقيد عكسه. يُرفض الاستحقاق إلى أن تُحدَّد."
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_res_company__construction_accrual_journal_id
+#: model:ir.model.fields,help:construction_progress.field_res_config_settings__construction_accrual_journal_id
+msgid ""
+"The miscellaneous journal the month-end revenue accrual and its reversal are"
+" entered in. Until it is set, the accrual is refused."
+msgstr ""
+"اليومية المتنوعة التي يُقيَّد فيها استحقاق الإيراد في نهاية الشهر وقيد عكسه."
+" يُرفض الاستحقاق إلى أن تُحدَّد."
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_account_bank_statement_line__construction_accrual_date
+#: model:ir.model.fields,help:construction_progress.field_account_move__construction_accrual_date
+msgid "The month end the revenue accrual is made at."
+msgstr "نهاية الشهر التي يُجرى عندها استحقاق الإيراد."
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_revenue_accrual__date
+msgid ""
+"The month end the revenue is accrued at: the work approved and billed up to "
+"and including this day."
+msgstr ""
+"نهاية الشهر التي يُستحق عندها الإيراد: الأعمال المعتمدة والمفوترة حتى هذا "
+"اليوم شاملًا."
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_account_bank_statement_line__construction_accrual_role
+#: model:ir.model.fields,help:construction_progress.field_account_move__construction_accrual_role
+msgid ""
+"The month-end revenue accrual of the construction jobs (IFRS 15), or its "
+"reversal on the first day of the next month."
+msgstr ""
+"استحقاق إيراد مشاريع الإنشاء في نهاية الشهر (المعيار الدولي لإعداد التقارير "
+"المالية 15)، أو عكسه في أول يوم من الشهر التالي."
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_form
+msgid "The period"
+msgstr "الفترة"
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_progress_line__company_id
+#: model:ir.model.fields,help:construction_progress.field_construction_progress_period__company_id
+msgid ""
+"The project's company. A measurement is the job's, so it is never filed "
+"under another company than the job itself."
+msgstr ""
+"شركة المشروع. الحصر يخص المشروع، فلا يُسجَّل أبدًا تحت شركة غير شركة المشروع"
+" نفسه."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/res_company.py:0
+msgid ""
+"The retention account of %(company)s must be a current or non-current asset "
+"account, not %(account)s."
+msgstr ""
+"يجب أن يكون حساب المحتجزات لدى %(company)s حساب أصول متداولة أو غير متداولة،"
+" وليس %(account)s."
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_project_project__construction_retention_released
+msgid ""
+"The retention on the job's release invoices, drafts included, less posted "
+"credit notes that reverse them."
+msgstr ""
+"المحتجزات في فواتير الإفراج للمشروع، بما فيها المسودات، ناقص الإشعارات "
+"الدائنة المُرحلة التي تعكسها."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/res_company.py:0
+msgid ""
+"The revenue accrual journal of %(company)s must be a miscellaneous journal, "
+"not %(journal)s."
+msgstr ""
+"يجب أن تكون يومية استحقاق الإيراد لدى %(company)s يومية متنوعة، وليس "
+"%(journal)s."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/account_move.py:0
+msgid ""
+"The revenue of %(company)s is already accrued to %(date)s. Cancel that "
+"accrual before making another."
+msgstr ""
+"إيراد %(company)s مستحق بالفعل حتى %(date)s. ألغِ ذلك الاستحقاق قبل إجراء "
+"استحقاق آخر."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
+msgid ""
+"The revenue of %(company)s is already accrued to %(date)s: %(entry)s. Cancel"
+" or delete that entry, and its reversal, to accrue again."
+msgstr ""
+"إيراد %(company)s مستحق بالفعل حتى %(date)s: %(entry)s. ألغِ ذلك القيد وقيد "
+"عكسه أو احذفهما لإعادة الاستحقاق."
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.res_config_settings_view_form_construction_progress
+msgid ""
+"The sales journal a client invoice raised from an approved measurement goes "
+"to. Left empty, the first sales journal."
+msgstr ""
+"دفتر يومية المبيعات الذي تذهب إليه فاتورة العميل المنشأة من حصر معتمد. إذا "
+"تُرك فارغًا، يُستخدم أول دفتر يومية مبيعات."
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_res_company__construction_ipc_journal_id
+#: model:ir.model.fields,help:construction_progress.field_res_config_settings__construction_ipc_journal_id
+msgid ""
+"The sales journal a client invoice raised from an approved measurement is "
+"entered in. Left empty, the company's first sales journal."
+msgstr ""
+"دفتر يومية المبيعات الذي تُقيَّد فيه فاتورة العميل المنشأة من حصر معتمد. إذا"
+" تُرك فارغًا، يُستخدم أول دفتر يومية مبيعات للشركة."
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_project_project__construction_advance_recovery_percent
+msgid ""
+"The share of each interim certificate that pays back the advance the client "
+"paid. Taken off the client invoice of every approved measurement until the "
+"advance is recovered: each certificate takes this share of its work, but "
+"never more than the advance invoiced and posted less what the job's live "
+"certificates, drafts included, already recovered. Nothing is taken back of "
+"an advance that was never invoiced."
+msgstr ""
+"حصة كل مستخلص مرحلي التي تسدد الدفعة المقدمة التي دفعها العميل. تُخصم من "
+"فاتورة العميل لكل حصر معتمد حتى استرداد الدفعة المقدمة: يأخذ كل مستخلص هذه "
+"الحصة من أعماله، دون أن يتجاوز أبدًا الدفعة المقدمة المفوترة والمُرحلة ناقص "
+"ما استردته مستخلصات المشروع القائمة، بما فيها المسودات. لا يُسترد شيء من "
+"دفعة مقدمة لم تُفوتر قط."
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_project_project__construction_retention_percent
+msgid ""
+"The share of each interim certificate the client holds back until the job is"
+" handed over. Taken off the client invoice of every approved measurement."
+msgstr ""
+"حصة كل مستخلص مرحلي التي يحجزها العميل حتى تسليم المشروع. تُخصم من فاتورة "
+"العميل لكل حصر معتمد."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_period.py:0
+msgid ""
+"The status of a measurement is changed with its buttons, not by writing on "
+"it."
+msgstr "تُغيَّر حالة الحصر من أزراره فقط، وليس بالكتابة عليه مباشرة."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_period.py:0
+msgid ""
+"There are approved measurements after this one: %s. Approving it now would "
+"change what they were measured against; reset them to draft first."
+msgstr ""
+"توجد كشوف حصر معتمدة بعد هذا الكشف: %s. الموافقة عليه الآن ستغيّر ما حُصرت "
+"مقابله؛ أعدها إلى مسودة أولًا."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_period.py:0
+msgid ""
+"There are approved measurements after this one: %s. Reopening it would "
+"change what they were measured against."
+msgstr ""
+"توجد كشوف حصر معتمدة بعد هذا الكشف: %s. إعادة فتحه ستغيّر ما حُصرت مقابله."
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_line_search
+msgid "This Month"
+msgstr "هذا الشهر"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__quantity
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__amount_period
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_line_list
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_form
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_list
+msgid "This Period"
+msgstr "هذه الفترة"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__date_to
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__date_to
+msgid "To"
+msgstr "إلى"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
+msgid "To Accrue"
+msgstr "مبلغ الاستحقاق"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__quantity_cumulative
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__amount_cumulative
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+msgid "To Date"
+msgstr "حتى تاريخه"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+msgid "Total due on this certificate"
+msgstr "إجمالي المستحق عن هذا المستخلص"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+msgid "Total this period"
+msgstr "إجمالي هذه الفترة"
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_progress_period__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "نوع النشاط المستثنى في السجل."
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__uom_id
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+msgid "Unit"
+msgstr "الوحدة"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+msgid "VAT on this certificate"
+msgstr "ضريبة القيمة المضافة على هذا المستخلص"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_curve__amount
+msgid "Value"
+msgstr "القيمة"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_line_graph
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_line_pivot
+msgid "Value Earned"
+msgstr "القيمة المكتسبة"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__amount_previous
+msgid "Value Previously"
+msgstr "القيمة السابقة"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__amount_period
+msgid "Value This Period"
+msgstr "قيمة هذه الفترة"
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_progress_period__percent_complete
+msgid ""
+"Value earned to date over the bill total. It is a division, so nobody can "
+"disagree with it."
+msgstr ""
+"القيمة المكتسبة حتى تاريخه إلى إجمالي الجدول. هي ناتج قسمة بسيط، فلا مجال "
+"للخلاف حولها."
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__amount_cumulative
+msgid "Value to Date"
+msgstr "القيمة حتى تاريخه"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_programme_activity_list_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_programme_form_progress
+msgid "Variance"
+msgstr "الانحراف"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_search
+msgid "Waiting for Approval"
+msgstr "بانتظار الموافقة"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__website_message_ids
+msgid "Website Messages"
+msgstr "رسائل الموقع الإلكتروني"
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_progress_period__website_message_ids
+msgid "Website communication history"
+msgstr "سجل تواصل الموقع الإلكتروني"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_programme_activity_form_progress
+msgid "What has been built"
+msgstr "ما تم تنفيذه"
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_programme_activity__amount_earned
+msgid ""
+"What has been measured and approved against this activity's package, at bill"
+" rates."
+msgstr "ما تم حصره واعتماده مقابل حزمة عمل هذا النشاط، بأسعار الجدول."
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_programme_activity__amount_planned_to_date
+msgid ""
+"What the baseline says should have been earned by today, the activity's "
+"money spread evenly over its own duration."
+msgstr ""
+"ما يفترض الخط الأساسي أنه كان ينبغي اكتسابه حتى اليوم، بتوزيع قيمة النشاط "
+"بالتساوي على مدته."
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_progress_line__quantity_contract
+msgid ""
+"What the bill allows here: the item quantity, or the part of it the take-off"
+" put in this zone."
+msgstr ""
+"ما يسمح به الجدول هنا: كمية البند، أو الجزء الذي خصصه الحصر الأولي لهذه "
+"المنطقة."
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_project_project__construction_retention_held
+msgid ""
+"What the client held back on the job's posted interim certificates, less "
+"posted credit notes that reverse them."
+msgstr ""
+"ما حجزه العميل من المستخلصات المرحلية المُرحلة للمشروع، ناقص الإشعارات "
+"الدائنة المُرحلة التي تعكسها."
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_project_project__construction_advance_recovered
+msgid ""
+"What the job's interim certificates took back of the advance, drafts "
+"included, less posted credit notes that reverse them."
+msgstr ""
+"ما استردته المستخلصات المرحلية للمشروع من الدفعة المقدمة، بما فيها المسودات،"
+" ناقص الإشعارات الدائنة المُرحلة التي تعكسها."
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_progress_line__boq_id
+#: model:ir.model.fields,help:construction_progress.field_construction_progress_period__boq_id
+msgid ""
+"What the measurement is priced against. It follows the project's approved "
+"bill, and stays where it was once the measurement is approved - so an old "
+"measurement keeps the rates it was made at."
+msgstr ""
+"الجدول الذي يُسعَّر الحصر مقابله. يتبع الجدول المعتمد للمشروع، ويبقى كما هو "
+"بعد اعتماد الحصر، فيحتفظ الحصر القديم بالأسعار التي أُعدّ بها."
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_account_bank_statement_line__construction_invoice_kind
+#: model:ir.model.fields,help:construction_progress.field_account_move__construction_invoice_kind
+msgid ""
+"What this client document of the job is. A credit note made by reversing one"
+" carries the same, and cancels it out in the job's advance and retention "
+"figures."
+msgstr ""
+"نوع مستند العميل هذا في المشروع. الإشعار الدائن الناتج عن عكس أحدها يحمل "
+"النوع نفسه، ويلغي أثره في أرقام الدفعة المقدمة والمحتجزات للمشروع."
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_retention_release__amount
+msgid ""
+"What this release invoice gives back, before VAT. At most the retention "
+"left: what the posted certificates held back less what release invoices, "
+"drafts included, already gave back."
+msgstr ""
+"ما تُفرج عنه فاتورة الإفراج هذه، قبل ضريبة القيمة المضافة. بحد أقصى المتبقي "
+"من المحتجزات: ما حجزته المستخلصات المُرحلة ناقص ما أفرجت عنه فواتير الإفراج،"
+" بما فيها المسودات."
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_progress_line__work_type_id
+msgid ""
+"What trade this item is. It follows the bill unless it is changed - a bill "
+"of finishes can still hold one electrical item."
+msgstr ""
+"التخصص الذي ينتمي إليه هذا البند. يتبع الجدول ما لم يُغيَّر، فقد يحتوي جدول "
+"التشطيبات على بند كهربائي واحد."
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_form
+msgid "What was agreed on site, and what is still in dispute."
+msgstr "ما تم الاتفاق عليه في الموقع، وما لا يزال محل خلاف."
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_progress_period__amount_period
+msgid "What was executed between the two dates, at bill rates."
+msgstr "ما تم تنفيذه بين التاريخين، بأسعار الجدول."
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_line_form
+msgid "What was measured"
+msgstr "ما تم حصره"
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_progress_line__zone_id
+msgid ""
+"Where the work was done. Left empty, the line measures the item across the "
+"whole job."
+msgstr "مكان تنفيذ العمل. إذا ترك فارغًا، يحصر البند على مستوى المشروع كله."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
+msgid "Work Billed to Date"
+msgstr "الأعمال المفوترة حتى تاريخه"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_revenue_accrual__summary_html
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_revenue_accrual_form
+msgid "Work Done Against Work Billed"
+msgstr "الأعمال المنفذة مقابل الأعمال المفوترة"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
+msgid "Work Done to Date"
+msgstr "الأعمال المنفذة حتى تاريخه"
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_curve__work_type_id
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__work_type_id
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_line_search
+msgid "Work Type"
+msgstr "نوع العمل"
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+msgid "Work done (at the measurement rates)"
+msgstr "الأعمال المنفذة (بأسعار الحصر)"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_invoice.py:0
+msgid ""
+"Work executed from %(start)s to %(end)s, measurement No. %(number)s "
+"(%(sheet)s), %(project)s"
+msgstr ""
+"الأعمال المنفذة من %(start)s إلى %(end)s، الحصر رقم %(number)s (%(sheet)s)، "
+"%(project)s"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
+msgid "You cannot accrue the revenue of %s."
+msgstr "لا يمكنك استحقاق إيراد %s."
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
+msgid ""
+"You cannot read the Progress and Planning dashboard, so the estimate at "
+"completion of the projects cannot be checked here."
+msgstr ""
+"لا يمكنك قراءة لوحة التقدم والتخطيط، لذا لا يمكن التحقق هنا من التقدير عند "
+"الإنجاز للمشاريع."
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__zone_id
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_line_search
+msgid "Zone"
+msgstr "المنطقة"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_boq.py:0
+msgid "its project has approved measurements"
+msgstr "لمشروعه حصر معتمد"
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_period.py:0
+msgid "the whole job"
+msgstr "المشروع بالكامل"

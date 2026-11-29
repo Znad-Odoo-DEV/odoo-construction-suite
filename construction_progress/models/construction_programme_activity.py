@@ -11,6 +11,8 @@ earned by today, worked out by running each activity's money out evenly across
 its own duration. That is the straight line every S-curve is built from, and
 the difference between the two is the schedule variance the client asks about.
 """
+from collections import defaultdict
+
 from odoo import api, fields, models
 
 
@@ -42,8 +44,21 @@ class ConstructionProgrammeActivity(models.Model):
     @api.depends('package_id', 'child_ids', 'amount_planned',
                  'date_start_baseline', 'date_finish_baseline')
     def _compute_earned(self):
+        """The measured value of the package's items, asked once for the lot.
+
+        Once for every activity in hand rather than once per activity: a
+        programme is forty rows, and forty searches to draw it is the kind of
+        thing nobody notices until it is slow.
+        """
         today = fields.Date.context_today(self)
-        Line = self.env['construction.progress.line']
+        items = self.filtered(lambda a: not a.child_ids).package_id.line_ids
+        measured = defaultdict(list)
+        if items:
+            for line in self.env['construction.progress.line'].search([
+                ('boq_line_id', 'in', items.ids),
+                ('state', '=', 'approved'),
+            ]):
+                measured[line.boq_line_id.id].append(line)
         for activity in self:
             if activity.child_ids:
                 # a summary earns what its children earn, the same way it is
@@ -53,16 +68,14 @@ class ConstructionProgrammeActivity(models.Model):
                 activity.amount_planned_to_date = sum(
                     activity.child_ids.mapped('amount_planned_to_date'))
             else:
-                items = activity.package_id.line_ids
-                measured = Line.search([
-                    ('boq_line_id', 'in', items.ids),
-                    ('state', '=', 'approved'),
-                ]) if items else Line.browse()
+                lines = [line for item in activity.package_id.line_ids
+                         for line in measured.get(item.id, ())]
                 if activity.zone_id:
-                    measured = measured.filtered(
-                        lambda line: line.zone_id == activity.zone_id
-                        or not line.zone_id)
-                activity.amount_earned = sum(measured.mapped('amount_period'))
+                    lines = [line for line in lines
+                             if line.zone_id == activity.zone_id
+                             or not line.zone_id]
+                activity.amount_earned = sum(
+                    line.amount_period for line in lines)
                 activity.amount_planned_to_date = activity._planned_to(today)
             activity.percent_complete = (
                 activity.amount_earned / activity.amount_planned * 100.0

@@ -13,8 +13,8 @@
                         class="oe_stat_button" icon="fa-percent"
                         invisible="state != 'baseline'">
                     <div class="o_stat_info">
-                        <field name="percent_complete" widget="percentage"
-                               class="o_stat_value"/>
+                        <span class="o_stat_value"><field name="percent_complete"
+                               widget="float" options="{'digits': [16, 1]}"/>%</span>
                         <span class="o_stat_text">Complete</span>
                     </div>
                 </button>
@@ -37,7 +37,7 @@
             </xpath>
             <xpath expr="//field[@name='activity_ids']/list/field[@name='weight']"
                    position="after">
-                <field name="percent_complete" widget="percentage"
+                <field name="percent_complete" widget="progressbar"
                        readonly="1" optional="show"/>
                 <field name="amount_earned" readonly="1" optional="hide"
                        sum="Earned"/>
@@ -54,7 +54,7 @@
                ref="construction_planning.view_construction_programme_activity_list"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='weight']" position="after">
-                <field name="percent_complete" widget="percentage"
+                <field name="percent_complete" widget="progressbar"
                        optional="show"/>
                 <field name="amount_earned" sum="Earned" optional="show"/>
                 <field name="amount_planned_to_date" optional="hide"/>
@@ -76,7 +76,7 @@
                        readonly="1"/>
                 <field name="schedule_variance" widget="monetary" readonly="1"
                        decoration-danger="schedule_variance &lt; 0"/>
-                <field name="percent_complete" widget="percentage"
+                <field name="percent_complete" widget="progressbar"
                        readonly="1"/>
             </xpath>
         </field>

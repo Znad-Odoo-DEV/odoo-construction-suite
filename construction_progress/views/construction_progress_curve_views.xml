@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- planned against earned, by month, cumulated: the S-curve -->
+    <record id="view_construction_progress_curve_graph" model="ir.ui.view">
+        <field name="name">construction.progress.curve.graph</field>
+        <field name="model">construction.progress.curve</field>
+        <field name="arch" type="xml">
+            <graph string="S-Curve" type="line" cumulated="1" stacked="0">
+                <field name="date" interval="month"/>
+                <field name="kind"/>
+                <field name="amount" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_construction_progress_curve_pivot" model="ir.ui.view">
+        <field name="name">construction.progress.curve.pivot</field>
+        <field name="model">construction.progress.curve</field>
+        <field name="arch" type="xml">
+            <pivot string="S-Curve">
+                <field name="kind" type="row"/>
+                <field name="date" interval="month" type="col"/>
+                <field name="amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_construction_progress_curve_search" model="ir.ui.view">
+        <field name="name">construction.progress.curve.search</field>
+        <field name="model">construction.progress.curve</field>
+        <field name="arch" type="xml">
+            <search string="S-Curve">
+                <field name="project_id"/>
+                <field name="programme_id"/>
+                <field name="work_type_id"/>
+                <separator/>
+                <filter name="planned" string="Planned"
+                        domain="[('kind', '=', 'planned')]"/>
+                <filter name="earned" string="Earned"
+                        domain="[('kind', '=', 'earned')]"/>
+                <group>
+                    <filter name="by_project" string="Project" domain="[]"
+                            context="{'group_by': 'project_id'}"/>
+                    <filter name="by_kind" string="Curve" domain="[]"
+                            context="{'group_by': 'kind'}"/>
+                    <filter name="by_month" string="Month" domain="[]"
+                            context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_construction_progress_curve" model="ir.actions.act_window">
+        <field name="name">S-Curve</field>
+        <field name="res_model">construction.progress.curve</field>
+        <field name="view_mode">graph,pivot</field>
+        <field name="domain">[]</field>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing planned or approved yet</p>
+            <p>
+                The baseline programme's value run out month by month, beside
+                the value on the approved measurements. Pick a project in the
+                search to see one job.
+            </p>
+        </field>
+    </record>
+
+</odoo>

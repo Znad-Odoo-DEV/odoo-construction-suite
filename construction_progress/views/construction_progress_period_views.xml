@@ -16,7 +16,7 @@
                 <field name="line_count" string="Lines" optional="hide"/>
                 <field name="amount_period" sum="This Period"/>
                 <field name="amount_cumulative" optional="hide"/>
-                <field name="percent_complete" widget="percentage"
+                <field name="percent_complete" widget="progressbar"
                        optional="show"/>
                 <field name="currency_id" column_invisible="True"/>
                 <field name="company_id" groups="base.group_multi_company"
@@ -58,6 +58,11 @@
                     <button name="action_reset_to_draft" type="object"
                             string="Reset to Draft" invisible="state == 'draft'"
                             groups="construction_project.group_project_manager"/>
+                    <button name="action_create_client_invoice" type="object"
+                            string="Create Client Invoice" class="btn-primary"
+                            invisible="state != 'approved' or is_invoiced"
+                            groups="account.group_account_invoice"
+                            help="A draft client invoice of this period's work, less the project's retention and advance recovery."/>
                     <field name="state" widget="statusbar"
                            statusbar_visible="draft,submitted,approved"/>
                 </header>
@@ -65,17 +70,36 @@
                     <widget name="web_ribbon" title="Rejected"
                             bg_color="text-bg-danger"
                             invisible="state != 'rejected'"/>
+                    <div class="alert alert-warning mb-2" role="alert"
+                         invisible="not is_over_measured">
+                        <p class="mb-1">
+                            <strong>Past the bill.</strong>
+                            This measurement claims more than the bill allows.
+                            Only the project manager can submit it, and the
+                            submission is recorded below.
+                        </p>
+                        <field name="over_measure_warning" nolabel="1"
+                               readonly="1"/>
+                    </div>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_open_lines" type="object"
                                 class="oe_stat_button" icon="fa-list-ol">
                             <field name="line_count" widget="statinfo"
                                    string="Lines"/>
                         </button>
+                        <button name="action_open_client_invoices"
+                                type="object" class="oe_stat_button"
+                                icon="fa-pencil-square-o"
+                                invisible="not invoice_count"
+                                groups="account.group_account_invoice,account.group_account_readonly">
+                            <field name="invoice_count" widget="statinfo"
+                                   string="Client Invoices"/>
+                        </button>
                         <button name="action_open_lines" type="object"
                                 class="oe_stat_button" icon="fa-percent">
                             <div class="o_stat_info">
-                                <field name="percent_complete"
-                                       widget="percentage" class="o_stat_value"/>
+                                <span class="o_stat_value"><field name="percent_complete"
+                                       widget="float" options="{'digits': [16, 1]}"/>%</span>
                                 <span class="o_stat_text">of the Bill</span>
                             </div>
                         </button>
@@ -129,10 +153,13 @@
                                     <field name="quantity"/>
                                     <field name="quantity_cumulative"
                                            readonly="1" optional="show"/>
+                                    <field name="quantity_over" readonly="1"
+                                           optional="show"
+                                           invisible="not is_over_measured"/>
                                     <field name="quantity_remaining"
                                            readonly="1" optional="hide"/>
                                     <field name="percent_complete"
-                                           widget="percentage" readonly="1"
+                                           widget="progressbar" readonly="1"
                                            optional="show"/>
                                     <field name="unit_price" readonly="1"
                                            optional="hide"/>

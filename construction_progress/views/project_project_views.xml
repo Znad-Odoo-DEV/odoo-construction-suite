@@ -12,16 +12,71 @@
                         invisible="not is_construction"
                         groups="construction_project.group_project_reader">
                     <div class="o_stat_info">
-                        <field name="construction_percent_complete" widget="percentage"
-                               class="o_stat_value"/>
+                        <span class="o_stat_value"><field name="construction_percent_complete"
+                               widget="float" options="{'digits': [16, 1]}"/>%</span>
                         <span class="o_stat_text">Complete</span>
                     </div>
                 </button>
+                <button name="action_open_s_curve" type="object"
+                        class="oe_stat_button" icon="fa-line-chart"
+                        string="S-Curve"
+                        invisible="not is_construction"
+                        groups="construction_project.group_project_reader"/>
+                <button name="action_open_construction_client_invoices" type="object"
+                        class="oe_stat_button" icon="fa-pencil-square-o"
+                        invisible="not construction_client_invoice_count"
+                        groups="account.group_account_invoice,account.group_account_readonly">
+                    <field name="construction_client_invoice_count" widget="statinfo"
+                           string="Client Invoices"/>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='construction_contract_value']" position="after">
+                <field name="construction_retention_percent"
+                       groups="construction_project.group_project_manager"/>
+                <field name="construction_advance_recovery_percent"
+                       groups="construction_project.group_project_manager"/>
+                <field name="construction_advance_percent"
+                       groups="construction_project.group_project_manager"/>
+                <field name="construction_advance_amount" widget="monetary"
+                       groups="construction_project.group_project_manager"/>
             </xpath>
             <xpath expr="//field[@name='construction_built_up_area']" position="before">
                 <field name="construction_amount_earned" widget="monetary" readonly="1"
                        invisible="not construction_amount_earned"
                        groups="construction_project.group_project_reader"/>
+            </xpath>
+            <!-- what the job bills its client besides the work -->
+            <xpath expr="//page[@name='construction']" position="after">
+                <page string="Client Invoicing" name="construction_client_invoicing"
+                      invisible="not is_construction"
+                      groups="account.group_account_invoice,account.group_account_readonly">
+                    <div class="d-flex gap-2 mb-3" groups="account.group_account_invoice">
+                        <button name="action_create_construction_advance_invoice" type="object"
+                                string="Create Advance Invoice" class="btn-secondary"
+                                invisible="not construction_advance_to_invoice"
+                                help="A draft tax invoice to the employer of the contract advance not yet invoiced, on the customer advances account, with VAT."/>
+                        <button name="action_open_construction_retention_release" type="object"
+                                string="Create Retention Release Invoice"
+                                class="btn-secondary"
+                                invisible="construction_retention_to_release &lt;= 0"
+                                help="A draft tax invoice to the employer releasing retention held on the posted certificates, on the retention receivable account, with VAT."/>
+                    </div>
+                    <group>
+                        <group string="Advance">
+                            <field name="construction_advance_amount" widget="monetary"
+                                   readonly="1" string="Contract Advance"/>
+                            <field name="construction_advance_to_invoice" widget="monetary"/>
+                            <field name="construction_advance_invoiced" widget="monetary"/>
+                            <field name="construction_advance_recovered" widget="monetary"/>
+                            <field name="construction_advance_to_recover" widget="monetary"/>
+                        </group>
+                        <group string="Retention">
+                            <field name="construction_retention_held" widget="monetary"/>
+                            <field name="construction_retention_released" widget="monetary"/>
+                            <field name="construction_retention_to_release" widget="monetary"/>
+                        </group>
+                    </group>
+                </page>
             </xpath>
         </field>
     </record>

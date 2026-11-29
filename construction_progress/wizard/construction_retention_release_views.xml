@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_construction_retention_release_form" model="ir.ui.view">
+        <field name="name">construction.retention.release.form</field>
+        <field name="model">construction.retention.release</field>
+        <field name="arch" type="xml">
+            <form string="Release Retention">
+                <group>
+                    <group>
+                        <field name="project_id"/>
+                        <field name="currency_id" invisible="1"/>
+                        <field name="amount"/>
+                    </group>
+                    <group>
+                        <field name="retention_held"/>
+                        <field name="retention_released"/>
+                        <field name="retention_to_release"/>
+                    </group>
+                </group>
+                <p class="text-muted">
+                    A draft tax invoice to the employer: the amount on the retention
+                    receivable account, with VAT, since the certificates held the
+                    retention back before VAT.
+                </p>
+                <footer>
+                    <button name="action_create_invoice" type="object"
+                            string="Create Invoice" class="btn-primary"
+                            data-hotkey="q"/>
+                    <button string="Discard" class="btn-secondary" special="cancel"
+                            data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

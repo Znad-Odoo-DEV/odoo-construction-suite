@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- the client invoice says which measurement it bills -->
+    <record id="view_move_form_construction_progress" model="ir.ui.view">
+        <field name="name">account.move.form.construction.progress</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='sale_info_group']/field[@name='invoice_user_id']"
+                   position="after">
+                <field name="construction_progress_period_id" readonly="1"
+                       invisible="not construction_progress_period_id"/>
+                <field name="construction_project_id" readonly="1"
+                       invisible="not construction_project_id"/>
+                <field name="construction_invoice_kind" readonly="1"
+                       invisible="not construction_invoice_kind"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- where a client certificate puts what the client holds back -->
+    <record id="res_config_settings_view_form_construction_progress" model="ir.ui.view">
+        <field name="name">res.config.settings.form.construction.progress</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='invoicing_settings']" position="after">
+                <block title="Client Interim Certificates" id="construction_progress_invoicing">
+                    <setting id="construction_ipc_journal" string="Certificate Journal"
+                             company_dependent="1"
+                             help="The sales journal a client invoice raised from an approved measurement goes to. Left empty, the first sales journal.">
+                        <field name="construction_ipc_journal_id"
+                               options="{'no_create': True}"
+                               domain="[('type', '=', 'sale'), ('company_id', 'parent_of', company_id)]"/>
+                    </setting>
+                    <setting id="construction_retention_account" string="Retention"
+                             company_dependent="1"
+                             help="An asset account (Retention receivable), not the customer's receivable: the retention the client holds back on each certificate. Allow reconciliation on it, so the retention of each certificate can be matched with its release.">
+                        <field name="construction_retention_account_id"
+                               options="{'no_create': True}"
+                               domain="[('company_ids', 'parent_of', company_id), ('account_type', 'in', ('asset_current', 'asset_non_current'))]"/>
+                    </setting>
+                    <setting id="construction_advance_account" string="Customer Advances"
+                             company_dependent="1"
+                             help="A liability account: the advance the client paid against its tax invoice, drawn down by each certificate.">
+                        <field name="construction_advance_account_id"
+                               options="{'no_create': True}"
+                               domain="[('company_ids', 'parent_of', company_id), ('account_type', 'in', ('liability_current', 'liability_non_current'))]"/>
+                    </setting>
+                </block>
+                <block title="Month-end Revenue Accrual" id="construction_progress_revenue_accrual">
+                    <setting id="construction_contract_asset_account" string="Contract Asset"
+                             company_dependent="1"
+                             help="A current asset account: the work done and approved but not billed yet at a month end (IFRS 15).">
+                        <field name="construction_contract_asset_account_id"
+                               options="{'no_create': True}"
+                               domain="[('company_ids', 'parent_of', company_id), ('account_type', '=', 'asset_current')]"/>
+                    </setting>
+                    <setting id="construction_contract_liability_account" string="Contract Liability"
+                             company_dependent="1"
+                             help="A current liability account: what the client was billed ahead of the work done and approved at a month end (IFRS 15).">
+                        <field name="construction_contract_liability_account_id"
+                               options="{'no_create': True}"
+                               domain="[('company_ids', 'parent_of', company_id), ('account_type', '=', 'liability_current')]"/>
+                    </setting>
+                    <setting id="construction_accrual_journal" string="Accrual Journal"
+                             company_dependent="1"
+                             help="The miscellaneous journal of the accrual and its reversal. Until it is set, the accrual is refused.">
+                        <field name="construction_accrual_journal_id"
+                               options="{'no_create': True}"
+                               domain="[('type', '=', 'general'), ('company_id', 'parent_of', company_id)]"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
