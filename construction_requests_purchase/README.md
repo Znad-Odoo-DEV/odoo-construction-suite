@@ -7,13 +7,16 @@ Odoo 19 bridge between `construction_requests` and Purchase / Accounting.
 - Links a purchase order, a vendor bill and a payment to the approved material request they answer.
 - Product category ("Type of Material") and sector on orders and payments.
 - Purchase agreement (blanket order) linked to a project, a framework subcontract and a scope of work; payment certificates claim against the agreement.
+- A subcontract raises its purchase order once, one line per item at its rate, ordering only what is still to come.
+- An approved site payment certificate makes its own draft vendor bill from that order, dated with the subcontractor's tax invoice date; materials issued to the subcontractor come off it as a credit.
+- The order and the bill are made without chatter messages, notifications or e-mails.
 - `auto_install` when requests, purchase and accounting are present.
 
 ## Dependencies
 
 - `construction_requests` (in this repository)
 - `construction_requests_subcontract` (in this repository)
-- Odoo 19: `purchase`, `purchase_requisition`, `account`
+- Odoo 19: `purchase`, `purchase_requisition`, `project_purchase`, `account`
 
 ## Installation
 

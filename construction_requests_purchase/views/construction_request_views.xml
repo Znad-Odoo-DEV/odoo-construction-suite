@@ -15,9 +15,16 @@
                 </button>
                 <button name="action_open_purchase_bills" type="object"
                         class="oe_stat_button" icon="fa-file-text-o"
-                        invisible="type_code != 'MR' or purchase_bill_count == 0">
+                        invisible="type_code not in ('MR', 'SPC') or purchase_bill_count == 0">
                     <field name="purchase_bill_count" widget="statinfo" string="Bills"/>
                 </button>
+            </xpath>
+            <xpath expr="//header/field[@name='state']" position="before">
+                <button name="action_create_bill" type="object"
+                        string="Create Bill" class="btn-primary"
+                        invisible="type_code != 'SPC' or state != 'approved' or construction_has_bill"
+                        groups="account.group_account_invoice"/>
+                <field name="construction_has_bill" invisible="1"/>
             </xpath>
             <xpath expr="//field[@name='contract_id']" position="after">
                 <field name="requisition_id" invisible="type_code != 'SPC'"
@@ -25,6 +32,22 @@
                        domain="[('construction_subcontract_id', '=', contract_id)]"
                        context="{'default_construction_subcontract_id': contract_id, 'default_construction_project_id': project_id}"
                        options="{'no_create': True}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Beside the net payable: whether the bill made from it is paid. -->
+    <record id="view_construction_request_form_certificate_bill" model="ir.ui.view">
+        <field name="name">construction.request.form.certificate.bill</field>
+        <field name="model">construction.request</field>
+        <field name="inherit_id" ref="construction_requests_subcontract.view_construction_request_form_subcontract"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='net']" position="inside">
+                <field name="construction_bill_payment_state" widget="badge"
+                       invisible="not construction_has_bill"
+                       decoration-success="construction_bill_payment_state == 'paid'"
+                       decoration-warning="construction_bill_payment_state == 'partial'"
+                       decoration-danger="construction_bill_payment_state == 'not_paid'"/>
             </xpath>
         </field>
     </record>

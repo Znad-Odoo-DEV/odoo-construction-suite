@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_config_settings_view_form_construction_penalty" model="ir.ui.view">
+        <field name="name">res.config.settings.form.construction.penalty</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='account_vendor_bills']" position="inside">
+                <setting id="construction_penalty_account" string="Subcontract Penalties"
+                         company_dependent="1"
+                         help="The account a penalty deducted on a site payment certificate is credited to on the subcontractor's bill.">
+                    <field name="construction_penalty_account_id"
+                           options="{'no_create': True}"
+                           domain="[('company_ids', 'parent_of', company_id), ('account_type', 'not in', ('asset_receivable', 'liability_payable', 'asset_cash', 'liability_credit_card', 'off_balance'))]"/>
+                </setting>
+                <setting id="construction_subcontract_material_account"
+                         string="Subcontract Materials"
+                         company_dependent="1"
+                         help="The account the materials issued to a subcontractor, deducted on his site payment certificate, are credited to on his bill.">
+                    <field name="construction_subcontract_material_account_id"
+                           options="{'no_create': True}"
+                           domain="[('company_ids', 'parent_of', company_id), ('account_type', 'not in', ('asset_receivable', 'liability_payable', 'asset_cash', 'liability_credit_card', 'off_balance'))]"/>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

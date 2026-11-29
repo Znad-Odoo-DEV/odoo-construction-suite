@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- What a subcontract item is ordered as when it names no service of its
+         own. Billed on received quantities: a certificate receives the work it
+         certifies, and the bill is made from what was received. No tax on the
+         product, because the contract decides the VAT. noupdate, so the
+         expense account or category the accounts team gives it stays. -->
+    <data noupdate="1">
+        <record id="product_subcontract_work" model="product.product">
+            <field name="name">Subcontract Work</field>
+            <field name="default_code">SUBCONTRACT-WORK</field>
+            <field name="type">service</field>
+            <field name="purchase_method">receive</field>
+            <field name="sale_ok" eval="False"/>
+            <field name="purchase_ok" eval="True"/>
+            <field name="list_price">0.0</field>
+            <field name="standard_price">0.0</field>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="description_purchase">Work done under a subcontract, at the contract's rate.</field>
+        </record>
+    </data>
+
+</odoo>

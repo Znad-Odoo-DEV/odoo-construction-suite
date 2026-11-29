@@ -13,6 +13,7 @@
                 <field name="construction_sector" groups="construction_requests.group_request_user"/>
                 <field name="construction_material_category_id" options="{'no_create': True}"
                        groups="construction_requests.group_request_user"/>
+                <field name="construction_subcontract_id" invisible="not construction_subcontract_id"/>
             </field>
         </field>
     </record>
