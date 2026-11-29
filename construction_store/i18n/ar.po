@@ -1,0 +1,1588 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# * construction_store
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-28 10:19+0000\n"
+"PO-Revision-Date: 2026-11-28 10:19+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
+"Generated-By: Babel 2.10.3\n"
+
+#. module: construction_store
+#. odoo-python
+#: code:addons/construction_store/models/purchase_order_line.py:0
+msgid "%(item)s is an item of %(other)s, and %(order)s is for %(project)s."
+msgstr "%(item)s بند من %(other)s، بينما %(order)s للمشروع %(project)s."
+
+#. module: construction_store
+#. odoo-python
+#: code:addons/construction_store/models/stock_move.py:0
+msgid "%(item)s is an item of %(other)s, and %(transfer)s is for %(project)s."
+msgstr "%(item)s بند من %(other)s، بينما %(transfer)s للمشروع %(project)s."
+
+#. module: construction_store
+#. odoo-python
+#: code:addons/construction_store/models/stock_move.py:0
+msgid "%(project)s: %(products)s"
+msgstr "%(project)s: %(products)s"
+
+#. module: construction_store
+#. odoo-python
+#: code:addons/construction_store/models/stock_move.py:0
+msgid ""
+"%(transfers)s issue materials of the bill of quantities and wait for the "
+"approval of a Site / Planning Engineer."
+msgstr ""
+"%(transfers)s تصرف مواد من جدول الكميات وتنتظر موافقة مهندس الموقع / "
+"التخطيط."
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "%s billed so far"
+msgstr "%s مفوتر حتى الآن"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "%s expected"
+msgstr "المتوقع %s"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "%s of the BOQ value"
+msgstr "%s من قيمة جدول الكميات"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "%s of the budget"
+msgstr "%s من الميزانية"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "%s projects"
+msgstr "%s مشاريع"
+
+#. module: construction_store
+#: model:ir.model.fields,help:construction_store.field_stock_picking__construction_engineer_approval_needed
+msgid ""
+"A consumption that issues a material of the project's approved bill of "
+"quantities: a Site / Planning Engineer approves it before it is validated."
+msgstr ""
+"صرف يتضمن مادة من جدول الكميات المعتمد للمشروع: يوافق عليه مهندس الموقع / "
+"التخطيط قبل تصديقه."
+
+#. module: construction_store
+#: model:ir.model.fields,help:construction_store.field_stock_picking__construction_boq_applies
+msgid ""
+"A consumption, or a return of one: its lines name the BOQ item the material "
+"was used for."
+msgstr ""
+"صرف للموقع أو مرتجع منه: تحدد بنوده بند جدول الكميات الذي استُخدمت فيه "
+"المواد."
+
+#. module: construction_store
+#. odoo-python
+#: code:addons/construction_store/models/stock_location_custody.py:0
+msgid "A custody location must be internal."
+msgstr "يجب أن يكون موقع العهدة موقعًا داخليًا."
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Actual"
+msgstr "الفعلي"
+
+#. module: construction_store
+#. odoo-javascript
+#. odoo-python
+#: code:addons/construction_store/models/construction_project_dashboard.py:0
+#: code:addons/construction_store/static/src/dashboard/chart_configs.js:0
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+#: model:ir.model.fields,field_description:construction_store.field_construction_boq_cost_report__amount_actual
+msgid "Actual Cost"
+msgstr "التكلفة الفعلية"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/chart_configs.js:0
+msgid "Actual cost"
+msgstr "التكلفة الفعلية"
+
+#. module: construction_store
+#: model:ir.model.fields,help:construction_store.field_construction_boq_cost_report__used_percent
+msgid "Actual cost as a share of the estimated cost."
+msgstr "التكلفة الفعلية كنسبة من التكلفة التقديرية."
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Alerts"
+msgstr "التنبيهات"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "All dates"
+msgstr "كل التواريخ"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "All projects"
+msgstr "كل المشاريع"
+
+#. module: construction_store
+#: model:ir.model.constraint,message:construction_store.constraint_stock_location_construction_custody_employee_company_uniq
+msgid "An employee has one custody location per company."
+msgstr "للموظف موقع عهدة واحد لكل شركة."
+
+#. module: construction_store
+#: model:ir.model.fields,field_description:construction_store.field_stock_picking__construction_engineer_requested_date
+msgid "Approval Requested On"
+msgstr "تاريخ طلب الموافقة"
+
+#. module: construction_store
+#: model_terms:ir.ui.view,arch_db:construction_store.view_stock_picking_form_construction
+msgid "Approve"
+msgstr "موافقة"
+
+#. module: construction_store
+#. odoo-python
+#: code:addons/construction_store/models/stock_picking.py:0
+msgid "Approve the consumption"
+msgstr "الموافقة على الصرف"
+
+#. module: construction_store
+#: model:ir.model.fields.selection,name:construction_store.selection__stock_picking__construction_engineer_approval__approved
+msgid "Approved"
+msgstr "تمت الموافقة"
+
+#. module: construction_store
+#: model_terms:ir.ui.view,arch_db:construction_store.view_construction_boq_cost_report_search
+msgid "Approved Bills"
+msgstr "الجداول المعتمدة"
+
+#. module: construction_store
+#: model:ir.model.fields,field_description:construction_store.field_stock_picking__construction_engineer_approved_by_id
+msgid "Approved By"
+msgstr "تمت الموافقة من قِبل"
+
+#. module: construction_store
+#: model:ir.model.fields,field_description:construction_store.field_stock_picking__construction_engineer_approved_date
+msgid "Approved On"
+msgstr "تاريخ الموافقة"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "Approved bills of quantities"
+msgstr "جداول الكميات المعتمدة"
+
+#. module: construction_store
+#: model:ir.actions.act_window,name:construction_store.action_construction_boq_cost_report
+#: model:ir.model,name:construction_store.model_construction_boq_cost_report
+#: model:ir.ui.menu,name:construction_store.menu_construction_boq_cost_report
+#: model_terms:ir.ui.view,arch_db:construction_store.view_construction_boq_cost_report_graph
+#: model_terms:ir.ui.view,arch_db:construction_store.view_construction_boq_cost_report_list
+#: model_terms:ir.ui.view,arch_db:construction_store.view_construction_boq_cost_report_pivot
+#: model_terms:ir.ui.view,arch_db:construction_store.view_construction_boq_cost_report_search
+msgid "BOQ Cost Control"
+msgstr "مراقبة تكاليف جدول الكميات"
+
+#. module: construction_store
+#: model:ir.model.fields,field_description:construction_store.field_account_move_line__construction_boq_line_id
+#: model:ir.model.fields,field_description:construction_store.field_construction_boq_cost_report__boq_line_id
+#: model:ir.model.fields,field_description:construction_store.field_purchase_order_line__construction_boq_line_id
+#: model:ir.model.fields,field_description:construction_store.field_stock_move__construction_boq_line_id
+msgid "BOQ Item"
+msgstr "بند جدول الكميات"
+
+#. module: construction_store
+#: model:ir.model.fields,field_description:construction_store.field_purchase_order_line__construction_boq_project_id
+#: model:ir.model.fields,field_description:construction_store.field_stock_picking__construction_boq_project_id
+msgid "BOQ Project"
+msgstr "مشروع جدول الكميات"
+
+#. module: construction_store
+#: model:ir.model.fields,field_description:construction_store.field_construction_boq_cost_report__boq_state
+msgid "BOQ Status"
+msgstr "حالة جدول الكميات"
+
+#. module: construction_store
+#. odoo-javascript
+#. odoo-python
+#: code:addons/construction_store/models/construction_project_dashboard.py:0
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "BOQ Value"
+msgstr "قيمة جدول الكميات"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "BOQ Value by Work Type"
+msgstr "قيمة جدول الكميات حسب نوع العمل"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "BOQ items that cost more than their budget, worst first"
+msgstr "بنود جدول الكميات التي تجاوزت ميزانيتها، الأسوأ أولاً"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "BOQ value by work type"
+msgstr "قيمة جدول الكميات حسب نوع العمل"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "Behind the programme"
+msgstr "متأخر عن البرنامج الزمني"
+
+#. module: construction_store
+#: model:ir.model.fields,field_description:construction_store.field_construction_boq_cost_report__section_id
+#: model_terms:ir.ui.view,arch_db:construction_store.view_construction_boq_cost_report_search
+msgid "Bill"
+msgstr "الجدول"
+
+#. module: construction_store
+#: model:ir.model.fields,field_description:construction_store.field_construction_boq_cost_report__section_sequence
+msgid "Bill Sequence"
+msgstr "تسلسل الجدول"
+
+#. module: construction_store
+#: model:ir.model,name:construction_store.model_construction_boq
+#: model:ir.model.fields,field_description:construction_store.field_construction_boq_cost_report__boq_id
+msgid "Bill of Quantities"
+msgstr "جدول الكميات"
+
+#. module: construction_store
+#. odoo-python
+#: code:addons/construction_store/models/construction_project_dashboard.py:0
+msgid ""
+"Book a provision for foreseeable losses (IAS 37) and review the cost to "
+"complete"
+msgstr ""
+"سجّل مخصصًا للخسائر المتوقعة (معيار المحاسبة الدولي 37) وراجع التكلفة لإتمام"
+" المشروع"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/chart_configs.js:0
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Budget"
+msgstr "الميزانية"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "Budget rates of the BOQ items"
+msgstr "أسعار الميزانية لبنود جدول الكميات"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Budget vs Actual by Work Type"
+msgstr "الميزانية مقابل الفعلي حسب نوع العمل"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Budget vs actual cost by work type"
+msgstr "الميزانية مقابل التكلفة الفعلية حسب نوع العمل"
+
+#. module: construction_store
+#. odoo-javascript
+#. odoo-python
+#: code:addons/construction_store/models/construction_project_dashboard.py:0
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "Budgeted Cost"
+msgstr "التكلفة المقدّرة"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "Budgeted Margin"
+msgstr "الهامش المقدَّر"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/chart_configs.js:0
+msgid "Budgeted cost"
+msgstr "التكلفة المقدّرة"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Budgeted cost of the approved BOQ items and what they cost so far"
+msgstr "التكلفة المقدّرة لبنود جدول الكميات المعتمدة وما كلّفته حتى الآن"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "CPI"
+msgstr "مؤشر أداء التكلفة"
+
+#. module: construction_store
+#: model:ir.model.fields,field_description:construction_store.field_stock_picking__construction_can_approve
+msgid "Can Approve"
+msgstr "يمكنه الاعتماد"
+
+#. module: construction_store
+#: model:ir.model.fields,field_description:construction_store.field_stock_picking__construction_boq_applies
+msgid "Charged to the BOQ"
+msgstr "محمّل على جدول الكميات"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Check the connection and try again."
+msgstr "تحقق من الاتصال وحاول مرة أخرى."
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Clear filters"
+msgstr "مسح الفلاتر"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Code"
+msgstr "الرمز"
+
+#. module: construction_store
+#: model:ir.model.fields,field_description:construction_store.field_construction_boq_cost_report__company_id
+msgid "Company"
+msgstr "الشركة"
+
+#. module: construction_store
+#: model:ir.model.fields,field_description:construction_store.field_stock_location__construction_project_id
+#: model:ir.model.fields,field_description:construction_store.field_stock_picking__construction_project_id
+msgid "Construction Project"
+msgstr "مشروع الإنشاء"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "Consumptions Waiting"
+msgstr "صرف بانتظار الموافقة"
+
+#. module: construction_store
+#: model:ir.model.fields,help:construction_store.field_construction_boq_cost_report__amount_materials
+msgid ""
+"Consumptions charged to the item at the cost they left the store at, less "
+"what was returned."
+msgstr ""
+"المواد المصروفة على البند بالتكلفة التي خرجت بها من المخزن، مطروحًا منها "
+"المرتجع."
+
+#. module: construction_store
+#: model:ir.actions.act_window,name:construction_store.action_construction_consumption_to_approve
+#: model:ir.ui.menu,name:construction_store.menu_construction_consumption_to_approve
+#: model_terms:ir.ui.view,arch_db:construction_store.view_construction_consumption_approval_list
+msgid "Consumptions to Approve"
+msgstr "صرف مواد بانتظار الموافقة"
+
+#. module: construction_store
+#. odoo-python
+#: code:addons/construction_store/models/construction_project_dashboard.py:0
+msgid "Consumptions waiting for an engineer"
+msgstr "صرف بانتظار موافقة المهندس"
+
+#. module: construction_store
+#: model_terms:ir.ui.view,arch_db:construction_store.view_construction_boq_form_construction_store
+msgid "Cost Control"
+msgstr "مراقبة التكاليف"
+
+#. module: construction_store
+#. odoo-python
+#: code:addons/construction_store/models/construction_boq.py:0
+msgid "Cost Control of %s"
+msgstr "مراقبة تكاليف %s"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid ""
+"Cost Performance Index: the earned value (budget cost of the work done) "
+"divided by what the work cost up to the end date. 1 or more is within "
+"budget."
+msgstr ""
+"مؤشر أداء التكلفة: القيمة المكتسبة (تكلفة الميزانية للعمل المنجز) مقسومة على"
+" ما كلفه العمل حتى تاريخ النهاية. 1 أو أكثر يعني ضمن الميزانية."
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "Critical"
+msgstr "حرج"
+
+#. module: construction_store
+#: model:ir.model.fields,field_description:construction_store.field_construction_boq_cost_report__currency_id
+msgid "Currency"
+msgstr "العملة"
+
+#. module: construction_store
+#: model:ir.model.fields,field_description:construction_store.field_hr_employee__construction_custody_count
+#: model_terms:ir.ui.view,arch_db:construction_store.view_employee_form_construction_custody
+msgid "Custody"
+msgstr "العهدة"
+
+#. module: construction_store
+#: model:ir.model.fields,field_description:construction_store.field_stock_location__construction_custody_employee_id
+msgid "Custody Of"
+msgstr "عهدة الموظف"
+
+#. module: construction_store
+#. odoo-python
+#: code:addons/construction_store/models/hr_employee.py:0
+msgid "Custody: %s"
+msgstr "العهدة: %s"
+
+#. module: construction_store
+#: model:ir.actions.client,name:construction_store.action_construction_project_dashboard
+#: model:ir.ui.menu,name:construction_store.menu_construction_project_dashboard
+msgid "Dashboard"
+msgstr "لوحة المعلومات"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Details"
+msgstr "التفاصيل"
+
+#. module: construction_store
+#. odoo-python
+#: code:addons/construction_store/models/construction_project_dashboard.py:0
+#: model:ir.model.fields,field_description:construction_store.field_construction_boq_cost_report__amount_purchases
+msgid "Direct Purchases"
+msgstr "المشتريات المباشرة"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "Direct purchases: %s"
+msgstr "المشتريات المباشرة: %s"
+
+#. module: construction_store
+#: model:ir.model.fields,field_description:construction_store.field_construction_boq_cost_report__discipline
+#: model_terms:ir.ui.view,arch_db:construction_store.view_construction_boq_cost_report_search
+msgid "Discipline"
+msgstr "التخصص"
+
+#. module: construction_store
+#: model:ir.model.fields,field_description:construction_store.field_account_move_line__display_name
+#: model:ir.model.fields,field_description:construction_store.field_construction_boq__display_name
+#: model:ir.model.fields,field_description:construction_store.field_construction_boq_cost_report__display_name
+#: model:ir.model.fields,field_description:construction_store.field_construction_project_dashboard__display_name
+#: model:ir.model.fields,field_description:construction_store.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:construction_store.field_product_template__display_name
+#: model:ir.model.fields,field_description:construction_store.field_purchase_order_line__display_name
+#: model:ir.model.fields,field_description:construction_store.field_res_users__display_name
+#: model:ir.model.fields,field_description:construction_store.field_stock_location__display_name
+#: model:ir.model.fields,field_description:construction_store.field_stock_move__display_name
+#: model:ir.model.fields,field_description:construction_store.field_stock_move_line__display_name
+#: model:ir.model.fields,field_description:construction_store.field_stock_picking__display_name
+#: model:ir.model.fields,field_description:construction_store.field_stock_return_picking_line__display_name
+msgid "Display Name"
+msgstr "اسم العرض"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "EAC"
+msgstr "التكلفة المقدَّرة عند الإنجاز"
+
+#. module: construction_store
+#. odoo-javascript
+#. odoo-python
+#: code:addons/construction_store/models/construction_project_dashboard.py:0
+#: code:addons/construction_store/static/src/dashboard/chart_configs.js:0
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "Earned Value"
+msgstr "القيمة المكتسبة"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Earned value"
+msgstr "القيمة المكتسبة"
+
+#. module: construction_store
+#: model:ir.model,name:construction_store.model_hr_employee
+msgid "Employee"
+msgstr "الموظف"
+
+#. module: construction_store
+#: model:ir.model.fields,field_description:construction_store.field_stock_picking__construction_engineer_approval
+msgid "Engineer Approval"
+msgstr "موافقة المهندس"
+
+#. module: construction_store
+#: model:ir.model.fields,field_description:construction_store.field_stock_picking__construction_engineer_activity_id
+msgid "Engineer's To-Do"
+msgstr "مهمة المهندس"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid ""
+"Estimate at completion: the budget cost divided by the CPI. Expected result "
+"at completion = contract value (BOQ value) - EAC."
+msgstr ""
+"التكلفة المقدَّرة عند الإنجاز: تكلفة الميزانية مقسومة على مؤشر أداء التكلفة."
+" النتيجة المتوقعة عند الإنجاز = قيمة العقد (قيمة جدول الكميات) - التكلفة "
+"المقدَّرة."
+
+#. module: construction_store
+#: model:ir.model.fields,field_description:construction_store.field_construction_boq_cost_report__amount_estimated
+msgid "Estimated Cost"
+msgstr "التكلفة التقديرية"
+
+#. module: construction_store
+#: model:ir.model.fields,help:construction_store.field_construction_boq_cost_report__amount_remaining
+msgid ""
+"Estimated cost less actual cost. Below zero, the item is over its budget."
+msgstr ""
+"التكلفة التقديرية مطروحًا منها التكلفة الفعلية. إذا كانت أقل من صفر فقد "
+"تجاوز البند ميزانيته."
+
+#. module: construction_store
+#: model_terms:ir.actions.act_window,help:construction_store.action_construction_boq_cost_report
+msgid ""
+"Every item of an approved bill of quantities shows here, with\n"
+"               what it was budgeted to cost and what has been spent on it."
+msgstr "يظهر هنا كل بند من جدول كميات معتمد، مع تكلفته المخططة وما صُرف عليه."
+
+#. module: construction_store
+#. odoo-python
+#: code:addons/construction_store/models/construction_project_dashboard.py:0
+msgid "Expected loss: %(amount)s"
+msgstr "الخسارة المتوقعة: %(amount)s"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "Expected result: %s"
+msgstr "النتيجة المتوقعة: %s"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+#: model_terms:ir.ui.view,arch_db:construction_store.view_construction_consumption_approval_list
+msgid "From"
+msgstr "من"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "Gross certified: %s"
+msgstr "إجمالي المعتمد: %s"
+
+#. module: construction_store
+#. odoo-python
+#: code:addons/construction_store/models/hr_employee.py:0
+#: model_terms:ir.ui.view,arch_db:construction_store.view_employee_form_construction_custody
+msgid "Hand Over Tools"
+msgstr "تسليم عدد"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Hatched labour: estimated from timesheets, no payroll entry yet"
+msgstr ""
+"العمالة المظلّلة بخطوط مائلة: مقدّرة من الجداول الزمنية، ولا يوجد قيد رواتب "
+"بعد"
+
+#. module: construction_store
+#: model:ir.model.fields,field_description:construction_store.field_account_move_line__id
+#: model:ir.model.fields,field_description:construction_store.field_construction_boq__id
+#: model:ir.model.fields,field_description:construction_store.field_construction_boq_cost_report__id
+#: model:ir.model.fields,field_description:construction_store.field_construction_project_dashboard__id
+#: model:ir.model.fields,field_description:construction_store.field_hr_employee__id
+#: model:ir.model.fields,field_description:construction_store.field_product_template__id
+#: model:ir.model.fields,field_description:construction_store.field_purchase_order_line__id
+#: model:ir.model.fields,field_description:construction_store.field_res_users__id
+#: model:ir.model.fields,field_description:construction_store.field_stock_location__id
+#: model:ir.model.fields,field_description:construction_store.field_stock_move__id
+#: model:ir.model.fields,field_description:construction_store.field_stock_move_line__id
+#: model:ir.model.fields,field_description:construction_store.field_stock_picking__id
+#: model:ir.model.fields,field_description:construction_store.field_stock_return_picking_line__id
+msgid "ID"
+msgstr "المُعرف"
+
+#. module: construction_store
+#: model_terms:ir.ui.view,arch_db:construction_store.view_users_form_construction_store
+msgid "Inventory"
+msgstr "المخزون"
+
+#. module: construction_store
+#: model:ir.model,name:construction_store.model_stock_location
+msgid "Inventory Locations"
+msgstr "مواقع المخزون"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/chart_configs.js:0
+msgid "Issued"
+msgstr "المصروف"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "Issued from the site stores"
+msgstr "المصروف من مخازن المواقع"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Item"
+msgstr "البند"
+
+#. module: construction_store
+#: model:ir.model.fields,field_description:construction_store.field_construction_boq_cost_report__code
+msgid "Item No."
+msgstr "رقم البند"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Items over Budget"
+msgstr "بنود تجاوزت الميزانية"
+
+#. module: construction_store
+#. odoo-python
+#: code:addons/construction_store/models/construction_project_dashboard.py:0
+msgid "Items over budget"
+msgstr "بنود تجاوزت الميزانية"
+
+#. module: construction_store
+#. odoo-python
+#: code:addons/construction_store/models/construction_project_dashboard.py:0
+msgid "Items over their budget"
+msgstr "بنود تجاوزت ميزانيتها"
+
+#. module: construction_store
+#. odoo-python
+#: code:addons/construction_store/models/construction_project_dashboard.py:0
+msgid "Items without a budget rate"
+msgstr "بنود بدون سعر ميزانية"
+
+#. module: construction_store
+#. odoo-python
+#: code:addons/construction_store/models/construction_project_dashboard.py:0
+msgid "Items without a material"
+msgstr "بنود بدون مواد"
+
+#. module: construction_store
+#: model:ir.model,name:construction_store.model_account_move_line
+msgid "Journal Item"
+msgstr "عنصر اليومية"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "Kept back from subcontract certificates"
+msgstr "المحتجز من شهادات مقاولي الباطن"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Key figures"
+msgstr "الأرقام الرئيسية"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/chart_configs.js:0
+msgid "Labour"
+msgstr "العمالة"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "Last 12 months"
+msgstr "آخر 12 شهراً"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "Last 3 months"
+msgstr "آخر 3 أشهر"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "Margin to Date"
+msgstr "الهامش حتى الآن"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/chart_configs.js:0
+msgid "Materials"
+msgstr "المواد"
+
+#. module: construction_store
+#. odoo-javascript
+#. odoo-python
+#: code:addons/construction_store/models/construction_project_dashboard.py:0
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+#: model:ir.model.fields,field_description:construction_store.field_construction_boq_cost_report__amount_materials
+msgid "Materials Issued"
+msgstr "المواد المصروفة"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid ""
+"Materials issued, direct purchases and subcontract work certified to the BOQ"
+" items since the job began. Labour is not included."
+msgstr ""
+"المواد المصروفة والمشتريات المباشرة وأعمال مقاولي الباطن المعتمدة على بنود "
+"جدول الكميات منذ بدء المشروع. العمالة غير مشمولة."
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid ""
+"Materials issued, direct purchases, subcontract work and labour, last 12 "
+"months"
+msgstr ""
+"المواد المصروفة والمشتريات المباشرة وأعمال مقاولي الباطن والعمالة، آخر 12 "
+"شهرًا"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Monthly Cost"
+msgstr "التكلفة الشهرية"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Monthly cost"
+msgstr "التكلفة الشهرية"
+
+#. module: construction_store
+#: model:ir.model.fields,field_description:construction_store.field_stock_picking__construction_engineer_approval_needed
+msgid "Needs Engineer Approval"
+msgstr "يحتاج موافقة المهندس"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "Needs action"
+msgstr "يحتاج إجراء"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "Needs the right to read labour costs"
+msgstr "يتطلب صلاحية قراءة تكاليف العمالة"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "No BOQ item is over its budget"
+msgstr "لا يوجد بند تجاوز ميزانيته"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "No BOQ value yet"
+msgstr "لا توجد قيمة لجدول الكميات بعد"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "No baseline programme"
+msgstr "لا يوجد برنامج زمني أساسي"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "No budget to compare with"
+msgstr "لا توجد ميزانية للمقارنة"
+
+#. module: construction_store
+#: model_terms:ir.actions.act_window,help:construction_store.action_construction_consumption_to_approve
+msgid "No consumption waits for an engineer"
+msgstr "لا يوجد صرف بانتظار المهندس"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "No cost index yet"
+msgstr "لا يوجد مؤشر تكلفة بعد"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "No cost recorded yet"
+msgstr "لم تُسجَّل تكلفة بعد"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "No measurement yet"
+msgstr "لا توجد مقايسة بعد"
+
+#. module: construction_store
+#: model_terms:ir.actions.act_window,help:construction_store.action_construction_boq_cost_report
+msgid "No priced items yet"
+msgstr "لا توجد بنود مسعّرة بعد"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "No project found"
+msgstr "لم يتم العثور على مشروع"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "No project to show yet"
+msgstr "لا يوجد مشروع لعرضه بعد"
+
+#. module: construction_store
+#. odoo-python
+#: code:addons/construction_store/models/construction_project_dashboard.py:0
+msgid "No work type"
+msgstr "بدون نوع عمل"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Nothing needs attention"
+msgstr "لا شيء يحتاج انتباهاً"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Nothing recorded for these projects and dates"
+msgstr "لا يوجد شيء مسجل لهذه المشاريع والتواريخ"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "On or ahead of the programme"
+msgstr "حسب البرنامج الزمني أو متقدم عليه"
+
+#. module: construction_store
+#. odoo-python
+#: code:addons/construction_store/models/stock_picking.py:0
+msgid "Only a Site / Planning Engineer can approve a consumption."
+msgstr "مهندس الموقع / التخطيط وحده يوافق على الصرف."
+
+#. module: construction_store
+#. odoo-python
+#: code:addons/construction_store/models/hr_employee.py:0
+msgid "Only inventory users can hand over or take back tools."
+msgstr "فقط مستخدمو المخزون يمكنهم تسليم العدد أو استرجاعها."
+
+#. module: construction_store
+#. odoo-python
+#: code:addons/construction_store/models/construction_project_dashboard.py:0
+msgid "Only project readers can open the dashboard."
+msgstr "فقط من لديهم صلاحية قراءة المشاريع يمكنهم فتح لوحة المعلومات."
+
+#. module: construction_store
+#. odoo-python
+#: code:addons/construction_store/models/stock_picking.py:0
+msgid ""
+"Only the project's site engineer (%(engineer)s), its manager (%(manager)s) "
+"or a Project Manager can approve %(transfer)s."
+msgstr ""
+"يمكن اعتماد %(transfer)s من مهندس الموقع للمشروع (%(engineer)s) أو مديره "
+"(%(manager)s) أو مدير مشاريع فقط."
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "Other"
+msgstr "أخرى"
+
+#. module: construction_store
+#: model_terms:ir.ui.view,arch_db:construction_store.view_construction_boq_cost_report_search
+msgid "Over Budget"
+msgstr "تجاوز الميزانية"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Period"
+msgstr "الفترة"
+
+#. module: construction_store
+#. odoo-javascript
+#. odoo-python
+#: code:addons/construction_store/models/construction_project_dashboard.py:0
+#: code:addons/construction_store/static/src/dashboard/chart_configs.js:0
+msgid "Planned Value"
+msgstr "القيمة المخططة"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid ""
+"Planned value, earned value and actual cost, cumulative, last 12 months. "
+"Labour is the payroll booked on the project, draft or posted; months with no"
+" payroll entry yet are estimated from timesheets."
+msgstr ""
+"القيمة المخططة والقيمة المكتسبة والتكلفة الفعلية، تراكمية، آخر 12 شهرًا. "
+"العمالة هي الرواتب المقيّدة على المشروع، مسودةً أو مرحّلةً؛ أما الأشهر التي "
+"لا يوجد لها قيد رواتب بعد فتُقدَّر من الجداول الزمنية."
+
+#. module: construction_store
+#: model:ir.model.fields,help:construction_store.field_construction_boq_cost_report__amount_purchases
+msgid ""
+"Posted vendor bills charged to the item for products that are not stocked, "
+"untaxed, less refunds."
+msgstr ""
+"فواتير الموردين المرحّلة المحمّلة على البند للمنتجات غير المخزنية، دون "
+"الضريبة، مطروحًا منها المرتجعات."
+
+#. module: construction_store
+#: model:ir.model,name:construction_store.model_product_template
+msgid "Product"
+msgstr "المنتج"
+
+#. module: construction_store
+#: model:ir.model,name:construction_store.model_stock_move_line
+msgid "Product Moves (Stock Move Line)"
+msgstr "تحركات المنتج (بند حركة المخزون)"
+
+#. module: construction_store
+#: model:ir.model,name:construction_store.model_construction_project_dashboard
+msgid "Progress and Planning Dashboard"
+msgstr "لوحة معلومات التقدم والتخطيط"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+#: model:ir.model.fields,field_description:construction_store.field_construction_boq_cost_report__project_id
+#: model_terms:ir.ui.view,arch_db:construction_store.view_construction_boq_cost_report_search
+#: model_terms:ir.ui.view,arch_db:construction_store.view_construction_consumption_approval_list
+#: model_terms:ir.ui.view,arch_db:construction_store.view_stock_location_search_construction
+#: model_terms:ir.ui.view,arch_db:construction_store.view_stock_picking_search_construction
+msgid "Project"
+msgstr "المشروع"
+
+#. module: construction_store
+#: model:ir.model,name:construction_store.model_purchase_order_line
+msgid "Purchase Order Line"
+msgstr "بند أمر الشراء"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/chart_configs.js:0
+msgid "Purchases"
+msgstr "المشتريات"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "Records"
+msgstr "السجلات"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Refresh"
+msgstr "تحديث"
+
+#. module: construction_store
+#: model:ir.model.fields,field_description:construction_store.field_construction_boq_cost_report__amount_remaining
+msgid "Remaining"
+msgstr "المتبقي"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "Retention Held"
+msgstr "المحتجز"
+
+#. module: construction_store
+#: model:ir.model,name:construction_store.model_stock_return_picking_line
+msgid "Return Picking Line"
+msgstr "بند إرجاع الشحنة المنتقاة"
+
+#. module: construction_store
+#. odoo-python
+#: code:addons/construction_store/models/hr_employee.py:0
+#: model_terms:ir.ui.view,arch_db:construction_store.view_employee_form_construction_custody
+msgid "Return Tools"
+msgstr "إرجاع عدد"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "S-Curve"
+msgstr "منحنى S"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "S-curve: planned value, earned value and actual cost"
+msgstr "منحنى S: القيمة المخططة والقيمة المكتسبة والتكلفة الفعلية"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "SPI"
+msgstr "مؤشر أداء الجدول"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid ""
+"Schedule Performance Index: earned value divided by the value the baseline "
+"programme planned by the end date, both on the same basis. 1 or more is on "
+"time."
+msgstr ""
+"مؤشر أداء الجدول الزمني: القيمة المكتسبة مقسومة على القيمة التي خطّطها "
+"البرنامج الأساسي حتى تاريخ النهاية، كلاهما على الأساس نفسه. 1 أو أكثر يعني "
+"في الموعد."
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Search a project..."
+msgstr "ابحث عن مشروع..."
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "See all"
+msgstr "عرض الكل"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Selling value of the approved bills"
+msgstr "قيمة البيع لجداول الكميات المعتمدة"
+
+#. module: construction_store
+#. odoo-python
+#: code:addons/construction_store/models/stock_picking.py:0
+msgid "Sent for approval"
+msgstr "أُرسل للموافقة"
+
+#. module: construction_store
+#. odoo-python
+#: code:addons/construction_store/models/stock_picking.py:0
+msgid ""
+"Sent to the site engineers for approval: %(transfers)s. They issue materials"
+" of the bill of quantities. Validate again once a Site / Planning Engineer "
+"has approved."
+msgstr ""
+"أُرسل إلى مهندسي الموقع للموافقة: %(transfers)s. فهي تصرف مواد من جدول "
+"الكميات. صدّق مرة أخرى بعد موافقة مهندس الموقع / التخطيط."
+
+#. module: construction_store
+#: model:ir.model.fields,field_description:construction_store.field_construction_boq_cost_report__sequence
+msgid "Sequence"
+msgstr "تسلسل"
+
+#. module: construction_store
+#: model_terms:ir.ui.view,arch_db:construction_store.view_stock_quant_custody_list
+msgid "Serial / Lot"
+msgstr "الرقم التسلسلي / الدفعة"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Show all projects"
+msgstr "عرض كل المشاريع"
+
+#. module: construction_store
+#: model_terms:ir.ui.view,arch_db:construction_store.view_stock_quant_custody_list
+msgid "Since"
+msgstr "منذ"
+
+#. module: construction_store
+#: model:res.groups,name:construction_store.group_site_storekeeper
+msgid "Site Storekeeper"
+msgstr "أمين مخزن الموقع"
+
+#. module: construction_store
+#: model:ir.model.fields,field_description:construction_store.field_res_users__construction_warehouse_ids
+msgid "Site Stores"
+msgstr "مخازن المواقع"
+
+#. module: construction_store
+#: model:ir.model,name:construction_store.model_stock_move
+msgid "Stock Move"
+msgstr "حركة المخزون"
+
+#. module: construction_store
+#: model:ir.model.fields,field_description:construction_store.field_stock_location__construction_storekeeper_id
+msgid "Storekeeper"
+msgstr "أمين المخزن"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/chart_configs.js:0
+msgid "Subcontract"
+msgstr "مقاولو الباطن"
+
+#. module: construction_store
+#. odoo-javascript
+#. odoo-python
+#: code:addons/construction_store/models/construction_project_dashboard.py:0
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+#: model:ir.model.fields,field_description:construction_store.field_construction_boq_cost_report__amount_subcontract
+msgid "Subcontract Certified"
+msgstr "المعتمد لمقاولي الباطن"
+
+#. module: construction_store
+#: model_terms:ir.ui.view,arch_db:construction_store.view_construction_boq_cost_report_search
+msgid "Superseded Bills"
+msgstr "الجداول المستبدلة"
+
+#. module: construction_store
+#: model:ir.model.fields,help:construction_store.field_stock_picking__construction_engineer_approved_by_id
+msgid ""
+"The Site / Planning Engineer who approved issuing the materials of the bill "
+"of quantities on this transfer."
+msgstr ""
+"مهندس الموقع / التخطيط الذي وافق على صرف مواد جدول الكميات في هذا التحويل."
+
+#. module: construction_store
+#: model:ir.model.fields,help:construction_store.field_stock_picking__construction_engineer_activity_id
+msgid ""
+"The To-Do given to the project's site engineer when this consumption was "
+"sent for approval."
+msgstr ""
+"المهمة التي أُسندت إلى مهندس الموقع للمشروع عند إرسال هذا الصرف للموافقة."
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid ""
+"The budget cost of the work measured: the approved quantities times the "
+"budget rate of each item, up to the end date."
+msgstr ""
+"تكلفة الميزانية للعمل المقاس: الكميات المعتمدة مضروبة في سعر الميزانية لكل "
+"بند، حتى تاريخ النهاية."
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid ""
+"The cost is materials issued, direct purchases and subcontract work "
+"certified. Labour is not counted: there are no timesheets."
+msgstr ""
+"التكلفة هي المواد المصروفة والمشتريات المباشرة وأعمال مقاولي الباطن "
+"المعتمدة. العمالة غير محتسبة: لا توجد جداول زمنية."
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid ""
+"The cost is materials issued, direct purchases, subcontract work certified "
+"and labour: the payroll booked on the project, draft or posted; months with "
+"no payroll entry yet are estimated from timesheets."
+msgstr ""
+"التكلفة هي المواد المصروفة والمشتريات المباشرة وأعمال مقاولي الباطن المعتمدة"
+" والعمالة: الرواتب المقيّدة على المشروع، مسودةً أو مرحّلةً؛ أما الأشهر التي "
+"لا يوجد لها قيد رواتب بعد فتُقدَّر من الجداول الزمنية."
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "The cost needs labour, and you may not read hourly costs."
+msgstr "التكلفة تتطلب العمالة، وليست لديك صلاحية قراءة تكلفة الساعة."
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "The dashboard could not be loaded"
+msgstr "تعذّر تحميل لوحة المعلومات"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid ""
+"The dashboard reads the projects you can open that have a bill of\n"
+"                            quantities or a site store. Approve a bill of quantities or give a\n"
+"                            project its store, and its figures appear here."
+msgstr ""
+"تعرض لوحة المعلومات المشاريع التي يمكنك فتحها والتي لها جدول كميات أو مخزن "
+"موقع. اعتمد جدول كميات أو أعطِ المشروع مخزناً لتظهر أرقامه هنا."
+
+#. module: construction_store
+#: model:ir.model.fields,help:construction_store.field_stock_location__construction_custody_employee_id
+msgid ""
+"The employee who holds what is in this location, such as power tools handed "
+"out against his name."
+msgstr ""
+"الموظف الذي يحمل ما في هذا الموقع، مثل العدد الكهربائية المسلّمة باسمه."
+
+#. module: construction_store
+#. odoo-python
+#: code:addons/construction_store/models/stock_picking.py:0
+msgid "The engineer's approval is given with the Approve button."
+msgstr "تُعطى موافقة المهندس بزر الموافقة."
+
+#. module: construction_store
+#: model:ir.model.fields,help:construction_store.field_purchase_order_line__construction_boq_line_id
+msgid ""
+"The item of the project's approved bill of quantities this line is bought "
+"for. Set the project on the order to choose one. The receipt and the vendor "
+"bill carry it."
+msgstr ""
+"بند جدول الكميات المعتمد للمشروع الذي يُشترى له هذا السطر. حدّد المشروع في "
+"أمر الشراء لتتمكن من اختياره. ينتقل البند إلى الاستلام وفاتورة المورد."
+
+#. module: construction_store
+#: model:ir.model.fields,help:construction_store.field_account_move_line__construction_boq_line_id
+msgid ""
+"The item of the project's approved bill of quantities this line was bought "
+"for. Products that are stocked are counted against the item when they are "
+"issued from the store, not here."
+msgstr ""
+"بند جدول الكميات المعتمد للمشروع الذي اشتُري له هذا السطر. المنتجات المخزنية"
+" تُحتسب على البند عند صرفها من المخزن، لا هنا."
+
+#. module: construction_store
+#: model:ir.model.fields,help:construction_store.field_stock_move__construction_boq_line_id
+msgid ""
+"The item of the project's approved bill of quantities this material is used "
+"for. Required on a consumption of a material the approved bill lists."
+msgstr ""
+"بند جدول الكميات المعتمد للمشروع الذي تُستخدم فيه هذه المواد. إلزامي في "
+"الصرف للموقع إذا كانت المادة مدرجة في الجدول المعتمد."
+
+#. module: construction_store
+#: model:ir.model.fields,help:construction_store.field_stock_location__construction_project_id
+msgid ""
+"The job this store serves. Set it and stock can be read per project as well "
+"as per warehouse."
+msgstr ""
+"المشروع الذي يخدمه هذا المخزن. عند تحديده يمكن قراءة المخزون حسب المشروع "
+"إضافةً إلى المستودع."
+
+#. module: construction_store
+#: model:ir.model.fields,help:construction_store.field_stock_picking__construction_project_id
+msgid ""
+"The job this transfer served: the site it was consumed on, or the store it "
+"was received into."
+msgstr ""
+"المشروع الذي خدمه هذا التحويل: الموقع الذي صُرف إليه، أو المخزن الذي استُلم "
+"فيه."
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid ""
+"The percentage is what the measurements bill over the BOQ value: what the "
+"client sees."
+msgstr "النسبة هي ما تفوتره المقايسات من قيمة جدول الكميات: ما يراه العميل."
+
+#. module: construction_store
+#: model:ir.model.fields,help:construction_store.field_res_users__construction_warehouse_ids
+msgid ""
+"The site stores a Site Storekeeper sees and works in. A user in the Site "
+"Storekeeper group reads and moves stock of these warehouses only; stock "
+"managers are not limited by this list."
+msgstr ""
+"مخازن المواقع التي يراها أمين مخزن الموقع ويعمل فيها. مستخدم هذه المجموعة "
+"يقرأ ويحرك مخزون هذه المخازن فقط؛ ولا تقيّد هذه القائمة مديري المخزون."
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "The ten largest budgets, in each product's own unit"
+msgstr "أكبر عشر ميزانيات، بوحدة كل مادة"
+
+#. module: construction_store
+#: model:ir.model.fields,help:construction_store.field_stock_picking__construction_can_approve
+msgid ""
+"The user may approve this consumption: the project's site engineer, its "
+"manager, or a user of the project managers."
+msgstr ""
+"يجوز للمستخدم اعتماد هذا الاستهلاك: مهندس الموقع للمشروع أو مديره أو أحد "
+"مديري المشاريع."
+
+#. module: construction_store
+#. odoo-python
+#: code:addons/construction_store/models/hr_employee.py:0
+msgid "There is no internal operation type for %s."
+msgstr "لا يوجد نوع عملية داخلية للشركة %s."
+
+#. module: construction_store
+#. odoo-python
+#: code:addons/construction_store/models/stock_picking.py:0
+msgid ""
+"There is nothing to approve: the transfer is done, cancelled or already "
+"approved, or it issues no material of the bill of quantities."
+msgstr ""
+"لا يوجد ما يُوافق عليه: التحويل منجز أو ملغى أو تمت الموافقة عليه، أو لا "
+"يصرف أي مادة من جدول الكميات."
+
+#. module: construction_store
+#. odoo-python
+#: code:addons/construction_store/models/stock_move.py:0
+msgid ""
+"These materials are listed on the approved bill of quantities of their project, so each line needs the BOQ item the material is used for:\n"
+"%(lines)s"
+msgstr ""
+"هذه المواد مدرجة في جدول الكميات المعتمد لمشروعها، لذا يجب أن يُحدَّد لكل بند بند جدول الكميات الذي تُستخدم فيه المادة:\n"
+"%(lines)s"
+
+#. module: construction_store
+#: model_terms:ir.ui.view,arch_db:construction_store.view_employee_form_construction_custody
+msgid ""
+"This employee still holds tools in custody. Have them returned before the "
+"clearance is signed."
+msgstr ""
+"لا يزال الموظف يحمل عددًا في عهدته. يجب إرجاعها قبل توقيع إخلاء الطرف."
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "This month"
+msgstr "هذا الشهر"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "This year"
+msgstr "هذه السنة"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "To"
+msgstr "إلى"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "To check"
+msgstr "للمراجعة"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Top Materials"
+msgstr "أهم المواد"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Top materials: budget and issued"
+msgstr "أهم المواد: الميزانية والمصروف"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+#: model_terms:ir.ui.view,arch_db:construction_store.view_construction_boq_cost_report_list
+msgid "Total"
+msgstr "الإجمالي"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/chart_configs.js:0
+msgid "Total: %s"
+msgstr "الإجمالي: %s"
+
+#. module: construction_store
+#: model:ir.model,name:construction_store.model_stock_picking
+msgid "Transfer"
+msgstr "تحويل"
+
+#. module: construction_store
+#: model:ir.model.fields,field_description:construction_store.field_stock_move__construction_transfer_analytic_line_ids
+msgid "Transfer Analytic Lines"
+msgstr "بنود تحليلية للتحويل"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Try again"
+msgstr "حاول مرة أخرى"
+
+#. module: construction_store
+#. odoo-python
+#: code:addons/construction_store/models/stock_picking.py:0
+msgid "Unsupported search on Can Approve."
+msgstr "بحث غير مدعوم على «يمكنه الاعتماد»."
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "Updated %s"
+msgstr "آخر تحديث %s"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Used"
+msgstr "المستخدم"
+
+#. module: construction_store
+#: model:ir.model.fields,field_description:construction_store.field_construction_boq_cost_report__used_percent
+#: model_terms:ir.ui.view,arch_db:construction_store.view_construction_boq_cost_report_list
+msgid "Used %"
+msgstr "نسبة الاستهلاك %"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/chart_configs.js:0
+msgid "Used: %s"
+msgstr "المستخدم: %s"
+
+#. module: construction_store
+#: model:ir.model,name:construction_store.model_res_users
+msgid "User"
+msgstr "المستخدم"
+
+#. module: construction_store
+#: model:ir.model.fields.selection,name:construction_store.selection__stock_picking__construction_engineer_approval__requested
+#: model_terms:ir.ui.view,arch_db:construction_store.view_stock_picking_form_construction
+#: model_terms:ir.ui.view,arch_db:construction_store.view_stock_picking_search_construction
+msgid "Waiting for Engineer"
+msgstr "بانتظار المهندس"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "Waiting for an engineer's approval"
+msgstr "بانتظار موافقة المهندس"
+
+#. module: construction_store
+#: model:ir.model.fields,help:construction_store.field_stock_move__construction_transfer_analytic_line_ids
+msgid ""
+"What moving this material from one project's store to another's took off the"
+" first project's analytic account and charged to the second's."
+msgstr ""
+"ما أعاده نقل هذه المادة من مخزن مشروع إلى مخزن مشروع آخر إلى الحساب التحليلي"
+" للمشروع الأول، وما حمّله على حساب الثاني."
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "What needs someone's attention"
+msgstr "ما يحتاج انتباه أحد"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid ""
+"What the approved measurements are worth at the selling rates of the bill of"
+" quantities, up to the end date."
+msgstr ""
+"قيمة المقايسات المعتمدة بأسعار البيع في جدول الكميات حتى تاريخ النهاية."
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid ""
+"What the approved measurements bill (at the selling rates) less what the "
+"work has cost up to the end date."
+msgstr ""
+"ما تفوتره المقايسات المعتمدة (بأسعار البيع) مطروحًا منه ما كلفه العمل حتى "
+"تاريخ النهاية."
+
+#. module: construction_store
+#: model:ir.model.fields,help:construction_store.field_construction_boq_cost_report__amount_estimated
+msgid "What the item was budgeted to cost on the bill of quantities."
+msgstr "التكلفة المخططة للبند في جدول الكميات."
+
+#. module: construction_store
+#: model_terms:ir.actions.act_window,help:construction_store.action_construction_consumption_to_approve
+msgid ""
+"When a storekeeper validates a consumption that issues materials\n"
+"               of the approved bill of quantities, it waits here until the\n"
+"               project's Site / Planning Engineer, its manager or a Project\n"
+"               Manager approves it."
+msgstr ""
+"عندما يصدّق أمين المخزن استهلاكًا يصرف مواد من جدول الكميات المعتمد،\n"
+"               ينتظر هنا حتى يعتمده مهندس الموقع / التخطيط للمشروع أو مديره أو\n"
+"               مدير مشاريع."
+
+#. module: construction_store
+#: model:ir.model.fields,help:construction_store.field_stock_picking__construction_engineer_requested_date
+msgid ""
+"When the storekeeper first validated this consumption and it was sent to the"
+" site engineers for approval."
+msgstr ""
+"متى صدّق أمين المخزن هذا الصرف أول مرة وأُرسل إلى مهندسي الموقع للموافقة."
+
+#. module: construction_store
+#: model:ir.model.fields,help:construction_store.field_stock_location__construction_storekeeper_id
+msgid "Who answers for what is on these shelves."
+msgstr "المسؤول عن محتويات هذه الرفوف."
+
+#. module: construction_store
+#: model_terms:ir.ui.view,arch_db:construction_store.view_construction_boq_cost_report_search
+msgid "With Actual Cost"
+msgstr "ذات تكلفة فعلية"
+
+#. module: construction_store
+#: model:ir.model.fields,field_description:construction_store.field_construction_boq_cost_report__work_type_id
+#: model_terms:ir.ui.view,arch_db:construction_store.view_construction_boq_cost_report_search
+msgid "Work Type"
+msgstr "نوع العمل"
+
+#. module: construction_store
+#: model:ir.model.fields,help:construction_store.field_construction_boq_cost_report__amount_subcontract
+msgid ""
+"Work certified on approved payment certificates for the subcontract items "
+"that buy this item."
+msgstr ""
+"الأعمال المعتمدة في شهادات الدفع المعتمدة لبنود مقاولي الباطن التي تنفّذ هذا"
+" البند."
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "Work certified to subcontractors"
+msgstr "الأعمال المعتمدة لمقاولي الباطن"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "Work costs more than it is worth"
+msgstr "العمل يكلّف أكثر من قيمته"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "Work is worth more than it cost"
+msgstr "العمل أعلى قيمة مما كلّف"
+
+#. module: construction_store
+#: model:res.groups,comment:construction_store.group_site_storekeeper
+msgid ""
+"Works in the site stores listed on the user and sees no other warehouse."
+msgstr "يعمل في مخازن المواقع المحددة له ولا يرى أي مخزن آخر."
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/chart_configs.js:0
+msgid "estimated from timesheets — no payroll entry yet"
+msgstr "مقدّرة من الجداول الزمنية — لا يوجد قيد رواتب بعد"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "today"
+msgstr "اليوم"

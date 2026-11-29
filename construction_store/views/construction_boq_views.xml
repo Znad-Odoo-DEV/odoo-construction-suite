@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_construction_boq_form_construction_store" model="ir.ui.view">
+        <field name="name">construction.boq.form.construction.store</field>
+        <field name="model">construction.boq</field>
+        <field name="inherit_id" ref="construction_boq.view_construction_boq_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_open_cost_control" type="object"
+                        class="oe_stat_button" icon="fa-line-chart"
+                        string="Cost Control"
+                        groups="stock.group_stock_manager,construction_project.group_project_manager"/>
+            </div>
+        </field>
+    </record>
+
+</odoo>

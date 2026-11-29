@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+      The landing page of Progress and Planning: the figures of the projects the
+      user can read, in one screen. The page is an OWL client action; it reads
+      construction.project.dashboard.get_dashboard_data and opens the records behind a
+      figure as an ordinary list.
+    -->
+    <record id="action_construction_project_dashboard" model="ir.actions.client">
+        <field name="name">Dashboard</field>
+        <field name="tag">construction_project_dashboard</field>
+        <field name="path">construction-dashboard</field>
+    </record>
+
+    <menuitem id="menu_construction_project_dashboard"
+              name="Dashboard"
+              parent="construction_project.menu_construction_progress_root"
+              action="action_construction_project_dashboard"
+              sequence="1"
+              groups="construction_project.group_project_reader"/>
+
+</odoo>

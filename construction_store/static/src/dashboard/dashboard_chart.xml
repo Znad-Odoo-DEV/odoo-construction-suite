@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="construction_store.DashboardChart">
+        <div class="o_construction_chart" t-ref="root" t-attf-style="height: {{props.height}}px;">
+            <canvas t-ref="canvas" role="img" t-att-aria-label="props.label"/>
+            <t t-slot="default"/>
+        </div>
+    </t>
+
+</templates>

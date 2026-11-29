@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_purchase_order_form_construction" model="ir.ui.view">
+        <field name="name">purchase.order.form.construction</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='order_line']/list/field[@name='date_planned']" position="after">
+                <field name="construction_boq_project_id" column_invisible="True"/>
+                <field name="construction_boq_line_id" optional="show"
+                       invisible="display_type"
+                       domain="[('project_id', '=', construction_boq_project_id), ('display_type', '=', False), ('state', '=', 'approved')]"
+                       options="{'no_create': True}"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

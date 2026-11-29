@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="construction_store.KpiCard">
+        <div t-att-class="className"
+             t-att-data-key="props.card.key"
+             t-att-role="isClickable ? 'button' : false"
+             t-att-tabindex="isClickable ? '0' : false"
+             t-att-aria-label="props.card.label + ': ' + (props.card.tooltip or props.card.display)"
+             t-att-aria-description="props.card.help"
+             t-on-click="open"
+             t-on-keydown="onKeydown">
+            <div class="o_construction_kpi_head">
+                <span class="o_construction_kpi_label">
+                    <t t-out="props.card.label"/>
+                    <i t-if="props.card.help" class="fa fa-question-circle-o o_construction_kpi_help"
+                       t-att-data-tooltip="props.card.help" aria-hidden="true"/>
+                </span>
+                <span class="o_construction_kpi_icon" aria-hidden="true">
+                    <i t-attf-class="fa fa-fw {{props.card.icon}}"/>
+                </span>
+            </div>
+            <div class="o_construction_kpi_value"
+                 t-att-data-tooltip="props.card.tooltip"
+                 t-out="props.card.display"/>
+            <div t-if="props.card.meter" class="o_construction_kpi_meter">
+                <div class="o_construction_meter" role="progressbar"
+                     t-att-aria-valuenow="props.card.meter.value"
+                     aria-valuemin="0" aria-valuemax="100">
+                    <span t-attf-class="o_construction_meter_fill o_construction_bg_{{props.card.meter.tone}}"
+                          t-attf-style="width: {{props.card.meter.width}}%;"/>
+                </div>
+            </div>
+            <div class="o_construction_kpi_caption" t-att-class="props.card.meter ? 'o_construction_text_' + props.card.meter.tone : ''">
+                <t t-out="props.card.caption"/>
+            </div>
+        </div>
+    </t>
+
+</templates>

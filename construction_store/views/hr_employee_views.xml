@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_stock_quant_custody_list" model="ir.ui.view">
+        <field name="name">stock.quant.custody.list</field>
+        <field name="model">stock.quant</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="product_id"/>
+                <field name="lot_id" string="Serial / Lot"/>
+                <field name="quantity"/>
+                <field name="in_date" string="Since"/>
+                <field name="location_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_employee_form_construction_custody" model="ir.ui.view">
+        <field name="name">hr.employee.form.construction.custody</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_construction_hand_over" type="object" string="Hand Over Tools"
+                        invisible="not id or not active" groups="stock.group_stock_user"/>
+                <button name="action_construction_return" type="object" string="Return Tools"
+                        invisible="not id or not construction_custody_count" groups="stock.group_stock_user"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_construction_open_custody" type="object"
+                        class="oe_stat_button" icon="fa-wrench"
+                        invisible="not construction_custody_count" groups="stock.group_stock_user">
+                    <field name="construction_custody_count" widget="statinfo" string="Custody"/>
+                </button>
+            </xpath>
+            <!-- Departure date is HR's: the warning shows to who sees both. -->
+            <xpath expr="//sheet" position="before">
+                <t groups="stock.group_stock_user">
+                    <div class="alert alert-warning" role="alert"
+                         invisible="not construction_custody_count or (active and not departure_date)"
+                         groups="hr.group_hr_user">
+                        This employee still holds tools in custody. Have them returned before the clearance is signed.
+                    </div>
+                </t>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

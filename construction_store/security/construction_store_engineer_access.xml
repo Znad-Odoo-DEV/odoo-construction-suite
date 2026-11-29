@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- A Site / Planning Engineer approves the consumptions that issue
+         materials of the bill of quantities, so he reads them, with their
+         lines. He is not an inventory user: these rules keep him on the
+         consumptions and off every other transfer of the stores.
+
+         Rules of a user's groups are added up (OR). An inventory user who is
+         also an engineer must keep seeing every transfer, so for him the rule
+         lets everything through; a Site Storekeeper who is also an engineer
+         keeps his own stores' rules, plus the consumptions. The global
+         multi-company rules of stock still apply on top.
+
+         Read only: an engineer changes nothing in the store (his approval is
+         written by the Approve button), and as these rules give no write, a
+         storekeeper-engineer cannot change another store's consumption. -->
+
+    <record id="rule_construction_engineer_picking" model="ir.rule">
+        <field name="name">Site engineer: consumptions (read)</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="groups" eval="[(4, ref('construction_project.group_project_engineer'))]"/>
+        <field name="domain_force">[(1, '=', 1)] if user.has_group('stock.group_stock_user') and not user.has_group('construction_store.group_site_storekeeper') else [
+            ('picking_type_id.code', '=', 'outgoing'),
+            ('picking_type_id.analytic_costs', '=', True),
+            ('location_dest_id.usage', '=', 'production')]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_construction_engineer_move" model="ir.rule">
+        <field name="name">Site engineer: consumption moves (read)</field>
+        <field name="model_id" ref="stock.model_stock_move"/>
+        <field name="groups" eval="[(4, ref('construction_project.group_project_engineer'))]"/>
+        <field name="domain_force">[(1, '=', 1)] if user.has_group('stock.group_stock_user') and not user.has_group('construction_store.group_site_storekeeper') else [
+            ('picking_id.picking_type_id.code', '=', 'outgoing'),
+            ('picking_id.picking_type_id.analytic_costs', '=', True),
+            ('picking_id.location_dest_id.usage', '=', 'production')]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_construction_engineer_move_line" model="ir.rule">
+        <field name="name">Site engineer: consumption move lines (read)</field>
+        <field name="model_id" ref="stock.model_stock_move_line"/>
+        <field name="groups" eval="[(4, ref('construction_project.group_project_engineer'))]"/>
+        <field name="domain_force">[(1, '=', 1)] if user.has_group('stock.group_stock_user') and not user.has_group('construction_store.group_site_storekeeper') else [
+            ('picking_id.picking_type_id.code', '=', 'outgoing'),
+            ('picking_id.picking_type_id.analytic_costs', '=', True),
+            ('picking_id.location_dest_id.usage', '=', 'production')]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+</odoo>

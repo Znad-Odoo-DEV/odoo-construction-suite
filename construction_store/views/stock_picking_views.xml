@@ -6,9 +6,34 @@
         <field name="model">stock.picking</field>
         <field name="inherit_id" ref="stock.view_picking_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='state'][1]" position="before">
+                <button name="action_construction_engineer_approve" type="object" string="Approve"
+                        class="oe_highlight" groups="construction_project.group_project_engineer"
+                        invisible="not construction_engineer_approval_needed or construction_engineer_approved_date or state in ('done', 'cancel')"/>
+            </xpath>
+            <xpath expr="//sheet/div[@name='button_box']" position="after">
+                <widget name="web_ribbon" title="Waiting for Engineer" bg_color="text-bg-warning"
+                        invisible="construction_engineer_approval != 'requested' or state in ('done', 'cancel')"/>
+            </xpath>
             <field name="origin" position="after">
                 <field name="construction_project_id" options="{'no_create': True}"/>
+                <field name="construction_boq_project_id" invisible="1"/>
+                <field name="construction_boq_applies" invisible="1"/>
+                <field name="construction_engineer_approval_needed" invisible="1"/>
+                <field name="construction_engineer_approval" invisible="1"/>
+                <field name="construction_engineer_requested_date"
+                       invisible="not construction_engineer_requested_date"/>
+                <field name="construction_engineer_approved_by_id"
+                       invisible="not construction_engineer_approved_by_id"/>
+                <field name="construction_engineer_approved_date"
+                       invisible="not construction_engineer_approved_date"/>
             </field>
+            <xpath expr="//field[@name='move_ids']/list/field[@name='description_picking']" position="after">
+                <field name="construction_boq_line_id"
+                       column_invisible="not parent.construction_boq_applies"
+                       domain="[('project_id', '=', parent.construction_boq_project_id), ('display_type', '=', False), ('state', '=', 'approved')]"
+                       options="{'no_create': True}"/>
+            </xpath>
         </field>
     </record>
 
@@ -19,6 +44,11 @@
         <field name="arch" type="xml">
             <field name="origin" position="after">
                 <field name="construction_project_id" optional="show"/>
+            </field>
+            <field name="state" position="before">
+                <field name="construction_engineer_approval" optional="show" widget="badge"
+                       decoration-warning="construction_engineer_approval == 'requested'"
+                       decoration-success="construction_engineer_approval == 'approved'"/>
             </field>
         </field>
     </record>
@@ -31,11 +61,66 @@
             <field name="origin" position="after">
                 <field name="construction_project_id"/>
             </field>
+            <xpath expr="//filter[@name='backorder']" position="after">
+                <separator/>
+                <filter name="construction_waiting_engineer" string="Waiting for Engineer"
+                        domain="[('construction_engineer_approval', '=', 'requested'), ('state', 'not in', ('done', 'cancel'))]"/>
+            </xpath>
             <xpath expr="//group" position="inside">
                 <filter name="construction_group_project" string="Project"
                         context="{'group_by': 'construction_project_id'}"/>
             </xpath>
         </field>
     </record>
+
+    <!-- The engineers' list: what a storekeeper validated and waits for one of
+         them. An engineer reads the consumptions, nothing else of the store
+         (see security/construction_store_engineer_access.xml). -->
+    <record id="view_construction_consumption_approval_list" model="ir.ui.view">
+        <field name="name">stock.picking.list.construction.engineer.approval</field>
+        <field name="model">stock.picking</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="Consumptions to Approve" create="0" delete="0">
+                <field name="name" decoration-bf="1"/>
+                <field name="construction_boq_project_id" string="Project"/>
+                <field name="location_id" string="From"/>
+                <field name="user_id" optional="show" widget="many2one_avatar_user"/>
+                <field name="origin" optional="show"/>
+                <field name="construction_engineer_requested_date"/>
+                <field name="scheduled_date" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="construction_engineer_approval" widget="badge"
+                       decoration-warning="construction_engineer_approval == 'requested'"
+                       decoration-success="construction_engineer_approval == 'approved'"/>
+                <field name="state" optional="show" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_construction_consumption_to_approve" model="ir.actions.act_window">
+        <field name="name">Consumptions to Approve</field>
+        <field name="res_model">stock.picking</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('construction_engineer_approval', '=', 'requested'), ('state', 'not in', ('done', 'cancel')), ('construction_can_approve', '=', True)]</field>
+        <field name="context">{'create': False}</field>
+        <field name="view_ids" eval="[Command.clear(),
+            Command.create({'view_mode': 'list', 'view_id': ref('view_construction_consumption_approval_list')}),
+            Command.create({'view_mode': 'form', 'view_id': ref('stock.view_picking_form')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No consumption waits for an engineer</p>
+            <p>When a storekeeper validates a consumption that issues materials
+               of the approved bill of quantities, it waits here until the
+               project's Site / Planning Engineer, its manager or a Project
+               Manager approves it.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_construction_consumption_to_approve"
+              name="Consumptions to Approve"
+              parent="construction_project.menu_construction_progress_root"
+              action="action_construction_consumption_to_approve"
+              sequence="45"
+              groups="construction_project.group_project_engineer"/>
 
 </odoo>

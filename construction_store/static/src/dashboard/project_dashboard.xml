@@ -1,0 +1,394 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="construction_store.ProjectDashboard">
+        <div class="o_action o_construction_dashboard">
+            <Layout display="display" className="'o_construction_dash_content'">
+
+                <!-- filters, where the search bar sits in a list -->
+                <t t-set-slot="layout-actions">
+                    <div class="o_construction_dash_filters" role="search">
+                        <Dropdown menuClass="'o_construction_project_menu'">
+                            <button type="button" class="btn btn-secondary o_construction_project_toggle"
+                                    t-att-class="{ 'o_construction_filter_active': state.projectIds.length }">
+                                <i class="fa fa-building-o" aria-hidden="true"/>
+                                <span class="o_construction_project_toggle_label" t-out="projectLabel"/>
+                                <i class="fa fa-caret-down o_construction_caret" aria-hidden="true"/>
+                            </button>
+                            <t t-set-slot="content">
+                                <div t-if="state.projectChoices.length > 7" class="o_construction_project_search">
+                                    <input type="search" class="form-control form-control-sm"
+                                           t-model="state.projectSearch"
+                                           placeholder="Search a project..."/>
+                                </div>
+                                <DropdownItem class="'o_construction_project_all'" closingMode="'none'"
+                                              onSelected="() => this.selectAllProjects()">
+                                    <i t-attf-class="fa fa-fw {{ state.projectIds.length ? 'fa-square-o' : 'fa-check-square' }}"
+                                       aria-hidden="true"/>
+                                    <span>All projects</span>
+                                </DropdownItem>
+                                <div class="dropdown-divider"/>
+                                <t t-foreach="filteredProjectChoices" t-as="project" t-key="project.id">
+                                    <DropdownItem class="'o_construction_project_item'" closingMode="'none'"
+                                                  attrs="{ 'data-id': project.id }"
+                                                  onSelected="() => this.toggleProject(project.id)">
+                                        <i t-attf-class="fa fa-fw {{ isProjectSelected(project.id) ? 'fa-check-square' : 'fa-square-o' }}"
+                                           aria-hidden="true"/>
+                                        <span t-out="project.name"/>
+                                    </DropdownItem>
+                                </t>
+                                <div t-if="!filteredProjectChoices.length" class="o_construction_project_none">
+                                    No project found
+                                </div>
+                            </t>
+                        </Dropdown>
+
+                        <div class="o_construction_dates" t-att-class="{ 'o_construction_filter_active': state.dateFrom or state.dateTo }">
+                            <i class="fa fa-calendar" aria-hidden="true"/>
+                            <DateTimeInput type="'date'" value="dateFromValue"
+                                           class="'o_construction_date_from'"
+                                           placeholder.translate="From"
+                                           onApply.bind="onDateFromApply"/>
+                            <span class="o_construction_dates_sep" aria-hidden="true">–</span>
+                            <DateTimeInput type="'date'" value="dateToValue"
+                                           class="'o_construction_date_to'"
+                                           placeholder.translate="To"
+                                           onApply.bind="onDateToApply"/>
+                        </div>
+
+                        <Dropdown menuClass="'o_construction_period_menu'">
+                            <button type="button" class="btn btn-secondary o_construction_period_toggle" title="Period">
+                                <i class="fa fa-clock-o" aria-hidden="true"/>
+                                <span class="d-none d-xl-inline">Period</span>
+                            </button>
+                            <t t-set-slot="content">
+                                <t t-foreach="periodPresets" t-as="preset" t-key="preset.key">
+                                    <DropdownItem class="'o_construction_period_' + preset.key"
+                                                  onSelected="() => this.applyPreset(preset.key)">
+                                        <t t-out="preset.label"/>
+                                    </DropdownItem>
+                                </t>
+                            </t>
+                        </Dropdown>
+
+                        <button t-if="hasActiveFilters" type="button"
+                                class="btn btn-link o_construction_reset" t-on-click="resetFilters">
+                            Clear filters
+                        </button>
+                    </div>
+                </t>
+
+                <t t-set-slot="control-panel-navigation-additional">
+                    <button type="button" class="btn btn-secondary o_construction_refresh"
+                            title="Refresh" aria-label="Refresh" t-on-click="refresh">
+                        <i class="fa fa-refresh" t-att-class="{ 'fa-spin': state.loading }" aria-hidden="true"/>
+                    </button>
+                </t>
+
+                <div class="o_construction_dash" t-att-class="{ 'o_construction_dash_busy': state.loading and data }" t-att-aria-busy="state.loading ? 'true' : 'false'">
+
+                    <!-- first load: skeletons -->
+                    <t t-if="!data and state.loading">
+                        <t t-call="construction_store.ProjectDashboard.Skeleton"/>
+                    </t>
+
+                    <!-- first load failed -->
+                    <div t-elif="!data" class="o_construction_dash_empty o_construction_dash_failed">
+                        <div class="o_construction_dash_empty_icon"><i class="fa fa-plug" aria-hidden="true"/></div>
+                        <h2>The dashboard could not be loaded</h2>
+                        <p>Check the connection and try again.</p>
+                        <button type="button" class="btn btn-primary" t-on-click="refresh">Try again</button>
+                    </div>
+
+                    <!-- no project to show -->
+                    <div t-elif="!hasProjects" class="o_construction_dash_empty">
+                        <div class="o_construction_dash_empty_icon"><i class="fa fa-building-o" aria-hidden="true"/></div>
+                        <h2>No project to show yet</h2>
+                        <p>
+                            The dashboard reads the projects you can open that have a bill of
+                            quantities or a site store. Approve a bill of quantities or give a
+                            project its store, and its figures appear here.
+                        </p>
+                        <button t-if="hasActiveFilters" type="button" class="btn btn-primary" t-on-click="resetFilters">
+                            Show all projects
+                        </button>
+                    </div>
+
+                    <t t-else="">
+                        <div class="o_construction_dash_summary">
+                            <span><i class="fa fa-building-o" aria-hidden="true"/> <t t-out="projectLabel"/></span>
+                            <span class="o_construction_dot" aria-hidden="true">·</span>
+                            <span><i class="fa fa-calendar" aria-hidden="true"/> <t t-out="periodLabel"/></span>
+                            <span class="o_construction_dot" aria-hidden="true">·</span>
+                            <span class="o_construction_updated" t-out="updatedLabel"/>
+                        </div>
+
+                        <!-- figures -->
+                        <section class="o_construction_kpi_grid" aria-label="Key figures">
+                            <t t-foreach="kpiCards" t-as="card" t-key="card.key">
+                                <KpiCard card="card" clickable="canOpen(card.key)" onOpen.bind="openDrill"/>
+                            </t>
+                        </section>
+
+                        <section t-if="evmCards.length" class="o_construction_kpi_grid o_construction_kpi_grid_evm o_construction_evm" aria-label="Earned value">
+                            <t t-foreach="evmCards" t-as="card" t-key="card.key">
+                                <KpiCard card="card" clickable="canOpen(card.key)" onOpen.bind="openDrill"/>
+                            </t>
+                        </section>
+
+                        <div t-if="evmCards.length" class="row g-3 o_construction_row">
+                            <div class="col-12">
+                                <section class="o_construction_panel o_construction_panel_scurve">
+                                    <header class="o_construction_panel_head">
+                                        <div>
+                                            <h2 class="o_construction_panel_title">S-Curve</h2>
+                                            <div class="o_construction_panel_sub">Planned value, earned value and actual cost, cumulative, last 12 months. Labour is the payroll booked on the project, draft or posted; months with no payroll entry yet are estimated from timesheets.</div>
+                                        </div>
+                                    </header>
+                                    <DashboardChart t-if="hasSCurve"
+                                                    data="data"
+                                                    build="charts.sCurve"
+                                                    height="300"
+                                                    label.translate="S-curve: planned value, earned value and actual cost"/>
+                                    <t t-else="" t-call="construction_store.ProjectDashboard.NoData"/>
+                                </section>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 o_construction_row">
+                            <!-- alerts come first on a phone, beside the chart on a wide screen -->
+                            <div class="col-12 col-xl-4 order-xl-2">
+                                <t t-call="construction_store.ProjectDashboard.Alerts"/>
+                            </div>
+                            <div class="col-12 col-xl-8 order-xl-1">
+                                <section class="o_construction_panel o_construction_panel_budget">
+                                    <header class="o_construction_panel_head">
+                                        <div>
+                                            <h2 class="o_construction_panel_title">Budget vs Actual by Work Type</h2>
+                                            <div class="o_construction_panel_sub">Budgeted cost of the approved BOQ items and what they cost so far</div>
+                                        </div>
+                                        <button t-if="canOpen('actual_cost')" type="button"
+                                                class="btn btn-link btn-sm o_construction_panel_link"
+                                                t-on-click="() => this.openDrill('actual_cost')">
+                                            Details
+                                        </button>
+                                    </header>
+                                    <DashboardChart t-if="hasWorkTypeCost"
+                                                    data="data"
+                                                    build="charts.budgetVsActual"
+                                                    height="workTypeChartHeight"
+                                                    label.translate="Budget vs actual cost by work type"/>
+                                    <t t-else="" t-call="construction_store.ProjectDashboard.NoData"/>
+                                </section>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 o_construction_row">
+                            <div class="col-12 col-xl-8">
+                                <section class="o_construction_panel o_construction_panel_monthly">
+                                    <header class="o_construction_panel_head">
+                                        <div>
+                                            <h2 class="o_construction_panel_title">Monthly Cost</h2>
+                                            <div class="o_construction_panel_sub">Materials issued, direct purchases, subcontract work and labour, last 12 months</div>
+                                        </div>
+                                    </header>
+                                    <DashboardChart t-if="hasMonthlyCost"
+                                                    data="data"
+                                                    build="charts.monthly"
+                                                    height="300"
+                                                    label.translate="Monthly cost"/>
+                                    <t t-else="" t-call="construction_store.ProjectDashboard.NoData"/>
+                                    <div t-if="hasMonthlyCost and hasEstimatedLabour" class="o_construction_panel_note">
+                                        <span class="o_construction_hatch_swatch" aria-hidden="true"/>
+                                        Hatched labour: estimated from timesheets, no payroll entry yet
+                                    </div>
+                                </section>
+                            </div>
+                            <div class="col-12 col-xl-4">
+                                <section class="o_construction_panel o_construction_panel_boq">
+                                    <header class="o_construction_panel_head">
+                                        <div>
+                                            <h2 class="o_construction_panel_title">BOQ Value by Work Type</h2>
+                                            <div class="o_construction_panel_sub">Selling value of the approved bills</div>
+                                        </div>
+                                        <button t-if="canOpen('boq_value')" type="button"
+                                                class="btn btn-link btn-sm o_construction_panel_link"
+                                                t-on-click="() => this.openDrill('boq_value')">
+                                            Details
+                                        </button>
+                                    </header>
+                                    <div t-if="hasBoqValue" class="o_construction_donut">
+                                        <DashboardChart data="data"
+                                                        build="charts.boqDoughnut"
+                                                        height="200"
+                                                        label.translate="BOQ value by work type">
+                                            <div class="o_construction_donut_center">
+                                                <span class="o_construction_donut_total" t-att-data-tooltip="money(boqTotal)" t-out="moneyCompact(boqTotal)"/>
+                                                <span class="o_construction_donut_caption">Total</span>
+                                            </div>
+                                        </DashboardChart>
+                                        <ul class="o_construction_legend list-unstyled">
+                                            <li t-foreach="data.slices" t-as="slice" t-key="slice_index">
+                                                <span t-attf-class="o_construction_swatch o_construction_swatch_{{slice.colorKey}}" aria-hidden="true"/>
+                                                <span class="o_construction_legend_name" t-out="slice.name" t-att-title="slice.name"/>
+                                                <span class="o_construction_legend_value" t-att-data-tooltip="money(slice.value)" t-out="moneyCompact(slice.value)"/>
+                                                <span class="o_construction_legend_share" t-out="percent(slice.share)"/>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                    <t t-else="" t-call="construction_store.ProjectDashboard.NoData"/>
+                                </section>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 o_construction_row">
+                            <div class="col-12 col-xl-6">
+                                <section class="o_construction_panel o_construction_panel_materials">
+                                    <header class="o_construction_panel_head">
+                                        <div>
+                                            <h2 class="o_construction_panel_title">Top Materials</h2>
+                                            <div class="o_construction_panel_sub">The ten largest budgets, in each product's own unit</div>
+                                        </div>
+                                        <button t-if="canOpen('materials_issued')" type="button"
+                                                class="btn btn-link btn-sm o_construction_panel_link"
+                                                t-on-click="() => this.openDrill('materials_issued')">
+                                            Details
+                                        </button>
+                                    </header>
+                                    <DashboardChart t-if="hasTopMaterials"
+                                                    data="data"
+                                                    build="charts.topMaterials"
+                                                    height="topMaterialsChartHeight"
+                                                    label.translate="Top materials: budget and issued"/>
+                                    <t t-else="" t-call="construction_store.ProjectDashboard.NoData"/>
+                                </section>
+                            </div>
+                            <div class="col-12 col-xl-6">
+                                <t t-call="construction_store.ProjectDashboard.OverBudget"/>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </Layout>
+        </div>
+    </t>
+
+    <t t-name="construction_store.ProjectDashboard.NoData">
+        <div class="o_construction_nodata">
+            <i class="fa fa-bar-chart" aria-hidden="true"/>
+            <span>Nothing recorded for these projects and dates</span>
+        </div>
+    </t>
+
+    <t t-name="construction_store.ProjectDashboard.Skeleton">
+        <div class="o_construction_kpi_grid" aria-hidden="true">
+            <t t-foreach="[1, 2, 3, 4, 5, 6, 7, 8]" t-as="i" t-key="i">
+                <div class="o_construction_kpi o_construction_kpi_skeleton">
+                    <span class="o_construction_skeleton o_construction_skeleton_line w-50"/>
+                    <span class="o_construction_skeleton o_construction_skeleton_value"/>
+                    <span class="o_construction_skeleton o_construction_skeleton_line w-75"/>
+                </div>
+            </t>
+        </div>
+        <div class="row g-3 o_construction_row" aria-hidden="true">
+            <div class="col-12 col-xl-8">
+                <div class="o_construction_panel"><span class="o_construction_skeleton o_construction_skeleton_chart"/></div>
+            </div>
+            <div class="col-12 col-xl-4">
+                <div class="o_construction_panel"><span class="o_construction_skeleton o_construction_skeleton_chart"/></div>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="construction_store.ProjectDashboard.Alerts">
+        <section class="o_construction_panel o_construction_alerts">
+            <header class="o_construction_panel_head">
+                <div>
+                    <h2 class="o_construction_panel_title">Alerts</h2>
+                    <div class="o_construction_panel_sub">What needs someone's attention</div>
+                </div>
+                <span t-if="alerts.length" class="o_construction_alerts_total" t-att-title="number(alertsTotal)" t-out="number(alertsTotal)"/>
+            </header>
+            <ul t-if="alerts.length" class="o_construction_alert_list list-unstyled">
+                <li t-foreach="alerts" t-as="alert" t-key="alert.key">
+                    <button type="button"
+                            t-attf-class="o_construction_alert o_construction_alert_{{alert.level}}"
+                            t-att-data-key="alert.key"
+                            t-att-title="alert.help or ''"
+                            t-on-click="() => this.openAction(alert.action)">
+                        <span class="o_construction_alert_icon" aria-hidden="true">
+                            <i t-attf-class="fa fa-fw {{alertIcon(alert.level)}}"/>
+                        </span>
+                        <span class="o_construction_alert_text">
+                            <span class="o_construction_alert_label" t-out="alert.label"/>
+                            <span class="o_construction_alert_level" t-out="alertLevelLabel(alert.level)"/>
+                        </span>
+                        <span class="o_construction_alert_count" t-out="number(alert.count)"/>
+                        <i t-attf-class="fa {{chevronIcon}} o_construction_alert_chevron" aria-hidden="true"/>
+                    </button>
+                </li>
+            </ul>
+            <div t-else="" class="o_construction_alerts_clear">
+                <i class="fa fa-check-circle" aria-hidden="true"/>
+                <span>Nothing needs attention</span>
+            </div>
+        </section>
+    </t>
+
+    <t t-name="construction_store.ProjectDashboard.OverBudget">
+        <section class="o_construction_panel o_construction_over_budget">
+            <header class="o_construction_panel_head">
+                <div>
+                    <h2 class="o_construction_panel_title">Items over Budget</h2>
+                    <div class="o_construction_panel_sub">BOQ items that cost more than their budget, worst first</div>
+                </div>
+                <button t-if="canOpen('items_over_budget')" type="button"
+                        class="btn btn-link btn-sm o_construction_panel_link"
+                        t-on-click="() => this.openDrill('items_over_budget')">
+                    See all
+                </button>
+            </header>
+            <div t-if="data.over_budget_items.length" class="table-responsive">
+                <table class="table table-sm o_construction_table mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Code</th>
+                            <th scope="col">Item</th>
+                            <th scope="col" class="d-none d-md-table-cell">Project</th>
+                            <th scope="col" class="text-end">Budget</th>
+                            <th scope="col" class="text-end">Actual</th>
+                            <th scope="col" class="o_construction_col_used">Used</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="data.over_budget_items" t-as="item" t-key="item.id or item_index"
+                            class="o_construction_row_link" t-on-click="() => this.openRecord('construction.boq.line', item.id)">
+                            <td class="o_construction_code" t-out="item.code or noValue"/>
+                            <td class="o_construction_name"><span t-out="item.name" t-att-title="item.name"/></td>
+                            <td class="d-none d-md-table-cell o_construction_muted" t-out="item.project"/>
+                            <td class="text-end o_construction_num" t-att-data-tooltip="money(item.budget)" t-out="moneyCompact(item.budget)"/>
+                            <td class="text-end o_construction_num" t-att-data-tooltip="money(item.actual)" t-out="moneyCompact(item.actual)"/>
+                            <td class="o_construction_col_used">
+                                <t t-set="usage" t-value="usedBar(item)"/>
+                                <div class="o_construction_used">
+                                    <div class="o_construction_meter">
+                                        <span t-attf-class="o_construction_meter_fill o_construction_bg_{{ item.used_pct > 100 ? 'muted' : usedTone(item) }}"
+                                              t-attf-style="width: {{usage.base}}%;"/>
+                                        <span t-if="usage.over" class="o_construction_meter_fill o_construction_bg_danger"
+                                              t-attf-style="width: {{usage.over}}%;"/>
+                                    </div>
+                                    <span t-attf-class="o_construction_used_pct o_construction_text_{{usedTone(item)}}" t-out="percent(item.used_pct)"/>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div t-else="" class="o_construction_alerts_clear">
+                <i class="fa fa-check-circle" aria-hidden="true"/>
+                <span>No BOQ item is over its budget</span>
+            </div>
+        </section>
+    </t>
+
+</templates>
