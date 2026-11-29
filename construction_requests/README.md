@@ -15,7 +15,7 @@ Odoo 19 module for employee and site requests in a construction company: leave, 
 
 ## Dependencies
 
-Odoo 19 modules: `base`, `mail`, `hr`, `project`, `stock`. Related repositories (optional bridges):
+Odoo 19 modules: `base`, `mail`, `hr`, `project`, `stock`. Optional bridges, in this repository:
 `construction_requests_payroll`, `construction_requests_purchase`, `construction_store`.
 
 ## Installation
