@@ -54,6 +54,9 @@ ANALYTIC_PLAN = 'Project'
 # twenty-odd thousand lines finishes.
 BATCH_SIZE = 500
 
+# The overtime line of a day is told from the regular one by this end of its name.
+OVERTIME_SUFFIX = ' - Overtime'
+
 
 class ConstructionAttendance(models.Model):
     _inherit = 'construction.attendance'
@@ -106,6 +109,84 @@ class ConstructionAttendance(models.Model):
         return pytz.utc.localize(attendance.check_in).astimezone(site_tz(self.env)).date()
 
     # ------------------------------------------------------------------
+    # What people did by hand on the lines this generator replaces
+    # ------------------------------------------------------------------
+    @api.model
+    def _construction_timesheet_key(self, employee_id, project_id, date, overtime):
+        return (employee_id, project_id, date, bool(overtime))
+
+    @api.model
+    def _construction_remember_hand_work(self, stale):
+        """What an engineer set by hand on the lines about to be replaced.
+
+        One read for all of them. Returns (carry, ambiguous): carry maps
+        (employee, project, date, is_overtime) to {'task': id, 'validated': bool}
+        for a key whose lines name exactly one task (or were all validated);
+        ambiguous counts the keys whose lines name several tasks, which keep
+        no task rather than a guess.
+        """
+        if not stale:
+            return {}, 0
+        has_validated = 'validated' in stale._fields
+        fields_list = ['employee_id', 'project_id', 'date', 'name', 'task_id']
+        if has_validated:
+            fields_list.append('validated')
+        tasks = {}
+        validated = {}
+        for row in stale.read(fields_list):
+            if not (row['employee_id'] and row['project_id']):
+                continue
+            key = self._construction_timesheet_key(
+                row['employee_id'][0], row['project_id'][0], row['date'],
+                (row['name'] or '').endswith(OVERTIME_SUFFIX))
+            tasks.setdefault(key, set())
+            if row['task_id']:
+                tasks[key].add(row['task_id'][0])
+            if has_validated:
+                validated[key] = validated.get(key, True) and bool(row['validated'])
+        carry = {}
+        ambiguous = 0
+        for key, task_ids in tasks.items():
+            if len(task_ids) > 1:
+                ambiguous += 1
+            if len(task_ids) == 1 or validated.get(key):
+                carry[key] = {
+                    'task': next(iter(task_ids)) if len(task_ids) == 1 else False,
+                    'validated': bool(validated.get(key)),
+                }
+        return carry, ambiguous
+
+    @api.model
+    def _construction_usable_tasks(self, carry):
+        """{task id: project id} for the remembered tasks that are still active."""
+        task_ids = {v['task'] for v in carry.values() if v['task']}
+        if not task_ids:
+            return {}
+        tasks = self.env['project.task'].sudo().with_context(active_test=False).search_read(
+            [('id', 'in', list(task_ids))], ['project_id', 'active'])
+        return {t['id']: t['project_id'][0] for t in tasks
+                if t['active'] and t['project_id']}
+
+    @api.model
+    def _construction_restore_validated(self, entries, flags):
+        """Validate again the lines whose predecessor was validated.
+
+        Only where timesheet_grid adds the field. A refusal leaves the lines
+        unvalidated, the safe side, and must not cost the lines themselves.
+        """
+        todo = entries.browse()
+        for entry, flag in zip(entries, flags):
+            if flag:
+                todo |= entry
+        if not todo or 'validated' not in todo._fields:
+            return
+        try:
+            with self.env.cr.savepoint():
+                todo.write({'validated': True})
+        except Exception as e:
+            _logger.warning("timesheet: validation not restored: %s", e)
+
+    # ------------------------------------------------------------------
     # Generation
     # ------------------------------------------------------------------
     @api.model
@@ -140,6 +221,12 @@ class ConstructionAttendance(models.Model):
             ('name', '=like', TIMESHEET_TAG + '%'),
         ])
         removed = len(stale)
+        # A task (and, where timesheet_grid is installed, the validation) set by
+        # hand on one of these lines must outlive the re-run, so it is read
+        # before the lines go and put back on the line that replaces it.
+        carry, ambiguous = self._construction_remember_hand_work(stale)
+        usable_tasks = self._construction_usable_tasks(carry)
+        has_validated = 'validated' in Analytic._fields
         if stale:
             stale.unlink()
 
@@ -168,6 +255,8 @@ class ConstructionAttendance(models.Model):
                 (att.employee_id.id, self._attendance_local_day(att)), att)
 
         to_create = []
+        to_validate = []  # parallel to to_create: put the validation back
+        carried = 0
         for line in lines:
             employee = self._match_hr_employee(line, lookup)
             if not employee:
@@ -199,14 +288,26 @@ class ConstructionAttendance(models.Model):
                                  (overtime, f"{project.name} - Overtime")):
                 if hours <= 0:
                     continue
-                to_create.append({
+                is_overtime = label != project.name
+                vals = {
                     'name': f"{TIMESHEET_TAG} {label}",
                     'employee_id': employee.id,
                     'project_id': project.id,
                     'date': line.date,
                     'unit_amount': hours,
                     'company_id': company.id,
-                })
+                }
+                kept = carry.get(self._construction_timesheet_key(
+                    employee.id, project.id, line.date, is_overtime))
+                restore = False
+                if kept:
+                    task_id = kept['task']
+                    if task_id and usable_tasks.get(task_id) == project.id:
+                        vals['task_id'] = task_id
+                        carried += 1
+                    restore = has_validated and kept['validated']
+                to_validate.append(restore)
+                to_create.append(vals)
 
         _logger.info("timesheet: %s line(s) to write", len(to_create))
 
@@ -220,16 +321,20 @@ class ConstructionAttendance(models.Model):
                     # is among the written values, so writing it alone is what
                     # makes the zero stick.
                     entries.write({'amount': 0.0})
+                    self._construction_restore_validated(
+                        entries, to_validate[start:start + BATCH_SIZE])
                 report['written'] += len(batch)
             except Exception as e:
                 # One bad line should not cost the batch, so fall back to
                 # writing this batch a line at a time to isolate it.
                 _logger.warning("timesheet batch failed, retrying one by one: %s", e)
-                for vals in batch:
+                for offset, vals in enumerate(batch):
                     try:
                         with self.env.cr.savepoint():
                             entry = Analytic.create(vals)
                             entry.write({'amount': 0.0})
+                            self._construction_restore_validated(
+                                entry, [to_validate[start + offset]])
                         report['written'] += 1
                     except Exception as inner:
                         report['failed'] += 1
@@ -239,9 +344,10 @@ class ConstructionAttendance(models.Model):
             _logger.info("timesheet: %s/%s written", report['written'], len(to_create))
 
         _logger.info(
-            "timesheet: %s line(s) removed, %s written | skipped: "
+            "timesheet: %s line(s) removed, %s written, %s task(s) carried over, "
+            "%s key(s) with several tasks left without | skipped: "
             "%s no employee, %s no project, %s no hr.attendance, %s no hours, %s failed",
-            removed, report['written'], report['no_employee'], report['no_project'],
+            removed, report['written'], carried, ambiguous, report['no_employee'], report['no_project'],
             report['no_attendance'], report['no_hours'], report['failed'],
         )
         return True

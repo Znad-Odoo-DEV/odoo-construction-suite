@@ -19,6 +19,7 @@ into daily attendance, worked hours and overtime per employee.
 - Attendance dashboard and pivot/graph analysis.
 - Groups: Time Keeper (non-staff lines of the user's companies) and
   Construction HR Admin (everything).
+- The daily project timesheet run keeps a task set by hand on an attendance hours line.
 
 ## Dependencies
 
