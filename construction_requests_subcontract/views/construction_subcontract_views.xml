@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- What the approved certificates add up to on the contract, beside the
+         terms they were worked out from. -->
+    <record id="view_construction_subcontract_form_certificates" model="ir.ui.view">
+        <field name="name">construction.subcontract.form.certificates</field>
+        <field name="model">construction.subcontract</field>
+        <field name="inherit_id" ref="construction_subcontract.view_construction_subcontract_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='terms']/group" position="after">
+                <group string="To date, on the approved certificates"
+                       name="certificate_balances">
+                    <group string="Retention" name="retention_balances"
+                           invisible="not has_retention and not retention_held">
+                        <field name="retention_held" widget="monetary"/>
+                        <field name="retention_released" widget="monetary"/>
+                        <field name="retention_balance" widget="monetary"/>
+                    </group>
+                    <group string="Advance" name="advance_balances"
+                           invisible="not has_advance and not advance_drawn">
+                        <field name="advance_drawn" widget="monetary"/>
+                        <field name="advance_recovered" widget="monetary"/>
+                        <field name="advance_balance" widget="monetary"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

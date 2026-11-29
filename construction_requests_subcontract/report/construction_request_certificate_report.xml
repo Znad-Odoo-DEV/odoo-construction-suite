@@ -75,6 +75,7 @@
                                     <th>Description</th>
                                     <th style="text-align: center;">Unit</th>
                                     <th style="text-align: right;">Quantity</th>
+                                    <th style="text-align: right;">%</th>
                                     <th style="text-align: right;">Rate</th>
                                     <th style="text-align: right;">Amount</th>
                                 </tr>
@@ -105,12 +106,14 @@
                                     <td style="text-align: right;">
                                         <span t-field="line.quantity"/></td>
                                     <td style="text-align: right;">
+                                        <span t-out="'%g' % line.billed_percent"/></td>
+                                    <td style="text-align: right;">
                                         <span t-field="line.unit_price"/></td>
                                     <td style="text-align: right;">
                                         <span t-field="line.amount"/></td>
                                 </tr>
                                 <tr t-if="not o.certificate_line_ids">
-                                    <td colspan="6" class="text-center text-muted">
+                                    <td colspan="7" class="text-center text-muted">
                                         Nothing has been claimed on this certificate.
                                     </td>
                                 </tr>
@@ -128,6 +131,13 @@
                                 <td style="padding: 2px 0;">Work Done</td>
                                 <td style="text-align: right;">
                                     <span t-field="o.certificate_gross"/></td>
+                            </tr>
+                            <tr t-if="o.certificate_payable != o.certificate_gross">
+                                <td>Payable Before Deductions
+                                    <span class="text-muted"
+                                          t-out="'(paid on progress, ' + str(round(o.contract_id.progressive_percent * 100, 2)) + '%)'"/></td>
+                                <td style="text-align: right;">
+                                    <span t-field="o.certificate_payable"/></td>
                             </tr>
                             <tr t-if="o.certificate_retention">
                                 <td>Less Retention
@@ -151,6 +161,17 @@
                                 <td style="text-align: right;">
                                     <span t-out="-o.certificate_penalty"
                                           t-options='{"widget": "float", "precision": 2}'/></td>
+                            </tr>
+                            <tr t-if="o.certificate_materials">
+                                <td>Less Materials Issued</td>
+                                <td style="text-align: right;">
+                                    <span t-out="-o.certificate_materials"
+                                          t-options='{"widget": "float", "precision": 2}'/></td>
+                            </tr>
+                            <tr t-if="o.certificate_retention_release">
+                                <td>Add Retention Released</td>
+                                <td style="text-align: right;">
+                                    <span t-field="o.certificate_retention_release"/></td>
                             </tr>
                             <tr style="border-top: 1px solid #999;">
                                 <td style="padding-top: 3px;"><strong>Sub Total</strong></td>

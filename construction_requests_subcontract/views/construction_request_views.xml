@@ -5,7 +5,7 @@
       The certificate page, laid out the way the site reads one: what it is
       claimed against at the top, the measured work in the middle, and the
       money at the bottom in the order it has always been read - work done,
-      less retention, less advance recovery, less any penalty, plus VAT.
+      less retention, less advance recovery, less any penalty, less any materials issued to the subcontractor, plus VAT.
 
       Every figure is the arithmetic of the lines, so a certificate and the
       bill raised from it cannot differ by the rounding of a percentage.
@@ -65,7 +65,8 @@
                         </group>
                     </group>
 
-                    <field name="certificate_line_ids" readonly="state != 'draft'">
+                    <field name="certificate_line_ids"
+                           readonly="state != 'draft' or certificate_locked">
                         <list>
                             <field name="sequence" widget="handle"/>
                             <field name="line_no" string="SL."/>
@@ -75,8 +76,10 @@
                             <field name="pieces_per_unit" optional="hide"
                                    string="Pieces/Unit"/>
                             <field name="quantity" sum="Quantity" digits="[16,3]"/>
+                            <field name="billed_percent" string="%"/>
                             <field name="unit_price"/>
                             <field name="is_advance_payment" optional="hide"/>
+                            <field name="is_retention_release" optional="hide"/>
                             <field name="amount" sum="Work Done"/>
                             <field name="currency_id" column_invisible="True"/>
                         </list>
@@ -93,8 +96,10 @@
                                     <field name="unit_price"/>
                                     <field name="pieces_per_unit"/>
                                     <field name="quantity" readonly="1" digits="[16,3]"/>
+                                    <field name="billed_percent"/>
                                     <field name="amount" readonly="1"/>
                                     <field name="is_advance_payment"/>
+                                    <field name="is_retention_release"/>
                                     <field name="currency_id" invisible="1"/>
                                 </group>
                             </group>
@@ -107,8 +112,11 @@
                                             <field name="sector_id"
                                                    options="{'no_create': True}"/>
                                             <field name="name"/>
+                                            <field name="contract_type"
+                                                   column_invisible="True"/>
                                             <field name="quantity_agreed" readonly="1"
-                                                   string="Total Qty"/>
+                                                   string="Total Qty"
+                                                   invisible="contract_type == 'rate_only'"/>
                                             <field name="quantity_certified_before"
                                                    readonly="1" string="Previously Done"/>
                                             <field name="quantity" sum="Claimed" digits="[16,3]"/>
@@ -119,7 +127,10 @@
                                     <div class="text-muted">
                                         A row in red claims more than the sector was
                                         agreed at, counting the certificates before
-                                        this one.
+                                        this one. A certificate past its sectors
+                                        once the approved ones are counted is
+                                        approved by the project's manager or a
+                                        subcontracts administrator only.
                                     </div>
                                 </page>
                             </notebook>
@@ -130,6 +141,14 @@
                         <field name="certificate_notes" nolabel="1"
                                readonly="state != 'draft'"/>
                     </group>
+
+                    <div class="alert alert-info" role="alert" name="locked_notice"
+                         invisible="not certificate_locked">
+                        <field name="certificate_locked" invisible="1"/>
+                        These figures are the ones certified at the time. They
+                        are kept as they are, whatever is changed on the
+                        certificate or the contract.
+                    </div>
 
                     <group>
                         <group name="net">
@@ -143,6 +162,8 @@
                         <group name="summary" string="Invoice summary">
                             <field name="certificate_gross" widget="monetary"
                                    string="Total Work Done"/>
+                            <field name="certificate_payable" widget="monetary"
+                                   invisible="certificate_payable == certificate_gross"/>
                             <separator string="Advance"
                                        invisible="certificate_advance_recovery == 0"/>
                             <field name="certificate_advance_recovery" widget="monetary"
@@ -152,13 +173,26 @@
                             <field name="certificate_retention" widget="monetary"
                                    invisible="certificate_retention == 0"/>
                             <separator string="Penalty"/>
-                            <field name="has_penalty" readonly="state != 'draft'"/>
+                            <field name="has_penalty"
+                                   readonly="state != 'draft' or certificate_locked"/>
                             <field name="certificate_penalty" widget="monetary"
                                    invisible="not has_penalty"
-                                   readonly="state != 'draft'"/>
+                                   readonly="state != 'draft' or certificate_locked"/>
                             <field name="penalty_reason" invisible="not has_penalty"
-                                   readonly="state != 'draft'"
+                                   readonly="state != 'draft' or certificate_locked"
                                    placeholder="What the deduction is for"/>
+                            <separator string="Materials Issued"
+                                       invisible="certificate_materials == 0 and state in ('approved', 'cancelled')"/>
+                            <field name="certificate_materials" widget="monetary"
+                                   invisible="certificate_materials == 0 and state in ('approved', 'cancelled')"/>
+                            <button name="action_refresh_materials" type="object"
+                                    string="Count Materials Issued" class="btn-link"
+                                    icon="fa-refresh"
+                                    invisible="state in ('approved', 'cancelled') or certificate_locked"/>
+                            <separator string="Retention Released"
+                                       invisible="certificate_retention_release == 0"/>
+                            <field name="certificate_retention_release" widget="monetary"
+                                   invisible="certificate_retention_release == 0"/>
                             <separator string="Summary"/>
                             <field name="certificate_subtotal" widget="monetary"/>
                             <field name="certificate_vat" widget="monetary"
@@ -166,6 +200,20 @@
                         </group>
                     </group>
                 </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_picking_form_construction_subcontract" model="ir.ui.view">
+        <field name="name">stock.picking.form.construction.subcontract</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='origin']" position="after">
+                <field name="construction_subcontract_id"
+                       invisible="picking_type_code != 'outgoing' and not construction_subcontract_id"
+                       readonly="state == 'cancel'"
+                       options="{'no_create': True}"/>
             </xpath>
         </field>
     </record>
