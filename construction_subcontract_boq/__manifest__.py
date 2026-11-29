@@ -19,11 +19,12 @@ Installs itself as soon as both sides are there.
     'author': 'Znad-Odoo-DEV',
     'website': 'https://github.com/Znad-Odoo-DEV/odoo-construction-suite',
     'category': 'Services/Project',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'license': 'LGPL-3',
     'depends': ['construction_subcontract', 'construction_boq'],
     'data': [
         'views/construction_subcontract_views.xml',
+        'views/construction_subcontract_boq_menus.xml',
     ],
     'auto_install': True,
     'installable': True,
