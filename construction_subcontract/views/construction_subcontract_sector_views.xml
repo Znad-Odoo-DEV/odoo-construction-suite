@@ -41,12 +41,17 @@
                 <field name="name"/>
                 <field name="work_id" optional="show"/>
                 <field name="unit" optional="hide"/>
-                <field name="quantity" sum="Quantity"/>
+                <field name="contract_type" column_invisible="True"/>
+                <field name="quantity" sum="Quantity"
+                       invisible="contract_type == 'rate_only'"/>
                 <field name="quantity_certified" sum="Certified"/>
-                <field name="quantity_remaining" sum="Remaining" optional="show"/>
-                <field name="percent_done" widget="percentage" optional="show"/>
+                <field name="quantity_remaining" sum="Remaining" optional="show"
+                       invisible="contract_type == 'rate_only'"/>
+                <field name="percent_done" widget="percentage" optional="show"
+                       invisible="contract_type == 'rate_only'"/>
                 <field name="unit_price" optional="hide"/>
-                <field name="amount" sum="Amount" optional="show"/>
+                <field name="amount" sum="Amount" optional="show"
+                       invisible="contract_type == 'rate_only'"/>
                 <field name="currency_id" column_invisible="True"/>
             </list>
         </field>
@@ -68,16 +73,19 @@
                         </group>
                         <group>
                             <field name="unit" readonly="1"/>
-                            <field name="quantity"/>
+                            <field name="contract_type" invisible="1"/>
+                            <field name="quantity" invisible="contract_type == 'rate_only'"/>
                             <field name="unit_price"/>
                             <field name="factor"/>
-                            <field name="amount"/>
+                            <field name="amount" invisible="contract_type == 'rate_only'"/>
                             <field name="currency_id" invisible="1"/>
                         </group>
                         <group string="Certified">
                             <field name="quantity_certified"/>
-                            <field name="quantity_remaining"/>
-                            <field name="percent_done" widget="percentage"/>
+                            <field name="quantity_remaining"
+                                   invisible="contract_type == 'rate_only'"/>
+                            <field name="percent_done" widget="percentage"
+                                   invisible="contract_type == 'rate_only'"/>
                         </group>
                     </group>
                 </sheet>
@@ -136,20 +144,24 @@
                                 <field name="reference"/>
                                 <field name="name"/>
                                 <field name="work_id"/>
-                                <field name="quantity" sum="Quantity"/>
+                                <field name="contract_type" column_invisible="True"/>
+                                <field name="quantity" sum="Quantity"
+                                       invisible="contract_type == 'rate_only'"/>
                                 <field name="unit_price"/>
                                 <field name="factor" optional="hide"/>
-                                <field name="amount" sum="Amount"/>
+                                <field name="amount" sum="Amount"
+                                       invisible="contract_type == 'rate_only'"/>
                                 <field name="quantity_certified" readonly="1"/>
                                 <field name="currency_id" column_invisible="True"/>
                             </list>
                         </field>
-                        <group class="oe_subtotal_footer oe_right">
+                        <group class="oe_subtotal_footer oe_right"
+                               invisible="contract_type == 'rate_only'">
                             <field name="quantity_in_sectors"/>
                             <field name="quantity" string="Item Quantity"/>
                         </group>
                         <div class="alert alert-warning" role="alert"
-                             invisible="quantity_in_sectors == quantity">
+                             invisible="quantity_in_sectors == quantity or contract_type == 'rate_only'">
                             The sectors do not add up to the item's quantity.
                         </div>
                     </page>

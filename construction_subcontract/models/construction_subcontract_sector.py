@@ -44,6 +44,7 @@ class ConstructionSubcontractSector(models.Model):
     company_id = fields.Many2one(related='item_id.company_id', store=True, index=True)
     currency_id = fields.Many2one(related='item_id.currency_id')
     unit = fields.Selection(related='item_id.unit')
+    contract_type = fields.Selection(related='contract_id.contract_type')
 
     sequence = fields.Integer(string="Sequence", default=10)
     reference = fields.Char(string="Ref. No.")
@@ -90,10 +91,12 @@ class ConstructionSubcontractSector(models.Model):
 
     active = fields.Boolean(string="Active", default=True)
 
-    @api.depends('quantity', 'unit_price', 'factor')
+    @api.depends('quantity', 'unit_price', 'factor', 'contract_id.contract_type')
     def _compute_amount(self):
         for sector in self:
-            sector.amount = sector.quantity * sector.unit_price * (sector.factor or 1.0)
+            sector.amount = (
+                0.0 if sector.contract_id.contract_type == 'rate_only'
+                else sector.quantity * sector.unit_price * (sector.factor or 1.0))
 
     def _certified_quantities(self):
         """How much of each sector is claimed, keyed by sector id.
@@ -106,12 +109,18 @@ class ConstructionSubcontractSector(models.Model):
         """
         return {}
 
-    @api.depends('quantity')
+    @api.depends('quantity', 'contract_id.contract_type')
     def _compute_certified(self):
         claimed = self._certified_quantities()
         for sector in self:
             done = claimed.get(sector.id, 0.0)
             sector.quantity_certified = done
+            # On a rate only contract the sector's quantity is not a limit:
+            # there is nothing remaining of it and no percentage of it done.
+            if sector.contract_id.contract_type == 'rate_only':
+                sector.quantity_remaining = 0.0
+                sector.percent_done = 0.0
+                continue
             sector.quantity_remaining = sector.quantity - done
             sector.percent_done = (
                 100.0 * done / sector.quantity if sector.quantity else 0.0)

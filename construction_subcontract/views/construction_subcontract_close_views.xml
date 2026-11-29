@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_construction_subcontract_close_form" model="ir.ui.view">
+        <field name="name">construction.subcontract.close.form</field>
+        <field name="model">construction.subcontract.close</field>
+        <field name="arch" type="xml">
+            <form string="Close with Work or Money Open">
+                <p>
+                    This is still open on the contract. Closed now, it stays
+                    open in the accounts while the contract no longer shows
+                    in the running ones.
+                </p>
+                <field name="open_items" nolabel="1"/>
+                <field name="contract_ids" invisible="1"/>
+                <footer>
+                    <button name="action_close_anyway" type="object"
+                            string="Close Anyway" class="btn-primary"
+                            data-hotkey="q"/>
+                    <button string="Discard" special="cancel"
+                            class="btn-secondary" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

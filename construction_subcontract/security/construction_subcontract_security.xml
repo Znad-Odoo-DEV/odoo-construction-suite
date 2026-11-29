@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="rule_construction_subcontract_company" model="ir.rule">
+        <field name="name">Subcontract: own companies</field>
+        <field name="model_id" ref="model_construction_subcontract"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_construction_subcontract_item_company" model="ir.rule">
+        <field name="name">Subcontract Item: own companies</field>
+        <field name="model_id" ref="model_construction_subcontract_item"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_construction_subcontract_sector_company" model="ir.rule">
+        <field name="name">Subcontract Sector: own companies</field>
+        <field name="model_id" ref="model_construction_subcontract_sector"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+</odoo>

@@ -5,7 +5,9 @@ The contract holds what was agreed and works out what has happened. The
 agreed part is typed because it is an agreement; the rest is added up, because
 it is arithmetic and arithmetic does not need to be remembered.
 """
-from odoo import _, api, fields, models
+from markupsafe import Markup
+
+from odoo import Command, _, api, fields, models
 from odoo.exceptions import UserError
 
 
@@ -60,11 +62,15 @@ class ConstructionSubcontract(models.Model):
             ('unit_price', "Unit Price"),
             ('remeasurable', "Remeasurable"),
             ('lump_sum', "Lump Sum"),
+            ('rate_only', "Rate Only"),
         ],
         string="Type of Contract", required=True, default='unit_price',
         tracking=True,
         help="A unit price contract is paid for what is measured at agreed "
-             "rates. A lump sum is paid for the whole of it.",
+             "rates. A lump sum is paid for the whole of it. A rate only "
+             "contract agrees the rates and nothing else: no quantities and "
+             "no total, each service done is paid at its rate, like an open "
+             "purchase order.",
     )
 
     state = fields.Selection(
@@ -139,7 +145,8 @@ class ConstructionSubcontract(models.Model):
 
     @api.depends('item_ids.sector_ids.quantity_certified',
                  'item_ids.sector_ids.unit_price',
-                 'item_ids.sector_ids.factor', 'amount_untaxed')
+                 'item_ids.sector_ids.factor', 'amount_untaxed',
+                 'contract_type')
     def _compute_progress(self):
         for contract in self:
             done = 0.0
@@ -147,15 +154,24 @@ class ConstructionSubcontract(models.Model):
                 done += (sector.quantity_certified * sector.unit_price
                          * (sector.factor or 1.0))
             contract.amount_certified = done
-            contract.amount_remaining = contract.amount_untaxed - done
+            # A rate only contract has no total, so nothing is "left" of it and
+            # no percentage of it is done; what was certified is the figure.
+            rate_only = contract.contract_type == 'rate_only'
+            contract.amount_remaining = (
+                0.0 if rate_only else contract.amount_untaxed - done)
             contract.percent_certified = (
                 100.0 * done / contract.amount_untaxed
-                if contract.amount_untaxed else 0.0)
+                if contract.amount_untaxed and not rate_only else 0.0)
 
-    @api.depends('item_ids.amount', 'vat_applicable', 'vat_percent')
+    @api.depends('item_ids.amount', 'vat_applicable', 'vat_percent',
+                 'contract_type')
     def _compute_amounts(self):
         for contract in self:
-            untaxed = sum(contract.item_ids.mapped('amount'))
+            # No quantities were agreed, so there is no contract amount: the
+            # contract is worth what is certified against it, not a number
+            # typed at the start.
+            untaxed = (0.0 if contract.contract_type == 'rate_only'
+                       else sum(contract.item_ids.mapped('amount')))
             tax = (untaxed * contract.vat_percent / 100.0
                    if contract.vat_applicable else 0.0)
             contract.amount_untaxed = untaxed
@@ -225,6 +241,13 @@ class ConstructionSubcontract(models.Model):
                 raise UserError(self.env._(
                     "%s has no bill of quantities. There is nothing to "
                     "certify against.", contract.display_name))
+            # A rate only contract has no quantities to check, so the rates are
+            # what makes it certifiable: an item without one cannot be paid.
+            if (contract.contract_type == 'rate_only'
+                    and not all(contract.item_ids.mapped('unit_price'))):
+                raise UserError(self.env._(
+                    "%s is a rate only contract, so every item needs its "
+                    "unit price.", contract.display_name))
             contract.state = 'approved'
         return True
 
@@ -233,8 +256,67 @@ class ConstructionSubcontract(models.Model):
         return True
 
     def action_close(self):
+        """Close the contract once nothing is left open on it.
+
+        A contract closed with a certificate still on its way, an approved
+        one not billed, retention not released or advance not recovered is
+        one the office stops looking at while money still moves on it. So it
+        is refused, and a subcontracts administrator can close it all the
+        same after reading what is open, in a window that asks (the button
+        of that window passes construction_close_confirmed). The chatter keeps what
+        was open when it was closed.
+        """
+        blockers = {}
+        for contract in self:
+            lines = contract._construction_close_blockers()
+            if lines:
+                blockers[contract] = lines
+        if blockers:
+            if not self.env.user.has_group(
+                    'construction_subcontract.group_subcontract_manager'):
+                raise UserError(self.env._(
+                    "%(contracts)s cannot be closed while this is open on "
+                    "it:\n%(lines)s\nOnly a subcontracts administrator can "
+                    "close it as it is.",
+                    contracts=", ".join(c.display_name for c in blockers),
+                    lines=self._construction_close_summary(blockers)))
+            if not self.env.context.get('construction_close_confirmed'):
+                wizard = self.env['construction.subcontract.close'].create({
+                    'contract_ids': [Command.set(self.ids)],
+                    'open_items': self._construction_close_summary(blockers),
+                })
+                return {
+                    'type': 'ir.actions.act_window',
+                    'name': self.env._("Close with Work or Money Open"),
+                    'res_model': 'construction.subcontract.close',
+                    'res_id': wizard.id,
+                    'view_mode': 'form',
+                    'views': [(False, 'form')],
+                    'target': 'new',
+                }
         self.write({'state': 'closed'})
+        for contract, lines in blockers.items():
+            contract.message_post(body=Markup("<p>%s</p><ul>%s</ul>") % (
+                self.env._("Closed by %s with this still open:",
+                           self.env.user.name),
+                Markup().join(Markup("<li>%s</li>") % line for line in lines)))
         return True
+
+    def _construction_close_blockers(self):
+        """What is still open on the contract, one line a person reads each.
+
+        Nothing here: the certificates and the bills belong to the modules
+        that know them, and they add their lines.
+        """
+        self.ensure_one()
+        return []
+
+    @api.model
+    def _construction_close_summary(self, blockers):
+        return "\n".join(
+            "%s\n%s" % (contract.display_name,
+                        "\n".join("- %s" % line for line in lines))
+            for contract, lines in blockers.items())
 
     def action_cancel(self):
         self.write({'state': 'cancelled'})

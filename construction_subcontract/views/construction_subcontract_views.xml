@@ -19,7 +19,7 @@
                 <field name="item_count" string="Items" optional="hide"/>
                 <field name="amount_untaxed" sum="Contract" optional="show"/>
                 <field name="amount_certified" sum="Certified" optional="show"/>
-                <field name="percent_certified" widget="percentage" optional="show"/>
+                <field name="percent_certified" optional="show"/>
                 <field name="amount_total" sum="Total" optional="hide"/>
                 <field name="currency_id" column_invisible="True"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
@@ -60,9 +60,22 @@
                             <field name="item_count" widget="statinfo" string="Items"/>
                         </button>
                         <button name="action_open_sectors" type="object"
-                                class="oe_stat_button" icon="fa-tasks">
+                                class="oe_stat_button" icon="fa-tasks"
+                                invisible="contract_type == 'rate_only'">
                             <div class="o_stat_info">
-                                <field name="percent_certified" widget="percentage"
+                                <!-- percent_certified holds 63.29 for 63.29 %: the
+                                     percentage widget expects 0.6329 and showed 6329 % -->
+                                <span class="o_stat_value">
+                                    <field name="percent_certified" nolabel="1"/> %
+                                </span>
+                                <span class="o_stat_text">Certified</span>
+                            </div>
+                        </button>
+                        <button name="action_open_sectors" type="object"
+                                class="oe_stat_button" icon="fa-tasks"
+                                invisible="contract_type != 'rate_only'">
+                            <div class="o_stat_info">
+                                <field name="amount_certified" widget="monetary"
                                        class="o_stat_value"/>
                                 <span class="o_stat_text">Certified</span>
                             </div>
@@ -104,25 +117,31 @@
                                     <field name="reference"/>
                                     <field name="name"/>
                                     <field name="unit"/>
-                                    <field name="quantity"/>
+                                    <field name="quantity"
+                                           column_invisible="parent.contract_type == 'rate_only'"/>
                                     <field name="unit_price"/>
-                                    <field name="amount" sum="Contract Amount"/>
+                                    <field name="amount" sum="Contract Amount"
+                                           column_invisible="parent.contract_type == 'rate_only'"/>
                                     <field name="account_id" optional="hide"/>
                                     <field name="currency_id" column_invisible="True"/>
                                 </list>
                             </field>
                             <group class="oe_subtotal_footer oe_right">
                                 <field name="amount_certified" widget="monetary"/>
-                                <field name="amount_remaining" widget="monetary"/>
-                                <field name="amount_untaxed" widget="monetary"/>
+                                <field name="amount_remaining" widget="monetary"
+                                       invisible="contract_type == 'rate_only'"/>
+                                <field name="amount_untaxed" widget="monetary"
+                                       invisible="contract_type == 'rate_only'"/>
                                 <field name="amount_tax" widget="monetary"
-                                       invisible="not vat_applicable"/>
-                                <div class="oe_subtotal_footer_separator">
+                                       invisible="not vat_applicable or contract_type == 'rate_only'"/>
+                                <div class="oe_subtotal_footer_separator"
+                                     invisible="contract_type == 'rate_only'">
                                     <label for="amount_total"/>
                                 </div>
                                 <field name="amount_total" nolabel="1"
                                        class="oe_subtotal_footer_separator"
-                                       widget="monetary"/>
+                                       widget="monetary"
+                                       invisible="contract_type == 'rate_only'"/>
                             </group>
                         </page>
                         <page string="Payment Terms" name="terms">
@@ -218,9 +237,11 @@
                 <field name="project_id" optional="hide"/>
                 <field name="partner_id" optional="hide"/>
                 <field name="unit"/>
-                <field name="quantity"/>
+                <field name="contract_type" column_invisible="True"/>
+                <field name="quantity" invisible="contract_type == 'rate_only'"/>
                 <field name="unit_price"/>
-                <field name="amount" sum="Amount"/>
+                <field name="amount" sum="Amount"
+                       invisible="contract_type == 'rate_only'"/>
                 <field name="currency_id" column_invisible="True"/>
             </list>
         </field>
@@ -241,9 +262,10 @@
                         </group>
                         <group>
                             <field name="unit"/>
-                            <field name="quantity"/>
+                            <field name="contract_type" invisible="1"/>
+                            <field name="quantity" invisible="contract_type == 'rate_only'"/>
                             <field name="unit_price"/>
-                            <field name="amount"/>
+                            <field name="amount" invisible="contract_type == 'rate_only'"/>
                             <field name="account_id"/>
                             <field name="currency_id" invisible="1"/>
                         </group>
@@ -304,7 +326,9 @@
                             <field name="description" class="text-muted text-truncate d-block"/>
                             <field name="project_id" class="text-muted d-block"
                                    options="{'no_open': True}"/>
-                            <div class="mt-2 d-flex justify-content-between">
+                            <field name="contract_type" invisible="1"/>
+                            <div class="mt-2 d-flex justify-content-between"
+                                 invisible="contract_type == 'rate_only'">
                                 <span class="text-muted">Contract</span>
                                 <field name="amount_total" widget="monetary" class="fw-bold"/>
                             </div>

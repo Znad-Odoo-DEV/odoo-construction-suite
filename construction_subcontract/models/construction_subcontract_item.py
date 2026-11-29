@@ -31,6 +31,7 @@ class ConstructionSubcontractItem(models.Model):
     company_id = fields.Many2one(related='contract_id.company_id', store=True, index=True)
     currency_id = fields.Many2one(related='contract_id.currency_id')
     state = fields.Selection(related='contract_id.state', store=True, index=True)
+    contract_type = fields.Selection(related='contract_id.contract_type')
 
     name = fields.Char(string="Description", required=True)
     scope_description = fields.Char(string="Scope Description")
@@ -84,10 +85,14 @@ class ConstructionSubcontractItem(models.Model):
             item.quantity_certified = sum(
                 item.sector_ids.mapped('quantity_certified'))
 
-    @api.depends('quantity', 'unit_price')
+    @api.depends('quantity', 'unit_price', 'contract_id.contract_type')
     def _compute_amount(self):
         for item in self:
-            item.amount = item.quantity * item.unit_price
+            # A rate only item is agreed at its price alone; whatever was
+            # typed as a quantity is not an amount of the contract.
+            item.amount = (
+                0.0 if item.contract_id.contract_type == 'rate_only'
+                else item.quantity * item.unit_price)
 
     @api.depends('reference', 'name')
     def _compute_display_name(self):
