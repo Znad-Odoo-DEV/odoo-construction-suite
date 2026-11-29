@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Beside the payment reference on a vendor bill: the two questions an
+         accountant asks about a bill are "whose is it" and "what was it for". -->
+    <record id="view_account_move_form_construction_request" model="ir.ui.view">
+        <field name="name">account.move.form.construction.request</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='payment_reference']" position="after">
+                <field name="construction_request_id"
+                       options="{'no_create': True}"
+                       invisible="move_type not in ('in_invoice', 'in_refund', 'in_receipt')"
+                       groups="construction_requests.group_request_user"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- The payment settles a bill that answers a request; the link is on
+         the payment as well, where the accounts team reads it. -->
+    <record id="view_account_payment_form_construction_request" model="ir.ui.view">
+        <field name="name">account.payment.form.construction.request</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_form"/>
+        <field name="arch" type="xml">
+            <field name="amount" position="after">
+                <field name="construction_request_id"
+                       options="{'no_create': True}"
+                       groups="construction_requests.group_request_user"/>
+                <field name="construction_material_category_id"
+                       options="{'no_create': True}"
+                       groups="construction_requests.group_request_user"/>
+            </field>
+        </field>
+    </record>
+
+</odoo>

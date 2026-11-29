@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_purchase_order_form_construction_request" model="ir.ui.view">
+        <field name="name">purchase.order.form.construction.request</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <field name="partner_ref" position="after">
+                <field name="construction_request_id"
+                       options="{'no_create': True}"
+                       groups="construction_requests.group_request_user"/>
+                <field name="construction_sector" groups="construction_requests.group_request_user"/>
+                <field name="construction_material_category_id" options="{'no_create': True}"
+                       groups="construction_requests.group_request_user"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_purchase_order_list_construction_request" model="ir.ui.view">
+        <field name="name">purchase.order.list.construction.request</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_view_tree"/>
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="construction_request_id" optional="hide"
+                       groups="construction_requests.group_request_user"/>
+            </field>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_purchase_requisition_form_construction" model="ir.ui.view">
+        <field name="name">purchase.requisition.form.construction</field>
+        <field name="model">purchase.requisition</field>
+        <field name="inherit_id" ref="purchase_requisition.view_purchase_requisition_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('oe_button_box')]" position="inside">
+                <button name="action_open_construction_certificates" type="object"
+                        class="oe_stat_button" icon="fa-file-text-o"
+                        invisible="construction_certificate_count == 0">
+                    <field name="construction_certificate_count" widget="statinfo" string="Certificates"/>
+                </button>
+            </xpath>
+            <field name="vendor_id" position="after">
+                <field name="construction_project_id" options="{'no_create': True}"/>
+                <field name="construction_subcontract_id" options="{'no_create': True}"/>
+            </field>
+            <field name="reference" position="after">
+                <field name="construction_scope"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_purchase_requisition_list_construction" model="ir.ui.view">
+        <field name="name">purchase.requisition.list.construction</field>
+        <field name="model">purchase.requisition</field>
+        <field name="inherit_id" ref="purchase_requisition.view_purchase_requisition_tree"/>
+        <field name="arch" type="xml">
+            <field name="vendor_id" position="after">
+                <field name="construction_project_id" optional="show"/>
+                <field name="construction_subcontract_id" optional="hide"/>
+            </field>
+        </field>
+    </record>
+
+</odoo>
