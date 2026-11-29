@@ -16,7 +16,7 @@ is already on the project through the bill that bought them, and valuing the
 same material again on issue would count it twice.
 """,
     'author': "Znad-Odoo-DEV",
-    'website': "https://github.com/Znad-Odoo-DEV/construction_store",
+    'website': "https://github.com/Znad-Odoo-DEV/odoo-construction-suite",
     'category': 'Inventory',
     'version': '19.0.1.0.0',
     'license': 'LGPL-3',

@@ -23,7 +23,7 @@ auto_install, so it appears by itself when both sides are there and nobody has
 to know it exists.
 """,
     'author': "Znad-Odoo-DEV",
-    'website': "https://github.com/Znad-Odoo-DEV/construction_requests_payroll",
+    'website': "https://github.com/Znad-Odoo-DEV/odoo-construction-suite",
     'category': 'Human Resources',
     'version': '19.0.1.0.0',
     'license': 'LGPL-3',

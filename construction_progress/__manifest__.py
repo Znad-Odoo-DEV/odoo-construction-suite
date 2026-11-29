@@ -15,7 +15,7 @@ A quantity, measured against a priced item, in a named zone, between two dates.
   projects.
 """,
     'author': 'Znad-Odoo-DEV',
-    'website': 'https://github.com/Znad-Odoo-DEV/construction_project_management',
+    'website': 'https://github.com/Znad-Odoo-DEV/odoo-construction-suite',
     'category': 'Services/Project',
     'version': '19.0.1.0.0',
     'license': 'LGPL-3',

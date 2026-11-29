@@ -13,7 +13,7 @@ generation, a leave approval email workflow and an attendance analysis
 (pivot/graph) reporting section.
 """,
     'author': 'Znad-Odoo-DEV',
-    'website': 'https://github.com/Znad-Odoo-DEV/construction_attendance',
+    'website': 'https://github.com/Znad-Odoo-DEV/odoo-construction-suite',
     'license': 'LGPL-3',
     'application': True,
     'installable': True,

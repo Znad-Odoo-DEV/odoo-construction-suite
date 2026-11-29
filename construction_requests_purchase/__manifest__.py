@@ -15,7 +15,7 @@ auto_install, so it arrives by itself wherever requests, purchase and
 accounting are all there.
 """,
     'author': "Znad-Odoo-DEV",
-    'website': "https://github.com/Znad-Odoo-DEV/construction_requests_purchase",
+    'website': "https://github.com/Znad-Odoo-DEV/odoo-construction-suite",
     'category': 'Purchases',
     'version': '19.0.1.0.0',
     'license': 'LGPL-3',

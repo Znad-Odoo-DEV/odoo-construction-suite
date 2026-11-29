@@ -14,7 +14,7 @@ The contract owns its items and sectors, and the amounts certified are added up
 from them rather than typed.
 """,
     'author': 'Znad-Odoo-DEV',
-    'website': 'https://github.com/Znad-Odoo-DEV/construction_project_management',
+    'website': 'https://github.com/Znad-Odoo-DEV/odoo-construction-suite',
     'category': 'Services/Project',
     'version': '19.0.1.0.0',
     'license': 'LGPL-3',

@@ -14,7 +14,7 @@ HR, approver), and the numbering that type uses: one sequence per type, or one
 sequence per company and project.
 """,
     'author': "Znad-Odoo-DEV",
-    'website': "https://github.com/Znad-Odoo-DEV/construction_requests",
+    'website': "https://github.com/Znad-Odoo-DEV/odoo-construction-suite",
     'category': 'Human Resources',
     'version': '19.0.1.0.0',
     'license': 'LGPL-3',

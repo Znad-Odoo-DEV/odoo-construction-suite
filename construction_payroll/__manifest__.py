@@ -24,7 +24,7 @@ Enterprise Payroll and the UAE payroll localisation.
 * Payroll dashboard, security groups and multi-company record rules
 """,
     'author': 'Znad-Odoo-DEV',
-    'website': 'https://github.com/Znad-Odoo-DEV/construction_payroll',
+    'website': 'https://github.com/Znad-Odoo-DEV/odoo-construction-suite',
     'category': 'Human Resources/Payroll',
     'license': 'LGPL-3',
     # hr_payroll defines registration_number on hr.employee and

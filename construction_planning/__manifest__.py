@@ -14,7 +14,7 @@ The programme, cost loaded off the bill of quantities.
 * Predecessor logic that cannot loop; clashes are flagged.
 """,
     'author': 'Znad-Odoo-DEV',
-    'website': 'https://github.com/Znad-Odoo-DEV/construction_project_management',
+    'website': 'https://github.com/Znad-Odoo-DEV/odoo-construction-suite',
     'category': 'Services/Project',
     'version': '19.0.1.0.0',
     'license': 'LGPL-3',
