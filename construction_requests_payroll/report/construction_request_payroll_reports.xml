@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+      Two pages: the advance against salary, and the resignation / non
+      renewal letter. The labels sit in a table column so that they line up in
+      every renderer.
+    -->
+
+    <!-- ==================================================== the advance -->
+    <record id="action_report_request_advance" model="ir.actions.report">
+        <field name="name">Advance Against Salary</field>
+        <field name="model">construction.request</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">construction_requests_payroll.report_request_advance</field>
+        <field name="report_file">construction_requests_payroll.report_request_advance</field>
+        <field name="print_report_name">object.name</field>
+        <field name="binding_model_id" ref="construction_requests.model_construction_request"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_request_advance">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.basic_layout">
+                    <div class="page">
+                        <div style="border: 5px solid #ccc; padding: 20px; background-color: #fdfdfd;">
+
+                            <div class="text-center" style="padding: 10px;">
+                                <h1 style="margin: 0; font-weight: bold; font-size: 20px;">
+                                    <span class="h3-fs" t-out="o.company_id.name">
+                                        Company Name
+                                    </span>
+                                </h1>
+                                <h2 style="color: red; margin: 5px 0 10px; text-decoration: underline; font-size: 16px;">
+                                    Advance Against Salary
+                                </h2>
+                                <hr style="border: 1px solid #ddd; margin: 5px 0;"/>
+                            </div>
+
+                            <table style="border-collapse: collapse; width: 100%;">
+                                <tr>
+                                    <td style="width: 40%;"><u><strong>DATE</strong></u></td>
+                                    <td><span t-field="o.date_request"/></td>
+                                </tr>
+                                <tr>
+                                    <td><u><strong>REQUEST ID</strong></u></td>
+                                    <td><span t-out="o.reference or o.name"/></td>
+                                </tr>
+                            </table>
+
+                            <h6><strong><u><font style="color: rgb(255, 0, 0);">Project</font></u></strong></h6>
+                            <table style="border-collapse: collapse; width: 100%;">
+                                <tr>
+                                    <td style="width: 40%;">Project Name</td>
+                                    <td><span t-field="o.project_id" style="font-weight: bolder;"/></td>
+                                </tr>
+                                <t t-set="project_code"
+                                   t-value="o.project_id.construction_code if 'construction_code' in o.project_id._fields else False"/>
+                                <tr t-if="project_code">
+                                    <td>Project ID</td>
+                                    <td><span t-out="project_code" style="font-weight: bolder;"/></td>
+                                </tr>
+                                <tr>
+                                    <td>Requested by</td>
+                                    <td><span t-out="o.employee_id.name or o.requested_by_id.name"/></td>
+                                </tr>
+                                <tr>
+                                    <td>Amount</td>
+                                    <td><span t-field="o.amount" style="font-weight: bolder;"/></td>
+                                </tr>
+                                <tr>
+                                    <td>Amount in Words</td>
+                                    <!-- computed, not a second copy typed by hand -->
+                                    <td><span t-field="o.amount_in_words"/></td>
+                                </tr>
+                            </table>
+
+                            <h6><strong><u><font style="color: rgb(255, 0, 0);">ADVANCE PURPOSE</font></u></strong></h6>
+                            <table style="border-collapse: collapse; width: 100%;">
+                                <tr>
+                                    <td style="width: 40%;">Reason</td>
+                                    <td><span t-field="o.advance_reason"/></td>
+                                </tr>
+                                <tr>
+                                    <td>Other Supporting Notes</td>
+                                    <td><span t-field="o.supporting_notes"/></td>
+                                </tr>
+                            </table>
+
+                            <h6><strong><u><font style="color: rgb(255, 0, 0);">REPAYMENT DETAILS</font></u></strong></h6>
+                            <table style="border-collapse: collapse; width: 100%;">
+                                <tr>
+                                    <td style="width: 40%;">Issued Amount</td>
+                                    <td><span t-field="o.amount"/></td>
+                                </tr>
+                                <tr>
+                                    <td>Repayment Summary</td>
+                                    <td>
+                                        <span t-if="o.repayment_summary"
+                                              t-field="o.repayment_summary"/>
+                                        <span t-else="" class="text-muted">
+                                            No repayment schedule has been entered.
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Received in full by</td>
+                                    <td><span t-field="o.repaid_in_full_by"/></td>
+                                </tr>
+                            </table>
+
+                            <!--
+                              The schedule itself. The person signing is agreeing to the
+                              months and the amounts, so the months and the
+                              amounts are on the page.
+                            -->
+                            <table t-if="o.installment_ids" class="table table-sm"
+                                   style="width: 100%; margin-top: 12px;">
+                                <thead style="background-color: #e9ecef;">
+                                    <tr>
+                                        <th>Installment</th>
+                                        <th style="text-align: center;">Due</th>
+                                        <th style="text-align: right;">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="o.installment_ids" t-as="installment">
+                                        <td><span t-field="installment.name"/></td>
+                                        <td style="text-align: center;">
+                                            <span t-field="installment.due_date"/></td>
+                                        <td style="text-align: right;">
+                                            <span t-field="installment.amount"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div style="margin-top: 40px;">
+                            <div class="row text-center" style="font-size: 12px;">
+                                <div class="col-3"/>
+                                <t t-call="construction_requests.report_request_signature">
+                                    <t t-set="role" t-value="'Received by'"/>
+                                    <t t-set="who" t-value="o.employee_id.user_id or o.requested_by_id"/>
+                                    <t t-set="when" t-value="o.date_request"/>
+                                </t>
+                                <t t-call="construction_requests.report_request_signature">
+                                    <t t-set="role" t-value="'Approved by'"/>
+                                    <t t-set="who" t-value="o.approver_id"/>
+                                    <t t-set="when" t-value="o.approval_date"/>
+                                </t>
+                                <div class="col-3"/>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- ============================================ the resignation letter -->
+    <record id="action_report_request_resignation" model="ir.actions.report">
+        <field name="name">Notice of Resigning</field>
+        <field name="model">construction.request</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">construction_requests_payroll.report_request_resignation</field>
+        <field name="report_file">construction_requests_payroll.report_request_resignation</field>
+        <field name="print_report_name">object.name</field>
+        <field name="binding_model_id" ref="construction_requests.model_construction_request"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_request_resignation">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.basic_layout">
+                    <div class="page">
+                        <br/><br/>
+                        <div class="text-center mt-3 mb-3">
+                            <h1><span class="h3-fs"><u>Notice of Resigning</u></span></h1>
+                        </div>
+                        <br/><br/><br/>
+
+                        <!--
+                          The date the letter is about is the day the
+                          request was raised, and that is on every request.
+                        -->
+                        <p>Date: <span t-field="o.date_request"/></p>
+                        <br/>
+
+                        <p>Dear Manager,</p>
+                        <p>I hope this letter finds you well. Please accept this
+                            letter as formal notice of my resignation from my
+                            position at
+                            <span t-field="o.company_id.name" style="font-weight: bolder;">Company</span>,
+                            effective
+                            <span t-field="o.last_day_of_duty" style="font-weight: bolder;">Last Day</span>.</p>
+                        <p>This decision was not easy and comes after careful
+                            consideration. I am grateful for the opportunities,
+                            support, and experiences I have gained during my time
+                            here. It has been a pleasure working with you and the
+                            team.</p>
+                        <p>I will do my best to ensure a smooth transition and
+                            assist in training a replacement if needed. Please let
+                            me know how I can help during this period.</p>
+                        <p>Thank you once again for everything.</p>
+                        <p>Sincerely,</p>
+                        <p>
+                            <span t-out="o.employee_id.name"
+                                  style="text-decoration-line: underline; font-weight: bolder;">Employee Name</span>
+                        </p>
+                        <p><span t-field="o.employee_job"/></p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+      The three pages that only an employee's request has, laid out the way the
+      old screen laid them out - because people have filled these in for two
+      years and the order of the boxes is muscle memory.
+
+      What is different: the employee's own details are read off the employee
+      and shown, not typed onto the request; the HR section is a real group
+      restricted to the HR reviewers rather than a nested notebook inside a
+      notebook; and nothing is force_save="1" readonly="True", because every
+      figure here is either entered once or computed.
+    -->
+    <record id="view_construction_request_form_payroll" model="ir.ui.view">
+        <field name="name">construction.request.form.payroll</field>
+        <field name="model">construction.request</field>
+        <field name="inherit_id" ref="construction_requests.view_construction_request_form"/>
+        <field name="arch" type="xml">
+
+            <!-- what the request produced, reachable from the request -->
+            <xpath expr="//div[hasclass('oe_button_box')]" position="inside">
+                <button name="action_open_produced" type="object"
+                        class="oe_stat_button" icon="fa-share"
+                        invisible="produced_count == 0">
+                    <field name="produced_count" widget="statinfo" string="Produced"/>
+                </button>
+            </xpath>
+
+            <xpath expr="//group[@name='what']" position="inside">
+                <field name="produced_count" invisible="1"/>
+                <field name="advance_id" invisible="1"/>
+                <field name="end_of_service_id" invisible="1"/>
+            </xpath>
+
+            <xpath expr="//page[@name='notes']" position="before">
+
+                <!-- ============================================ leave -->
+                <page string="Leave Application Details" name="leave"
+                      invisible="type_code not in ('ALR', 'ELR')">
+                    <group>
+                        <group name="leave_left">
+                            <field name="is_paid_leave" readonly="state != 'draft'"/>
+                            <field name="employee_nationality"/>
+                            <field name="employee_joining_date"/>
+                            <field name="last_day_of_duty" readonly="state != 'draft'"/>
+                            <field name="next_day_of_duty" readonly="state != 'draft'"/>
+                            <field name="leave_type" widget="radio"
+                                   options="{'horizontal': true}"
+                                   required="type_code in ('ALR', 'ELR')"
+                                   readonly="state != 'draft'"/>
+                            <field name="airport_destination"
+                                   invisible="leave_type != 'overseas'"
+                                   required="leave_type == 'overseas'"
+                                   readonly="state != 'draft'"/>
+                            <field name="city_country"
+                                   invisible="leave_type != 'overseas'"
+                                   required="leave_type == 'overseas'"
+                                   readonly="state != 'draft'"/>
+                        </group>
+                        <group name="leave_right">
+                            <field name="employee_passport"/>
+                            <field name="employee_job"/>
+                            <field name="leave_days"/>
+                            <field name="first_day_of_leave"
+                                   required="type_code == 'ALR'"
+                                   readonly="state != 'draft'"/>
+                            <field name="last_day_of_leave"
+                                   required="type_code == 'ALR'"
+                                   readonly="state != 'draft'"/>
+                            <field name="contact_name" invisible="not leave_type"
+                                   required="leave_type" readonly="state != 'draft'"/>
+                            <field name="contact_phone" widget="phone"
+                                   options="{'enable_sms': false}"
+                                   invisible="not leave_type" required="leave_type"
+                                   readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <group string="Reason for the leave">
+                        <field name="leave_reason" nolabel="1"
+                               required="type_code == 'ELR'"
+                               readonly="state != 'draft'"
+                               placeholder="Why the leave is being asked for."/>
+                    </group>
+
+                    <separator string="HR Review"/>
+                    <group groups="construction_requests.group_request_hr_review"
+                           invisible="state in ('draft', 'pe_review')">
+                        <group string="The ticket">
+                            <field name="ticket_provided"/>
+                            <field name="ticket_reimbursed"/>
+                            <field name="ticket_amount" widget="monetary"
+                                   invisible="not ticket_provided and not ticket_reimbursed"/>
+                        </group>
+                        <group string="What is approved">
+                            <field name="approval_type" widget="radio"
+                                   readonly="state == 'approved'"/>
+                            <field name="approval_email_sent" invisible="1"/>
+                            <div class="text-muted" colspan="2"
+                                 invisible="not approval_email_sent">
+                                The approval email has gone to accounts. It is
+                                not sent again if this is reopened.
+                            </div>
+                        </group>
+                        <group string="The allowance">
+                            <field name="leave_salaries_count"
+                                   invisible="not is_paid_leave"/>
+                            <field name="employee_basic_salary" widget="monetary"/>
+                            <field name="employee_gross_salary" widget="monetary"/>
+                            <field name="leave_allowance_amount" widget="monetary"
+                                   invisible="not is_paid_leave"/>
+                            <field name="hold_500" invisible="not is_paid_leave"/>
+                        </group>
+                    </group>
+                    <div class="text-muted"
+                         groups="construction_requests.group_request_hr_review"
+                         invisible="state in ('draft', 'pe_review')">
+                        Approving this request makes the allowance and the ticket.
+                    </div>
+                </page>
+
+                <!-- ============================================ advance -->
+                <page string="Advance Salary Details" name="advance_details"
+                      invisible="type_code != 'ASR'">
+                    <group>
+                        <group name="advance_left">
+                            <field name="employee_nationality"/>
+                            <field name="employee_joining_date"/>
+                            <field name="advance_reason"
+                                   required="type_code == 'ASR'"
+                                   readonly="state != 'draft'"
+                                   placeholder="What the advance is needed for"/>
+                        </group>
+                        <group name="advance_right">
+                            <field name="employee_passport"/>
+                            <field name="employee_job"/>
+                            <field name="repayment_method" widget="radio"
+                                   options="{'horizontal': true}"
+                                   readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <group string="Supporting notes">
+                        <field name="supporting_notes" nolabel="1"
+                               readonly="state != 'draft'"/>
+                    </group>
+                    <div class="text-muted">
+                        The repayment is on its own page. Approving this request
+                        makes the advance with that schedule, not a fresh one.
+                    </div>
+                </page>
+
+                <!-- ============================================ resigning -->
+                <page string="Resigning" name="resignation"
+                      invisible="type_code != 'RES'">
+                    <group string="The employee">
+                        <group>
+                            <field name="employee_nationality"/>
+                            <field name="employee_job"/>
+                        </group>
+                        <group>
+                            <field name="employee_joining_date"/>
+                            <field name="employee_position"/>
+                        </group>
+                    </group>
+                    <!--
+                      The notice period, said on the form rather than stored.
+                      A message to a person is not data. It is
+                      written once here and the database keeps the
+                      number of days it was worked out from.
+                    -->
+                    <div class="alert alert-danger" role="alert"
+                         invisible="type_code != 'RES' or not notice_is_short
+                                    or state != 'draft'">
+                        <strong>Short notice.</strong>
+                        This gives <field name="notice_days" readonly="1"
+                                          class="oe_inline"/> day(s), to
+                        <field name="notice_deadline" readonly="1"
+                               class="oe_inline"/>.
+                        A month is required, and the request cannot be
+                        submitted until it gives one.
+                    </div>
+                    <div class="alert alert-success" role="alert"
+                         invisible="type_code != 'RES' or notice_is_short
+                                    or not notice_deadline">
+                        A month's notice is given: <field name="notice_days"
+                            readonly="1" class="oe_inline"/> day(s) to
+                        <field name="notice_deadline" readonly="1"
+                               class="oe_inline"/>.
+                    </div>
+
+                    <group string="The notice">
+                        <group>
+                            <field name="leaving_reason"
+                                   readonly="state != 'draft'"/>
+                            <field name="last_day_of_duty" readonly="state != 'draft'"/>
+                            <field name="end_of_service_date"/>
+                            <field name="employee_visa_expiry"
+                                   invisible="leaving_reason != 'no_renew'"/>
+                        </group>
+                        <group>
+                            <field name="resignation_reason"
+                                   readonly="state != 'draft'"
+                                   placeholder="Why the employee is leaving"/>
+                        </group>
+                    </group>
+                    <group string="HR review and note"
+                           groups="construction_requests.group_request_hr_review">
+                        <field name="hr_note" nolabel="1"
+                               placeholder="What HR checked before this was approved."/>
+                    </group>
+                    <div class="text-muted">
+                        Approving this opens the final settlement and marks the
+                        employee as leaving, so the next payroll knows.
+                    </div>
+                </page>
+
+                <!-- ==================================== the employee's history -->
+                <page string="Previous Requests" name="history"
+                      invisible="not employee_id or not other_request_ids">
+                    <field name="other_request_ids" readonly="1">
+                        <list>
+                            <field name="name"/>
+                            <field name="request_type_id"/>
+                            <field name="description"/>
+                            <field name="date_request"/>
+                            <field name="approval_date"/>
+                            <field name="state" widget="badge"
+                                   decoration-success="state == 'approved'"
+                                   decoration-danger="state == 'rejected'"/>
+                        </list>
+                    </field>
+                    <div class="text-muted">
+                        The last twenty requests this employee raised, asked when the
+                        page opens.
+                    </div>
+                </page>
+
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

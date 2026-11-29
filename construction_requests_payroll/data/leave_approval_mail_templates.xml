@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!--
+          The four emails a leave approval sends to accounts: leave and
+          ticket, leave and ticket reimbursement, ticket to be re-quoted, and
+          leave without a ticket.
+
+          Addresses are dynamic: From is the approver (or the company), To is
+          the company's email. Add Cc recipients on the template if more people
+          should receive it. The columns are a two column table so they line up
+          in every mail client.
+
+          noupdate, because the first thing HR will want is to edit them, and
+          an upgrade must not take that back.
+        -->
+
+        <template id="leave_approval_body" name="Leave approval - shared body">
+            <p>Hope this mail finds you well,</p>
+            <p>Kindly proceed with the needful for the following Annual Leave
+                Request:</p>
+            <table style="border-collapse:collapse;">
+                <tr><td style="padding-right:24px;">Employee Name:</td>
+                    <td><t t-out="object.employee_id.name">Employee Name</t></td></tr>
+                <tr><td style="padding-right:24px;">Employee ID:</td>
+                    <td><t t-out="object.employee_code or ''">ID</t></td></tr>
+                <tr><td style="padding-right:24px;">Company:</td>
+                    <td><t t-out="object.company_id.name">Company</t></td></tr>
+                <tr><td style="padding-right:24px;">Position:</td>
+                    <td><t t-out="object.employee_job or ''">Profession</t></td></tr>
+                <tr><td colspan="2" style="height:12px;"/></tr>
+                <tr><td style="padding-right:24px;">Request ID:</td>
+                    <td><t t-out="object.reference or object.name">Req ID</t></td></tr>
+                <tr><td style="padding-right:24px;">First day of leave:</td>
+                    <td><t t-out="object.first_day_of_leave">first day</t></td></tr>
+                <tr><td style="padding-right:24px;">Last day of leave:</td>
+                    <td><t t-out="object.last_day_of_leave">Last day</t></td></tr>
+                <tr><td style="padding-right:24px;">Total Days of leave:</td>
+                    <td><t t-out="object.leave_days">days</t></td></tr>
+                <tr><td style="padding-right:24px;">Type of leave:</td>
+                    <td><t t-out="'Paid' if object.is_paid_leave else 'Unpaid'">Paid</t>, <t t-out="dict(object._fields['leave_type'].selection).get(object.leave_type, '')">type</t></td></tr>
+                <tr><td colspan="2" style="height:12px;"/></tr>
+                <tr><td style="padding-right:24px;">Dest. Airport:</td>
+                    <td><t t-out="object.airport_destination or ''">Airport</t></td></tr>
+                <tr><td style="padding-right:24px;">City &amp; Country:</td>
+                    <td><t t-out="object.city_country or ''">City</t></td></tr>
+                <tr><td colspan="2" style="height:12px;"/></tr>
+                <tr><td style="padding-right:24px;"><strong>Approved</strong>
+                        Amount to be paid as Leave Salary:</td>
+                    <!-- format_amount, not a bare t-out: a bare t-out of a
+                         Monetary field prints 6500.0, which is what an
+                         approval to the accounts department must never say. -->
+                    <td><t t-out="format_amount(object.leave_allowance_amount, object.currency_id)">Total Amount</t> (<t t-out="object.leave_salaries_count">No of leave</t> leave salary)</td></tr>
+            </table>
+        </template>
+
+        <template id="leave_approval_signature" name="Leave approval - signature">
+            <p>Best Regards,<br/>
+                <span style="font-size:18px;"><strong><t t-out="object.approver_id.name or ''">Approver</t></strong></span><br/>
+                <t t-out="object.approver_id.employee_ids[:1].job_title or ''">Job Position</t></p>
+        </template>
+
+        <!-- ================================== leave and ticket -->
+        <record id="mail_template_leave_ticket" model="mail.template">
+            <field name="name">Confirm ALR Leave and Ticket</field>
+            <field name="model_id" ref="construction_requests.model_construction_request"/>
+            <field name="subject">{{ object.name }}</field>
+            <field name="email_from">{{ (object.approver_id.email_formatted or object.company_id.email_formatted or user.email_formatted) }}</field>
+            <field name="email_to">{{ object.company_id.email_formatted or '' }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="use_default_to" eval="False"/>
+            <field name="body_html" type="html">
+                <div>
+                    <t t-call="construction_requests_payroll.leave_approval_body"/>
+                    <p><strong>Approved</strong> Amount for Air Ticket: <t t-out="format_amount(object.ticket_amount, object.currency_id)">Ticket Amount</t>, as per attached quote</p>
+                    <p>You may consider this email as my <strong>approval</strong>
+                        for the matter above.</p>
+                    <t t-call="construction_requests_payroll.leave_approval_signature"/>
+                </div>
+            </field>
+        </record>
+
+        <!-- ================================== leave and reimbursement -->
+        <record id="mail_template_leave_reimbursement" model="mail.template">
+            <field name="name">Confirm ALR Leave and Ticket Reimbursement</field>
+            <field name="model_id" ref="construction_requests.model_construction_request"/>
+            <field name="subject">{{ object.name }}</field>
+            <field name="email_from">{{ (object.approver_id.email_formatted or object.company_id.email_formatted or user.email_formatted) }}</field>
+            <field name="email_to">{{ object.company_id.email_formatted or '' }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="use_default_to" eval="False"/>
+            <field name="body_html" type="html">
+                <div>
+                    <t t-call="construction_requests_payroll.leave_approval_body"/>
+                    <p><strong>Approved</strong> Reimbursement amount for Air Ticket: <t t-out="format_amount(object.ticket_amount, object.currency_id)">reimburs amount</t></p>
+                    <p>You may consider this email as my <strong>approval</strong>
+                        for the matter above.</p>
+                    <t t-call="construction_requests_payroll.leave_approval_signature"/>
+                </div>
+            </field>
+        </record>
+
+        <!-- ================================== leave, ticket to be re-quoted -->
+        <record id="mail_template_leave_revise_ticket" model="mail.template">
+            <field name="name">Confirm ALR Leave and Ticket Revise</field>
+            <field name="model_id" ref="construction_requests.model_construction_request"/>
+            <field name="subject">{{ object.name }}</field>
+            <field name="email_from">{{ (object.approver_id.email_formatted or object.company_id.email_formatted or user.email_formatted) }}</field>
+            <field name="email_to">{{ object.company_id.email_formatted or '' }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="use_default_to" eval="False"/>
+            <field name="body_html" type="html">
+                <div>
+                    <t t-call="construction_requests_payroll.leave_approval_body"/>
+                    <p><strong>For the Ticket</strong> try to get a better price
+                        than what's mentioned previously.</p>
+                    <p>You may consider this email as my <strong>approval</strong>
+                        for the above leave request and leave allowance. However,
+                        I'll await your update regarding the air ticket.</p>
+                    <t t-call="construction_requests_payroll.leave_approval_signature"/>
+                </div>
+            </field>
+        </record>
+
+        <!-- ================================== leave only -->
+        <record id="mail_template_leave_no_ticket" model="mail.template">
+            <field name="name">Confirm ALR Leave and no Ticket</field>
+            <field name="model_id" ref="construction_requests.model_construction_request"/>
+            <field name="subject">{{ object.name }}</field>
+            <field name="email_from">{{ (object.approver_id.email_formatted or object.company_id.email_formatted or user.email_formatted) }}</field>
+            <field name="email_to">{{ object.company_id.email_formatted or '' }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="use_default_to" eval="False"/>
+            <field name="body_html" type="html">
+                <div>
+                    <t t-call="construction_requests_payroll.leave_approval_body"/>
+                    <p>You may consider this email as my <strong>approval</strong>
+                        for the above leave request and leave allowance. However,
+                        the Air-Ticket is
+                        <strong><u><span style="background-color:#ff2929;">Not Approved</span></u></strong>
+                        <span>Don't process it.</span></p>
+                    <t t-call="construction_requests_payroll.leave_approval_signature"/>
+                </div>
+            </field>
+        </record>
+
+    </data>
+</odoo>
