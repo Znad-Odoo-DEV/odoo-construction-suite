@@ -20,6 +20,11 @@ salary batches out.
   leave and ticket expenses, on-hold amounts and end-of-service settlements.
 - **Salary attachment types** (additions and deductions) and Salary
   Adjustments picked up by the payslip.
+- **Leave days and the advance**: a Friday or a public holiday inside an
+  approved leave is paid when the employee worked the days either side of it;
+  the advance is withheld from an employee on approved leave (other than sick
+  leave) on the days it pays, the sheet shows which advance days are granted,
+  and the payslip note says why one was not.
 - **Payroll dashboard** with KPI cards and charts.
 - **Security**: separate Officer and Manager groups for labour and staff
   payroll and attendance, plus multi-company record rules.

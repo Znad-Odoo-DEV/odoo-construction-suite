@@ -118,13 +118,13 @@ class ConstructionPayslipAdvanceWizard(models.TransientModel):
                 if flags:
                     lines.append(
                         "Not advance-eligible on the sheet - the employee "
-                        "carries %s today. Validating grants it anyway and "
+                        "carries %s now. Validating grants it anyway and "
                         "records that in the note." % ", ".join(flags))
                 else:
                     lines.append(
-                        "Marked not advance-eligible, but NONE of the three "
-                        "flags (Approved NOR, On Leave, Submitted Cancellation) "
-                        "is set on the employee today - a stale photograph. "
+                        "Marked not advance-eligible, but NONE of the reasons "
+                        "(Archived, Departure Date, an approved leave on the "
+                        "advance days) holds now - a stale photograph. "
                         "Validating clears it.")
             elif summary.needs_review:
                 lines.append(
@@ -139,15 +139,15 @@ class ConstructionPayslipAdvanceWizard(models.TransientModel):
 
     @api.model
     def _eligibility_flags(self, summary):
-        """What withholds the advance on the employee TODAY.
+        """What withholds the advance on the employee NOW.
 
         has_advance is not typed anywhere: _employee_profile derives it once,
         at generation, from hr.employee._construction_advance_eligible - archived, a
-        departure date, or an approved leave covering the day. It is therefore
-        a photograph, and it can be stale in either direction - a leave that
-        ended last week is still in the picture the sheet took. Saying what
-        holds NOW is what lets a stale photograph be recognised instead of
-        obeyed.
+        departure date, or an approved leave (not sick) on the advance days.
+        It is therefore a photograph, and it can be stale in either direction
+        - a leave cancelled or approved after the sheet was generated. Asking
+        the same question again, over the same days, is what lets a stale
+        photograph be recognised instead of obeyed.
         """
         employee = summary.employee_id.sudo()
         if not employee:
@@ -157,9 +157,12 @@ class ConstructionPayslipAdvanceWizard(models.TransientModel):
             flags.append("Archived")
         if employee.departure_date:
             flags.append("Departure Date %s" % employee.departure_date)
+        sheet = summary.sheet_id
+        window = sheet._advance_window() if sheet and sheet.last_date else ()
         if employee.active and not employee.departure_date \
-                and not employee._construction_advance_eligible().get(employee.id):
-            flags.append("On Leave")
+                and not employee._construction_advance_eligible(*window).get(employee.id):
+            flags.append("Approved leave on the advance days%s" % (
+                " (%s to %s)" % window if window else ""))
         return flags
 
     # ------------------------------------------------------------------

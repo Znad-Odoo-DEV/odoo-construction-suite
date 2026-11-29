@@ -354,6 +354,38 @@ class ConstructionAttendanceSheet(models.Model):
             first = joining
         return max((month_end - first).days + 1, 0)
 
+    def _advance_window(self, month_end=None):
+        """(first, last) - the days the advance pays: the day after the
+        period to the end of its month, or to ``month_end``. Empty, first
+        after last, when the period already reaches the end of the month."""
+        self.ensure_one()
+        if not month_end:
+            month_end = self.last_date.replace(day=calendar.monthrange(
+                self.last_date.year, self.last_date.month)[1])
+        return self.last_date + timedelta(days=1), month_end
+
+    @staticmethod
+    def _withholds_advance(spans, first, last):
+        """Whether approved leaves withhold the advance paying [first, last].
+
+        ``spans`` are (start, end, leave type name in English). Any of them
+        touching one of those days withholds the WHOLE advance, not only its
+        own days: the advance is paid before the days are worked, on the
+        understanding that they will be, and somebody going on leave inside
+        them is not going to work them - the leave salary pays the leave.
+        A day they do work after all is not lost: last month's advance reads
+        'not paid' on the next sheet, which adds the days worked then.
+
+        Sick leave does not withhold it. Sickness is not absence, and its own
+        type pays the day (SICK_LEAVE_RATIO).
+        """
+        if not (first and last) or first > last:
+            return False
+        return any(
+            start and end and start <= last and end >= first
+            and name not in SICK_LEAVE_RATIO
+            for start, end, name in spans)
+
     def _generate_summaries(self):
         self.ensure_one()
         self.summary_ids.unlink()
@@ -378,8 +410,10 @@ class ConstructionAttendanceSheet(models.Model):
         self._flag_attendance_gaps(
             employees, punch_map, leave_map, span_start, span_last)
 
-        # One leave search for the whole roster rather than one per employee.
-        eligible = employees._construction_advance_eligible()
+        # One leave search for the whole roster rather than one per employee,
+        # over the days the advance pays - not over today, which moved the
+        # answer with the day the sheet happened to be generated.
+        eligible = employees._construction_advance_eligible(*self._advance_window(month_end))
         # What last month's payslip did about the days now being settled -
         # one search for the roster. Without a last-month window there is
         # nothing to settle and nothing to ask.
@@ -576,7 +610,8 @@ class ConstructionAttendanceSheet(models.Model):
         """
         employee = employee.sudo()
         if has_advance is None:
-            has_advance = employee._construction_advance_eligible().get(employee.id, False)
+            has_advance = employee._construction_advance_eligible(
+                *self._advance_window()).get(employee.id, False)
         return {
             'employee': employee,
             'joining_date': employee.contract_date_start,
@@ -948,6 +983,11 @@ class ConstructionAttendanceSheet(models.Model):
         if kind == 'leave_sick':
             return 'Sick Leave'
         if kind == 'leave_other':
+            # A weekly off day inside an approved leave is paid only when the
+            # employee was still at work on both sides of it (_at_work_around):
+            # it is an off day like any other, not a day of the leave.
+            if is_off and share:
+                return 'Off Day'
             return 'On Leave'
         if (entry or {}).get('on_leave'):
             return 'Worked during leave'
@@ -997,6 +1037,37 @@ class ConstructionAttendanceSheet(models.Model):
         if r_last and d > r_last:
             return True
         return self._attended(day_map, holidays, d)
+
+    def _at_work_around(self, day_map, holidays, d, off_weekday, joining, r_last=None):
+        """Whether an employee on approved leave was still at work on both
+        sides of a day off inside it - the weekly off day or a public holiday.
+
+        Each side is the nearest working day, stepping over the off days and
+        holidays next to ``d``, and it answers only when it was worked: a punch
+        that earned some part of the day. A leave day nobody worked means the
+        employee has gone, and the day off between is the leave's, settled
+        with it outside this sheet - paying it here would pay it twice. That is
+        why this does not lean on _attended, which takes a leave as presence.
+
+        A side that cannot be judged - not yet happened, before the joining
+        date, after the period's last day - is not held against anybody, as in
+        _neighbour_attended, but at least one side must have been worked.
+        """
+        today = fields.Date.context_today(self)
+
+        def worked(step):
+            day = d + timedelta(days=step)
+            while day.weekday() == off_weekday or day in holidays:
+                day += timedelta(days=step)
+            if day > today or (joining and day < joining) or (r_last and day > r_last):
+                return None
+            entry = day_map.get(day)
+            return bool(entry and entry['kind'] == 'punch' and entry['ratio'])
+
+        before, after = worked(-1), worked(1)
+        if before is False or after is False:
+            return False
+        return bool(before or after)
 
     @staticmethod
     def _empty_range():
@@ -1069,6 +1140,13 @@ class ConstructionAttendanceSheet(models.Model):
             is_off = current.weekday() == off_weekday
 
             earned = 0.0
+            if kind == 'leave_other' and (is_holiday or is_off) and self._at_work_around(
+                    day_map, holidays, current, off_weekday, joining, r_last):
+                # A leave is often approved before the travel. A Friday or a
+                # public holiday between two days the employee still worked is
+                # not a day of the leave: it is priced below as it would be
+                # without one, instead of dropping out of the paid days.
+                kind = 'punch'
             if kind == 'leave_other':
                 # Approved leave settled elsewhere: neither earned nor absent.
                 res['neutral'] += 1
@@ -1241,8 +1319,10 @@ class ConstructionAttendanceSummary(models.Model):
     )
     has_advance = fields.Boolean(
         string="Advance Eligible",
-        help="False when the employee is NOR approved, on leave or has "
-             "submitted their cancellation.",
+        help="False when the employee is archived, has a departure date, or "
+             "has an approved leave other than sick leave on any of the "
+             "advance days. Days worked on them anyway are paid on the next "
+             "sheet.",
     )
     attendance_ratio = fields.Float(
         string="Attendance %", compute='_compute_attendance_ratio', store=True,
@@ -1263,6 +1343,9 @@ class ConstructionAttendanceSummary(models.Model):
     )
     advance_granted = fields.Boolean(
         string="Advance Granted", compute='_compute_advance_granted', store=True,
+        help="Whether the Advance Days are paid. Advance Days counts the days "
+             "after the period whatever the answer; only granted ones are in "
+             "the Total Attendance Days.",
     )
     # True while a flagged line still awaits a decision; used to float the
     # undecided lines to the top of the sheet.

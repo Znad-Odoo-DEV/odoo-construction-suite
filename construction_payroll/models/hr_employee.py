@@ -184,32 +184,42 @@ class HrEmployee(models.Model):
     # Advance eligibility
     #
     # The question has three answers the roster already keeps: the employee is
-    # still active, has no departure date, and is not on an approved leave
-    # today.
+    # still active, has no departure date, and has no approved leave on the
+    # days the advance pays. The leave is asked about on those days, not on the
+    # day the sheet is generated, so the answer does not move with the click.
     # ------------------------------------------------------------------
-    def _construction_advance_eligible(self):
+    def _construction_advance_eligible(self, date_from=None, date_to=None):
         """{employee id: bool} - whether the end-of-month advance is given.
+
+        ``date_from``..``date_to`` are the days the advance pays (see
+        construction.attendance.sheet._advance_window); without them, today. An
+        approved leave on any of those days, sick leave apart, withholds the
+        whole advance - see construction.attendance.sheet._withholds_advance.
 
         One leave search for the whole batch, as the system: leaves are private
         to HR and the payroll officer generating a sheet need not be HR."""
-        today = fields.Date.context_today(self)
+        date_from = date_from or fields.Date.context_today(self)
+        date_to = date_to or date_from
         employees = self.sudo()
-        on_leave = set()
+        withheld = set()
         Leave = self.env.get('hr.leave')
-        if Leave is not None and employees:
-            day_start = fields.Datetime.to_datetime(today)
-            day_end = day_start.replace(hour=23, minute=59, second=59)
-            on_leave = set(Leave.sudo().search([
-                ('employee_id', 'in', employees.ids),
-                ('state', '=', 'validate'),
-                ('date_from', '<=', day_end),
-                ('date_to', '>=', day_start),
-            ]).mapped('employee_id').ids)
+        if Leave is not None and employees and date_from <= date_to:
+            Sheet = self.env['construction.attendance.sheet']
+            # Read in English: the sick leave types are known by that name.
+            leaves = Leave.sudo().with_context(lang='en_US').search(
+                [('state', '=', 'validate')]
+                + Sheet._leave_domain(employees, date_from, date_to))
+            for leave in leaves:
+                start, end = Sheet._leave_span(leave)
+                if Sheet._withholds_advance(
+                        [(start, end, leave.holiday_status_id.name or '')],
+                        date_from, date_to):
+                    withheld.add(leave.employee_id.id)
         return {
             employee.id: bool(
                 employee.active
                 and not employee.departure_date
-                and employee.id not in on_leave)
+                and employee.id not in withheld)
             for employee in employees
         }
 

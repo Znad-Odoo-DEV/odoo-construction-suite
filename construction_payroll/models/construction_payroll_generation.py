@@ -313,8 +313,7 @@ class ConstructionAttendanceSheetGeneration(models.Model):
                 lines.append("Public holiday penalty last month (via attachment): %g day(s) - %s" % (
                     summary.penalty_last_month, summary.penalty_last_detail or ''))
         if not summary.has_advance:
-            lines.append("No advance paid (NOR approved / on leave / "
-                         "submitted cancellation).")
+            lines.append(self._advance_withheld_reason(summary))
         elif not summary.advance_days:
             # Either the period runs to the end of its month, or the advance
             # was withheld from the whole sheet. Saying it plainly beats
@@ -335,6 +334,34 @@ class ConstructionAttendanceSheetGeneration(models.Model):
         # Rendered in light purple (see auto_note) so it reads as machine-written.
         body = "<br/>".join(html_escape(line) for line in lines)
         return '<div style="color:#8f5fa6;">%s</div>' % body
+
+    def _advance_withheld_reason(self, summary):
+        """Why the employee of ``summary`` was not given the advance, as the
+        payslip note says it: archived, a departure date, or the approved
+        leave on the advance days - named, with its dates."""
+        fmt = '%d/%m/%Y'
+        employee = summary.employee_id.sudo()
+        first, last = self._advance_window()
+        reasons = []
+        if not employee.active:
+            reasons.append("employee archived")
+        if employee.departure_date:
+            reasons.append("departure date %s" % employee.departure_date.strftime(fmt))
+        Leave = self.env.get('hr.leave')
+        if Leave is not None and employee and first <= last:
+            leaves = Leave.sudo().with_context(lang='en_US').search(
+                [('state', '=', 'validate')]
+                + self._leave_domain(employee, first, last), order='date_from')
+            for leave in leaves:
+                start, end = self._leave_span(leave)
+                name = leave.holiday_status_id.name or ''
+                if self._withholds_advance([(start, end, name)], first, last):
+                    reasons.append("approved %s %s to %s" % (
+                        name or "leave", start.strftime(fmt), end.strftime(fmt)))
+        if not reasons:
+            return "No advance paid."
+        return "No advance paid for %s to %s: %s." % (
+            first.strftime(fmt), last.strftime(fmt), "; ".join(reasons))
 
     def _advance_leave_lines(self, summary):
         """What the leave records say about a withheld advance.

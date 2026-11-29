@@ -109,8 +109,9 @@
                                     <field name="attended_days" optional="show"/>
                                     <field name="period_days" optional="hide"/>
                                     <field name="attendance_ratio" optional="show"/>
-                                    <field name="advance_days" optional="show"/>
-                                    <field name="advance_granted" optional="hide"/>
+                                    <field name="advance_days" optional="show"
+                                           decoration-muted="not advance_granted"/>
+                                    <field name="advance_granted" optional="show"/>
                                     <field name="advance_state" widget="badge"
                                            invisible="not needs_review"
                                            decoration-warning="advance_state == 'pending'"
@@ -157,6 +158,7 @@
                                         <group string="Attendance">
                                             <field name="attended_days"/>
                                             <field name="advance_days"/>
+                                            <field name="advance_granted"/>
                                             <field name="total_att_days"/>
                                             <field name="absence_this_month"/>
                                         </group>
