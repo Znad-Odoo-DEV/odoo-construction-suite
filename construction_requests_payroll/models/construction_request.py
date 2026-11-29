@@ -602,12 +602,23 @@ class ConstructionRequest(models.Model):
             ]
         else:
             advance.action_generate_installments()
+        self.advance_id = advance.id
+        if self.repayment_method == 'separately':
+            # Paid back outside the payroll. The advance and its schedule are
+            # still kept, so what is owed shows on the employee and at the
+            # final settlement, but nothing is taken from a salary: no Salary
+            # Adjustment, no deduction row. Each installment is ticked paid on
+            # the advance as the money comes back.
+            self.message_post(body=self.env._(
+                "Approved: advance %s created. It is paid back separately: nothing is "
+                "deducted from the salary. Tick each installment paid on the advance "
+                "as the money comes back.", advance.display_name))
+            return advance
         # And what pays it back: a Salary Adjustment on the employee, whose
         # month lands on each payslip until the total is paid. Without one the
         # advance is money that went out and never comes back - so when no
         # Salary Adjustment type is set for advances yet, the deductions are
         # scheduled the old way, one row per installment.
-        self.advance_id = advance.id
         if advance._construction_open_salary_adjustment():
             advance.action_generate_deductions()
             self.message_post(body=self.env._(

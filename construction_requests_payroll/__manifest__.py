@@ -16,7 +16,8 @@ approving one produces:
 
 * an annual or emergency leave request makes the leave allowance and the ticket
 * an advance request makes the advance, with the installments already scheduled;
-  it is submitted with the request form its employee signed, printed from it
+  it is submitted with the request form its employee signed, printed from it.
+  One paid back separately is deducted from no salary
 * a notice of resigning opens the final settlement
 
 auto_install, so it appears by itself when both sides are there and nobody has
@@ -25,7 +26,7 @@ to know it exists.
     'author': "Znad-Odoo-DEV",
     'website': "https://github.com/Znad-Odoo-DEV/odoo-construction-suite",
     'category': 'Human Resources',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'license': 'LGPL-3',
     'depends': ['construction_requests', 'construction_payroll'],
     'data': [

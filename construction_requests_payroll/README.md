@@ -11,6 +11,7 @@ Odoo 19 bridge between `construction_requests` and `construction_payroll`: what 
 - Approval e-mails to accounts: sender is the approver (or the company), recipient is the company e-mail; edit the mail templates to add recipients.
 - Advance and resignation PDF reports.
 - `auto_install`: appears by itself when both sides are installed.
+- An advance marked Paid Separately is deducted from no salary: its installments are ticked paid on the advance as the money comes back, and what is owed still shows on the employee and at the final settlement.
 
 ## Dependencies
 
