@@ -14,12 +14,12 @@ Odoo 19 bridge between `construction_requests` and `construction_payroll`: what 
 
 ## Dependencies
 
-- `construction_requests` (repository `construction_requests`)
-- `construction_payroll` (repository `construction_payroll`), which needs **Odoo Enterprise** `hr_payroll`
+- `construction_requests` (in this repository)
+- `construction_payroll` (in this repository), which needs **Odoo Enterprise** `hr_payroll`
 
 ## Installation
 
-1. Install the repositories above first, then copy this folder into your Odoo 19 addons path.
+1. Put this repository on your Odoo 19 addons path: every module it depends on here is in it.
 2. Update the apps list and install **Construction Requests / Payroll**.
 
 ## License

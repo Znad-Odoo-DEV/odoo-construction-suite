@@ -20,7 +20,7 @@ Odoo 19 modules: `base`, `mail`, `hr`, `project`, `stock`. Related repositories 
 
 ## Installation
 
-1. Copy this folder into your Odoo 19 addons path.
+1. Put this repository on your Odoo 19 addons path: every module it depends on here is in it.
 2. Update the apps list and install **Construction Requests**.
 3. Assign users to the groups under *Requests*, and set a request approver on the company and/or projects.
 

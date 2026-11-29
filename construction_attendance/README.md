@@ -23,7 +23,7 @@ into daily attendance, worked hours and overtime per employee.
 ## Dependencies
 
 - Odoo 19: `hr_attendance`, `hr_holidays`, `hr_timesheet`, `project`, `mail`.
-- The `construction_payroll` repository (same author), which in turn needs
+- `construction_payroll` (in this repository), which in turn needs
   Odoo Enterprise `hr_payroll`.
 - Python package `requests`.
 

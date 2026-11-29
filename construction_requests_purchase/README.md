@@ -11,13 +11,13 @@ Odoo 19 bridge between `construction_requests` and Purchase / Accounting.
 
 ## Dependencies
 
-- `construction_requests` (repository `construction_requests`)
-- `construction_requests_subcontract`, which is part of the `construction_project_management` repository
+- `construction_requests` (in this repository)
+- `construction_requests_subcontract` (in this repository)
 - Odoo 19: `purchase`, `purchase_requisition`, `account`
 
 ## Installation
 
-1. Install the repositories above first, then copy this folder into your Odoo 19 addons path.
+1. Put this repository on your Odoo 19 addons path: every module it depends on here is in it.
 2. Update the apps list and install **Construction Requests / Purchase**.
 
 ## License
