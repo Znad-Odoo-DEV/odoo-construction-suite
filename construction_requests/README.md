@@ -4,7 +4,7 @@ Odoo 19 module for employee and site requests in a construction company: leave, 
 
 ## Features
 
-- One request model with a **type**; thirteen types are provided (material, annual / emergency leave, advance, payment certificate, resignation notice, ...).
+- One request model with a **type**; fourteen types are provided (material, variation order, annual / emergency leave, advance, payment certificate, resignation notice, ...).
 - Review chain per type: project engineer / coordinator, HR, final approver, with one security group per step.
 - Approver set on the project, with the company as fallback; consultant e-mail addresses on the project.
 - Numbering per type, or per company, project and type, with editable prefix and counter.
@@ -12,6 +12,8 @@ Odoo 19 module for employee and site requests in a construction company: leave, 
 - Materials requisition PDF with stock available and previous quantities computed.
 - Signature stored once on the user and printed on reports.
 - Revisions (`-R1`, `-R2`) and sending back with a mandatory reason.
+- Variation Orders as a request type of their own, numbered per project.
+- A request moves only with its buttons: nobody approves their own request by writing its status or reviewers.
 
 ## Dependencies
 

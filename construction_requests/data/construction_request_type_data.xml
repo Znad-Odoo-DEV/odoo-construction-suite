@@ -95,6 +95,25 @@
             <field name="image" type="base64" file="construction_requests/static/src/img/sds.png"/>
         </record>
 
+        <!--
+          A Variation Order: work added to or taken off the contract on the
+          consultant's instruction. Approved here, through the project review,
+          and priced on the approved bill of quantities as Variation items
+          that name it (construction_boq), not as a new revision of the bill. Raised
+          here from the start, so it is open for new.
+        -->
+        <record id="request_type_vo" model="construction.request.type">
+            <field name="open_for_new" eval="True"/>
+            <field name="name">Variation Order</field>
+            <field name="code">VO</field>
+            <field name="sequence">75</field>
+            <field name="needs_pe_review" eval="True"/>
+            <field name="needs_hr_review" eval="False"/>
+            <field name="numbering">per_project</field>
+            <field name="description">Work added to or omitted from the contract on the consultant's instruction: what it is, its value, and the instruction attached.</field>
+            <field name="image" type="base64" file="construction_requests/static/src/img/vo.png"/>
+        </record>
+
         <!-- ============ about a person, numbered once for the company ===== -->
 
         <record id="request_type_alr" model="construction.request.type">

@@ -90,7 +90,8 @@ class ConstructionRequestMaterialLine(models.Model):
             if not line.product_id or not line.project_id:
                 line.quantity_previous = 0.0
                 continue
-            others = self.search([
+            # of everybody's requests, not only the ones this user may open
+            others = self.sudo().search([
                 ('product_id', '=', line.product_id.id),
                 ('project_id', '=', line.project_id.id),
                 ('state', 'not in', ('draft', 'rejected', 'cancelled')),

@@ -14,10 +14,24 @@ Design notes:
   What the employee knows (nationality, passport, company) is read from the
   employee, not copied onto the request.
 """
+import secrets
+
 from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
+
+# Where a request stands, and who passed it, is changed by its buttons, which
+# check who may press them, and by nothing else. A requester has write on their
+# own request to fill it in, so without this they could write 'approved' on it.
+# The buttons write with this key in the context; it is made when the server
+# starts and a client cannot send it.
+_FLOW_KEY = 'construction_request_flow'
+_FLOW_TOKEN = secrets.token_hex(16)
+_FLOW_FIELDS = frozenset({
+    'state', 'pe_reviewer_id', 'pe_review_date', 'hr_reviewer_id',
+    'hr_review_date', 'approver_id', 'approval_date', 'rejected_by_id',
+})
 
 
 class ConstructionRequest(models.Model):
@@ -391,7 +405,24 @@ class ConstructionRequest(models.Model):
     # ------------------------------------------------------------------
     # files people upload
     # ------------------------------------------------------------------
+    def _check_flow_write(self, vals_list):
+        """Refuse a change of where the request stands that did not come
+        from a button."""
+        if self.env.su or self.env.context.get(_FLOW_KEY) == _FLOW_TOKEN:
+            return
+        for vals in vals_list:
+            if _FLOW_FIELDS & set(vals):
+                raise AccessError(self.env._(
+                    "A request moves with its buttons - submit, review, "
+                    "approve, reject - not by writing its status or who "
+                    "passed it."))
+
+    def _flow_write(self, vals):
+        """What the buttons write the request's progress with."""
+        return self.with_context(**{_FLOW_KEY: _FLOW_TOKEN}).write(vals)
+
     def write(self, vals):
+        self._check_flow_write([vals])
         result = super().write(vals)
         visible = self._visible_files()
         uploaded = [name for name in visible if name in vals and vals[name]]
@@ -409,6 +440,11 @@ class ConstructionRequest(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        self._check_flow_write([
+            {key: value for key, value in vals.items()
+             if key in _FLOW_FIELDS and value
+             and not (key == 'state' and value == 'draft')}
+            for vals in vals_list])
         records = super().create(vals_list)
         visible = self._visible_files()
         for rec, vals in zip(records, vals_list):
@@ -523,7 +559,7 @@ class ConstructionRequest(models.Model):
             if not rec.reference:
                 rec.reference = rec.request_type_id._next_number(
                     rec.company_id, rec.project_id)
-            rec.write({
+            rec._flow_write({
                 'name': rec._numbered_name(),
                 # kept, not overwritten: a manager submitting somebody's draft
                 # does not become the person who raised it
@@ -551,7 +587,7 @@ class ConstructionRequest(models.Model):
             if rec.state != 'pe_review':
                 raise UserError(self.env._(
                     "%s is not waiting for a project review.", rec.display_name))
-            rec.write({
+            rec._flow_write({
                 'pe_reviewer_id': self.env.user.id,
                 'pe_review_date': fields.Datetime.now(),
                 'state': rec._step_after_pe(),
@@ -569,7 +605,7 @@ class ConstructionRequest(models.Model):
             if rec.state != 'hr_review':
                 raise UserError(self.env._(
                     "%s is not waiting for HR.", rec.display_name))
-            rec.write({
+            rec._flow_write({
                 'hr_reviewer_id': self.env.user.id,
                 'hr_review_date': fields.Datetime.now(),
                 'state': 'to_approve',
@@ -585,7 +621,7 @@ class ConstructionRequest(models.Model):
                 raise UserError(self.env._(
                     "%s is not waiting for approval.", rec.display_name))
             expected = rec.approver_expected_id
-            rec.write({
+            rec._flow_write({
                 'approver_id': self.env.user.id,
                 'approval_date': fields.Datetime.now(),
                 'state': 'approved',
@@ -742,7 +778,7 @@ class ConstructionRequest(models.Model):
                 raise UserError(self.env._(
                     "Say why %s is rejected. The reason is what the requester "
                     "acts on.", rec.display_name))
-            rec.write({
+            rec._flow_write({
                 'rejected_by_id': self.env.user.id,
                 'state': 'rejected',
             })
@@ -759,7 +795,7 @@ class ConstructionRequest(models.Model):
             if rec.state in ('draft', 'approved'):
                 raise UserError(self.env._(
                     "%s cannot be revised from here.", rec.display_name))
-            rec.write({
+            rec._flow_write({
                 'revision': rec.revision + 1,
                 'name': "%s-R%s" % (rec.reference, rec.revision + 1),
                 'state': 'draft',
@@ -804,7 +840,7 @@ class ConstructionRequest(models.Model):
                 undo.update(hr_reviewer_id=False, hr_review_date=False)
             elif target == 'pe_review':
                 undo.update(pe_reviewer_id=False, pe_review_date=False)
-            rec.write(undo)
+            rec._flow_write(undo)
             rec._post_step(self.env._(
                 "Sent back to %(step)s by %(who)s: %(why)s",
                 step=dict(rec._fields['state'].selection)[target],
@@ -818,7 +854,7 @@ class ConstructionRequest(models.Model):
                 raise UserError(self.env._(
                     "%s is approved. Approved requests are not cancelled; "
                     "reverse what it produced instead.", rec.display_name))
-            rec.state = 'cancelled'
+            rec._flow_write({'state': 'cancelled'})
         return True
 
     def _reverse_what_it_produced(self):
@@ -834,7 +870,7 @@ class ConstructionRequest(models.Model):
                 raise UserError(self.env._(
                     "%s is approved and cannot go back to draft.",
                     rec.display_name))
-            rec.state = 'draft'
+            rec._flow_write({'state': 'draft'})
         return True
 
     # ------------------------------------------------------------------

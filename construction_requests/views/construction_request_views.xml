@@ -178,7 +178,7 @@
                         </group>
                     </group>
 
-                    <group invisible="type_code not in ('ASR', 'SPC')">
+                    <group invisible="type_code not in ('ASR', 'SPC', 'VO')">
                         <group>
                             <field name="amount" widget="monetary"
                                    readonly="state != 'draft'"/>
@@ -306,6 +306,8 @@
                         domain="[('type_code', '=', 'SPC')]"/>
                 <filter name="type_res" string="Resigning (RES)"
                         domain="[('type_code', '=', 'RES')]"/>
+                <filter name="type_vo" string="Variation Order (VO)"
+                        domain="[('type_code', '=', 'VO')]"/>
                 <separator/>
                 <filter name="needed_soon" string="Needed Within a Week"
                         domain="[('date_required', '&lt;=',

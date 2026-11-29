@@ -49,5 +49,66 @@
             <field name="global" eval="True"/>
         </record>
 
+        <record id="rule_request_material_line_company" model="ir.rule">
+            <field name="name">Request Material Line: company</field>
+            <field name="model_id" ref="model_construction_request_material_line"/>
+            <field name="domain_force">
+                ['|', ('company_id', '=', False),
+                      ('company_id', 'in', company_ids)]
+            </field>
+            <field name="global" eval="True"/>
+        </record>
+
+        <record id="rule_request_installment_company" model="ir.rule">
+            <field name="name">Request Installment: company</field>
+            <field name="model_id" ref="model_construction_request_installment"/>
+            <field name="domain_force">
+                ['|', ('company_id', '=', False),
+                      ('company_id', 'in', company_ids)]
+            </field>
+            <field name="global" eval="True"/>
+        </record>
+
+        <!-- The lines of a request are the request's: a requester touches those of their own only. -->
+        <record id="rule_request_material_line_own" model="ir.rule">
+            <field name="name">Request Material Line: own requests</field>
+            <field name="model_id" ref="model_construction_request_material_line"/>
+            <field name="domain_force">
+                ['|', ('request_id.requested_by_id', '=', user.id),
+                      ('request_id.employee_id.user_id', '=', user.id)]
+            </field>
+            <field name="groups" eval="[(4, ref('group_request_user'))]"/>
+        </record>
+
+        <record id="rule_request_material_line_reviewer" model="ir.rule">
+            <field name="name">Request Material Line: reviewers see all</field>
+            <field name="model_id" ref="model_construction_request_material_line"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups"
+                   eval="[(4, ref('group_request_pe_review')),
+                          (4, ref('group_request_hr_review')),
+                          (4, ref('group_request_approver'))]"/>
+        </record>
+
+        <record id="rule_request_installment_own" model="ir.rule">
+            <field name="name">Request Installment: own requests</field>
+            <field name="model_id" ref="model_construction_request_installment"/>
+            <field name="domain_force">
+                ['|', ('request_id.requested_by_id', '=', user.id),
+                      ('request_id.employee_id.user_id', '=', user.id)]
+            </field>
+            <field name="groups" eval="[(4, ref('group_request_user'))]"/>
+        </record>
+
+        <record id="rule_request_installment_reviewer" model="ir.rule">
+            <field name="name">Request Installment: reviewers see all</field>
+            <field name="model_id" ref="model_construction_request_installment"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups"
+                   eval="[(4, ref('group_request_pe_review')),
+                          (4, ref('group_request_hr_review')),
+                          (4, ref('group_request_approver'))]"/>
+        </record>
+
     </data>
 </odoo>
