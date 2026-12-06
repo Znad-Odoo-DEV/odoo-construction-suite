@@ -22,7 +22,7 @@ so no figure is typed twice.
     'author': 'Znad-Odoo-DEV',
     'website': 'https://github.com/Znad-Odoo-DEV/odoo-construction-suite',
     'category': 'Services/Project',
-    'version': '19.0.1.0.0',
+    'version': '20.0.1.0.0',
     'license': 'LGPL-3',
     'depends': [
         'construction_project',
