@@ -1,0 +1,9 @@
+id,name,model_id,group_id/id,operation,domain
+access_construction_programme_reader,construction.programme reader,construction.programme,construction_project.group_project_reader,r,
+access_construction_programme_engineer,construction.programme engineer,construction.programme,construction_project.group_project_engineer,cru,
+access_construction_programme_manager,construction.programme manager,construction.programme,construction_project.group_project_manager,crud,
+rule_construction_programme_company,Programme: own companies,construction.programme,,crud,"[('company_id', 'in', company_ids)]"
+access_construction_programme_activity_reader,construction.programme.activity reader,construction.programme.activity,construction_project.group_project_reader,r,
+access_construction_programme_activity_engineer,construction.programme.activity engineer,construction.programme.activity,construction_project.group_project_engineer,crud,
+access_construction_programme_activity_manager,construction.programme.activity manager,construction.programme.activity,construction_project.group_project_manager,crud,
+rule_construction_programme_activity_company,Programme Activity: own companies,construction.programme.activity,,crud,"[('company_id', 'in', company_ids)]"

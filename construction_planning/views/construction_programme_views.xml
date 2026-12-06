@@ -68,7 +68,7 @@
                             invisible="state != 'cancelled'"/>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_open_activities" type="object"
-                                class="oe_stat_button" icon="fa-tasks">
+                                class="oe_stat_button" icon="checklist">
                             <field name="activity_count" widget="statinfo"
                                    string="Activities"/>
                         </button>
