@@ -1,6 +1,6 @@
 {
     'name': 'Construction Attendance',
-    'version': '19.0.1.2.0',
+    'version': '20.0.1.2.0',
     'category': 'Human Resources/Attendances',
     'summary': 'Sync biometric punches and manage daily attendance, overtime and reporting',
     'description': """
@@ -25,9 +25,9 @@ generation, a leave approval email workflow and an attendance analysis
     'depends': ['base', 'mail', 'hr_attendance', 'hr_holidays',
                 'hr_timesheet', 'project', 'construction_payroll'],
     'data': [
-        # Security (groups & record rules before the access CSV that references them)
+        # Security (groups before the access CSV that references them)
         'security/construction_attendance_security.xml',
-        'security/ir.model.access.csv',
+        'security/ir.access.csv',
         # Data
         'data/config_parameters.xml',
         'data/construction_attendance_cron.xml',

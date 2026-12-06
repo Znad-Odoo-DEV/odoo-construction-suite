@@ -1,6 +1,6 @@
 # Construction Attendance
 
-Odoo 19 module that pulls punches from BioCloud biometric devices and turns them
+Odoo 20 module that pulls punches from BioCloud biometric devices and turns them
 into daily attendance, worked hours and overtime per employee.
 
 ## Features
@@ -25,7 +25,7 @@ into daily attendance, worked hours and overtime per employee.
 
 ## Dependencies
 
-- Odoo 19: `hr_attendance`, `hr_holidays`, `hr_timesheet`, `project`, `mail`.
+- Odoo 20: `hr_attendance`, `hr_holidays`, `hr_timesheet`, `project`, `mail`.
 - `construction_payroll` (in this repository), which in turn needs
   Odoo Enterprise `hr_payroll`.
 - Python package `requests`.

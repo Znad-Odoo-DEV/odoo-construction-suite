@@ -1,5 +1,4 @@
 # -*- coding: utf-8 -*-
-import base64
 import re
 
 from markupsafe import Markup
@@ -119,10 +118,10 @@ class ConstructionLeaveApprovalEmail(models.TransientModel):
             # Odoo draws, an SVG, which mail clients do not display. The
             # picture is taken out rather than sent as a broken frame.
             return _PHOTO_TAG.sub('', body), Attachment
-        mimetype = guess_mimetype(base64.b64decode(image), default='image/png')
+        mimetype = guess_mimetype(image.content, default='image/png')
         photo = Attachment.create({
             'name': "employee-photo.%s" % mimetype.split('/')[-1],
-            'datas': image,
+            'raw': image,
             'mimetype': mimetype,
             'res_model': 'hr.leave',
             'res_id': leave.id,

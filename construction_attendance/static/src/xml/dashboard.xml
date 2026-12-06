@@ -8,133 +8,133 @@
             <div class="o_construction_topbar">
                 <div class="o_construction_title">
                     <h1>Attendance Analytics</h1>
-                    <span class="o_construction_subtitle" t-if="state.data">
-                        Period: <b><t t-esc="state.dateFrom"/></b> → <b><t t-esc="state.dateTo"/></b>
+                    <span class="o_construction_subtitle" t-if="this.state.data">
+                        Period: <b><t t-out="this.state.dateFrom"/></b> → <b><t t-out="this.state.dateTo"/></b>
                     </span>
                 </div>
-                <div class="o_construction_filter" t-if="state.data">
+                <div class="o_construction_filter" t-if="this.state.data">
                     <div class="o_construction_field">
                         <label>From</label>
-                        <input type="date" class="form-control" t-att-value="state.dateFrom"
-                               t-on-change="onDateFromChange"/>
+                        <input type="date" class="form-control" t-att-value="this.state.dateFrom"
+                               t-on-change="this.onDateFromChange"/>
                     </div>
                     <div class="o_construction_field">
                         <label>To</label>
-                        <input type="date" class="form-control" t-att-value="state.dateTo"
-                               t-on-change="onDateToChange"/>
+                        <input type="date" class="form-control" t-att-value="this.state.dateTo"
+                               t-on-change="this.onDateToChange"/>
                     </div>
                 </div>
             </div>
 
             <!-- Loading -->
-            <div t-if="state.loading" class="o_construction_loading">
+            <div t-if="this.state.loading" class="o_construction_loading">
                 <div class="spinner-border text-primary" role="status"/>
                 <span>Loading dashboard…</span>
             </div>
 
-            <t t-if="!state.loading and state.data">
+            <t t-if="!this.state.loading and this.state.data">
                 <!-- KPI cards -->
                 <div class="o_construction_kpis">
                     <div class="o_construction_kpi o_construction_kpi--primary">
-                        <div class="o_construction_kpi_icon"><i class="fa fa-users"/></div>
+                        <div class="o_construction_kpi_icon"><i class="oi oi-filled" data-icon="group"/></div>
                         <div class="o_construction_kpi_body">
                             <div class="o_construction_kpi_label">Total Employees</div>
-                            <div class="o_construction_kpi_value" t-esc="formatInt(state.data.kpis.total_employees)"/>
+                            <div class="o_construction_kpi_value" t-out="this.formatInt(this.state.data.kpis.total_employees)"/>
                         </div>
                     </div>
 
-                    <div class="o_construction_kpi o_construction_kpi--link" t-on-click="openAttendance">
-                        <div class="o_construction_kpi_icon o_construction_ico--green"><i class="fa fa-check-circle"/></div>
+                    <div class="o_construction_kpi o_construction_kpi--link" t-on-click="this.openAttendance">
+                        <div class="o_construction_kpi_icon o_construction_ico--green"><i class="oi oi-filled" data-icon="check_circle"/></div>
                         <div class="o_construction_kpi_body">
-                            <div class="o_construction_kpi_label">Total Attendance <i class="fa fa-external-link o_construction_link_ico"/></div>
-                            <div class="o_construction_kpi_value" t-esc="formatInt(state.data.kpis.total_attendance)"/>
+                            <div class="o_construction_kpi_label">Total Attendance <i class="oi o_construction_link_ico" data-icon="open_in_new"/></div>
+                            <div class="o_construction_kpi_value" t-out="this.formatInt(this.state.data.kpis.total_attendance)"/>
                         </div>
                     </div>
 
-                    <div class="o_construction_kpi o_construction_kpi--link" t-on-click="openAbsences">
-                        <div class="o_construction_kpi_icon o_construction_ico--red"><i class="fa fa-times-circle"/></div>
+                    <div class="o_construction_kpi o_construction_kpi--link" t-on-click="this.openAbsences">
+                        <div class="o_construction_kpi_icon o_construction_ico--red"><i class="oi oi-filled" data-icon="cancel"/></div>
                         <div class="o_construction_kpi_body">
-                            <div class="o_construction_kpi_label">Total Absences <i class="fa fa-external-link o_construction_link_ico"/></div>
-                            <div class="o_construction_kpi_value" t-esc="formatInt(state.data.kpis.total_absences)"/>
+                            <div class="o_construction_kpi_label">Total Absences <i class="oi o_construction_link_ico" data-icon="open_in_new"/></div>
+                            <div class="o_construction_kpi_value" t-out="this.formatInt(this.state.data.kpis.total_absences)"/>
                         </div>
                     </div>
 
-                    <div class="o_construction_kpi o_construction_kpi--link" t-on-click="openOnLeave">
-                        <div class="o_construction_kpi_icon o_construction_ico--blue"><i class="fa fa-plane"/></div>
+                    <div class="o_construction_kpi o_construction_kpi--link" t-on-click="this.openOnLeave">
+                        <div class="o_construction_kpi_icon o_construction_ico--blue"><i class="oi" data-icon="travel"/></div>
                         <div class="o_construction_kpi_body">
-                            <div class="o_construction_kpi_label">On Leave <i class="fa fa-external-link o_construction_link_ico"/></div>
-                            <div class="o_construction_kpi_value" t-esc="formatInt(state.data.kpis.total_on_leave)"/>
+                            <div class="o_construction_kpi_label">On Leave <i class="oi o_construction_link_ico" data-icon="open_in_new"/></div>
+                            <div class="o_construction_kpi_value" t-out="this.formatInt(this.state.data.kpis.total_on_leave)"/>
                         </div>
                     </div>
 
                     <div class="o_construction_kpi">
-                        <div class="o_construction_kpi_icon o_construction_ico--purple"><i class="fa fa-user-md"/></div>
+                        <div class="o_construction_kpi_icon o_construction_ico--purple"><i class="oi" data-icon="medical_services"/></div>
                         <div class="o_construction_kpi_body">
                             <div class="o_construction_kpi_label">Staff / Engineers</div>
-                            <div class="o_construction_kpi_value" t-esc="formatInt(state.data.kpis.total_staff)"/>
+                            <div class="o_construction_kpi_value" t-out="this.formatInt(this.state.data.kpis.total_staff)"/>
                         </div>
                     </div>
 
                     <div class="o_construction_kpi">
-                        <div class="o_construction_kpi_icon o_construction_ico--orange"><i class="fa fa-building"/></div>
+                        <div class="o_construction_kpi_icon o_construction_ico--orange"><i class="oi" data-icon="business"/></div>
                         <div class="o_construction_kpi_body">
                             <div class="o_construction_kpi_label">Active Projects</div>
-                            <div class="o_construction_kpi_value" t-esc="formatInt(state.data.kpis.active_projects)"/>
+                            <div class="o_construction_kpi_value" t-out="this.formatInt(this.state.data.kpis.active_projects)"/>
                         </div>
                     </div>
 
                     <div class="o_construction_kpi">
-                        <div class="o_construction_kpi_icon o_construction_ico--green"><i class="fa fa-percent"/></div>
+                        <div class="o_construction_kpi_icon o_construction_ico--green"><i class="oi" data-icon="percent"/></div>
                         <div class="o_construction_kpi_body">
                             <div class="o_construction_kpi_label">Attendance Rate</div>
-                            <div class="o_construction_kpi_value" t-esc="formatPct(state.data.kpis.attendance_rate)"/>
+                            <div class="o_construction_kpi_value" t-out="this.formatPct(this.state.data.kpis.attendance_rate)"/>
                         </div>
                     </div>
 
                     <div class="o_construction_kpi">
-                        <div class="o_construction_kpi_icon o_construction_ico--red"><i class="fa fa-percent"/></div>
+                        <div class="o_construction_kpi_icon o_construction_ico--red"><i class="oi" data-icon="percent"/></div>
                         <div class="o_construction_kpi_body">
                             <div class="o_construction_kpi_label">Absence Rate</div>
-                            <div class="o_construction_kpi_value" t-esc="formatPct(state.data.kpis.absence_rate)"/>
+                            <div class="o_construction_kpi_value" t-out="this.formatPct(this.state.data.kpis.absence_rate)"/>
                         </div>
                     </div>
 
-                    <div class="o_construction_kpi o_construction_kpi--link o_construction_kpi--warn" t-on-click="openMissingCheckout">
-                        <div class="o_construction_kpi_icon o_construction_ico--orange"><i class="fa fa-sign-out"/></div>
+                    <div class="o_construction_kpi o_construction_kpi--link o_construction_kpi--warn" t-on-click="this.openMissingCheckout">
+                        <div class="o_construction_kpi_icon o_construction_ico--orange"><i class="oi" data-icon="logout"/></div>
                         <div class="o_construction_kpi_body">
-                            <div class="o_construction_kpi_label">Missing Check-Out <i class="fa fa-external-link o_construction_link_ico"/></div>
-                            <div class="o_construction_kpi_value" t-esc="formatInt(state.data.kpis.missing_checkout)"/>
+                            <div class="o_construction_kpi_label">Missing Check-Out <i class="oi o_construction_link_ico" data-icon="open_in_new"/></div>
+                            <div class="o_construction_kpi_value" t-out="this.formatInt(this.state.data.kpis.missing_checkout)"/>
                         </div>
                     </div>
 
-                    <div class="o_construction_kpi o_construction_kpi--link o_construction_kpi--warn" t-on-click="openNoReason">
-                        <div class="o_construction_kpi_icon o_construction_ico--red"><i class="fa fa-question-circle"/></div>
+                    <div class="o_construction_kpi o_construction_kpi--link o_construction_kpi--warn" t-on-click="this.openNoReason">
+                        <div class="o_construction_kpi_icon o_construction_ico--red"><i class="oi oi-filled" data-icon="help"/></div>
                         <div class="o_construction_kpi_body">
-                            <div class="o_construction_kpi_label">No Attendance Reason <i class="fa fa-external-link o_construction_link_ico"/></div>
-                            <div class="o_construction_kpi_value" t-esc="formatInt(state.data.kpis.no_reason)"/>
+                            <div class="o_construction_kpi_label">No Attendance Reason <i class="oi o_construction_link_ico" data-icon="open_in_new"/></div>
+                            <div class="o_construction_kpi_value" t-out="this.formatInt(this.state.data.kpis.no_reason)"/>
                         </div>
                     </div>
 
-                    <div class="o_construction_kpi o_construction_kpi--link o_construction_kpi--ot" t-on-click="openOvertimeByProject">
-                        <div class="o_construction_kpi_icon o_construction_ico--purple"><i class="fa fa-clock-o"/></div>
+                    <div class="o_construction_kpi o_construction_kpi--link o_construction_kpi--ot" t-on-click="this.openOvertimeByProject">
+                        <div class="o_construction_kpi_icon o_construction_ico--purple"><i class="oi" data-icon="schedule"/></div>
                         <div class="o_construction_kpi_body">
-                            <div class="o_construction_kpi_label">Overtime · by Project <i class="fa fa-table o_construction_link_ico"/></div>
-                            <div class="o_construction_kpi_value" t-esc="formatHours(state.data.kpis.total_overtime)"/>
+                            <div class="o_construction_kpi_label">Overtime · by Project <i class="oi o_construction_link_ico" data-icon="table_chart"/></div>
+                            <div class="o_construction_kpi_value" t-out="this.formatHours(this.state.data.kpis.total_overtime)"/>
                             <div class="o_construction_kpi_sub">
-                                Reg <t t-esc="formatHours(state.data.kpis.total_ot_reg)"/> ·
-                                Off <t t-esc="formatHours(state.data.kpis.total_ot_off)"/>
+                                Reg <t t-out="this.formatHours(this.state.data.kpis.total_ot_reg)"/> ·
+                                Off <t t-out="this.formatHours(this.state.data.kpis.total_ot_off)"/>
                             </div>
                         </div>
                     </div>
 
-                    <div class="o_construction_kpi o_construction_kpi--link o_construction_kpi--ot" t-on-click="openOvertimeByEmployee">
-                        <div class="o_construction_kpi_icon o_construction_ico--purple"><i class="fa fa-hourglass-half"/></div>
+                    <div class="o_construction_kpi o_construction_kpi--link o_construction_kpi--ot" t-on-click="this.openOvertimeByEmployee">
+                        <div class="o_construction_kpi_icon o_construction_ico--purple"><i class="oi" data-icon="hourglass_bottom"/></div>
                         <div class="o_construction_kpi_body">
-                            <div class="o_construction_kpi_label">Overtime · by Employee <i class="fa fa-table o_construction_link_ico"/></div>
-                            <div class="o_construction_kpi_value" t-esc="formatHours(state.data.kpis.total_overtime)"/>
+                            <div class="o_construction_kpi_label">Overtime · by Employee <i class="oi o_construction_link_ico" data-icon="table_chart"/></div>
+                            <div class="o_construction_kpi_value" t-out="this.formatHours(this.state.data.kpis.total_overtime)"/>
                             <div class="o_construction_kpi_sub">
-                                Reg <t t-esc="formatHours(state.data.kpis.total_ot_reg)"/> ·
-                                Off <t t-esc="formatHours(state.data.kpis.total_ot_off)"/>
+                                Reg <t t-out="this.formatHours(this.state.data.kpis.total_ot_reg)"/> ·
+                                Off <t t-out="this.formatHours(this.state.data.kpis.total_ot_off)"/>
                             </div>
                         </div>
                     </div>
@@ -145,36 +145,36 @@
                     <div class="o_construction_card o_construction_card--full">
                         <h3>Attendance Trend</h3>
                         <div class="o_construction_canvas" style="height: 320px;">
-                            <canvas t-ref="attendanceTrend"/>
+                            <canvas t-ref="this.trendRef"/>
                         </div>
                     </div>
 
                     <div class="o_construction_card">
                         <h3>Absence Overview</h3>
                         <div class="o_construction_canvas" style="height: 320px;">
-                            <canvas t-ref="absenceOverview"/>
+                            <canvas t-ref="this.refs.absenceOverview"/>
                         </div>
                     </div>
 
                     <div class="o_construction_card">
                         <h3>Absence Distribution by Project</h3>
                         <div class="o_construction_canvas" style="height: 320px;">
-                            <canvas t-ref="absenceByProject"/>
+                            <canvas t-ref="this.refs.absenceByProject"/>
                         </div>
                     </div>
 
                     <div class="o_construction_card">
                         <h3>Leave Distribution by Project</h3>
                         <div class="o_construction_canvas" style="height: 320px;">
-                            <canvas t-ref="leaveDistribution"/>
+                            <canvas t-ref="this.refs.leaveDistribution"/>
                         </div>
                     </div>
 
                     <div class="o_construction_card">
                         <h3>Top 10 Employees with Highest Absences</h3>
                         <div class="o_construction_canvas o_construction_canvas--scroll">
-                            <div class="o_construction_canvas_inner" t-att-style="'height:' + tallHeight('top_absences') + 'px'">
-                                <canvas t-ref="topAbsences"/>
+                            <div class="o_construction_canvas_inner" t-att-style="'height:' + this.tallHeight('top_absences') + 'px'">
+                                <canvas t-ref="this.refs.topAbsences"/>
                             </div>
                         </div>
                     </div>
@@ -182,7 +182,7 @@
                     <div class="o_construction_card">
                         <h3>Total Overtime by Project (reg + off)</h3>
                         <div class="o_construction_canvas" style="height: 320px;">
-                            <canvas t-ref="overtimeByProject"/>
+                            <canvas t-ref="this.refs.overtimeByProject"/>
                         </div>
                     </div>
                 </div>
@@ -200,14 +200,14 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr t-if="!state.data.most_absences_table.length">
+                                    <tr t-if="!this.state.data.most_absences_table.length">
                                         <td colspan="4" class="text-center text-muted">No absences in this period.</td>
                                     </tr>
-                                    <tr t-foreach="state.data.most_absences_table" t-as="row" t-key="row_index">
-                                        <td t-esc="row.employee"/>
-                                        <td t-esc="row.project"/>
-                                        <td t-esc="row.company"/>
-                                        <td class="text-end"><span class="badge text-bg-danger" t-esc="row.days"/></td>
+                                    <tr t-foreach="this.state.data.most_absences_table" t-as="row" t-key="row_index">
+                                        <td t-out="row.employee"/>
+                                        <td t-out="row.project"/>
+                                        <td t-out="row.company"/>
+                                        <td class="text-end"><span class="badge text-bg-danger" t-out="row.days"/></td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -226,17 +226,17 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr t-if="!state.data.missing_checkout_table.length">
+                                    <tr t-if="!this.state.data.missing_checkout_table.length">
                                         <td colspan="7" class="text-center text-muted">No missing check-outs in this period.</td>
                                     </tr>
-                                    <tr t-foreach="state.data.missing_checkout_table" t-as="row" t-key="row_index">
-                                        <td t-esc="row.employee"/>
-                                        <td t-esc="row.company"/>
-                                        <td t-esc="row.project"/>
-                                        <td t-esc="row.date"/>
-                                        <td t-esc="formatDateTime(row.check_in)"/>
+                                    <tr t-foreach="this.state.data.missing_checkout_table" t-as="row" t-key="row_index">
+                                        <td t-out="row.employee"/>
+                                        <td t-out="row.company"/>
+                                        <td t-out="row.project"/>
+                                        <td t-out="row.date"/>
+                                        <td t-out="this.formatDateTime(row.check_in)"/>
                                         <td><span class="badge text-bg-warning">Missing</span></td>
-                                        <td class="text-end" t-esc="formatHours(row.duration)"/>
+                                        <td class="text-end" t-out="this.formatHours(row.duration)"/>
                                     </tr>
                                 </tbody>
                             </table>
@@ -256,14 +256,14 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr t-if="!state.data.ot_project_table.length">
+                                    <tr t-if="!this.state.data.ot_project_table.length">
                                         <td colspan="4" class="text-center text-muted">No overtime in this period.</td>
                                     </tr>
-                                    <tr t-foreach="state.data.ot_project_table" t-as="row" t-key="row_index">
-                                        <td t-esc="row.project"/>
-                                        <td class="text-end" t-esc="formatHours(row.reg)"/>
-                                        <td class="text-end" t-esc="formatHours(row.off)"/>
-                                        <td class="text-end"><span class="badge text-bg-primary" t-esc="formatHours(row.total)"/></td>
+                                    <tr t-foreach="this.state.data.ot_project_table" t-as="row" t-key="row_index">
+                                        <td t-out="row.project"/>
+                                        <td class="text-end" t-out="this.formatHours(row.reg)"/>
+                                        <td class="text-end" t-out="this.formatHours(row.off)"/>
+                                        <td class="text-end"><span class="badge text-bg-primary" t-out="this.formatHours(row.total)"/></td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -283,15 +283,15 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr t-if="!state.data.ot_employee_table.length">
+                                    <tr t-if="!this.state.data.ot_employee_table.length">
                                         <td colspan="5" class="text-center text-muted">No overtime in this period.</td>
                                     </tr>
-                                    <tr t-foreach="state.data.ot_employee_table" t-as="row" t-key="row_index">
-                                        <td t-esc="row.employee"/>
-                                        <td t-esc="row.project"/>
-                                        <td class="text-end" t-esc="formatHours(row.reg)"/>
-                                        <td class="text-end" t-esc="formatHours(row.off)"/>
-                                        <td class="text-end"><span class="badge text-bg-primary" t-esc="formatHours(row.total)"/></td>
+                                    <tr t-foreach="this.state.data.ot_employee_table" t-as="row" t-key="row_index">
+                                        <td t-out="row.employee"/>
+                                        <td t-out="row.project"/>
+                                        <td class="text-end" t-out="this.formatHours(row.reg)"/>
+                                        <td class="text-end" t-out="this.formatHours(row.off)"/>
+                                        <td class="text-end"><span class="badge text-bg-primary" t-out="this.formatHours(row.total)"/></td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -313,15 +313,15 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr t-if="!state.data.no_reason_table.length">
+                                    <tr t-if="!this.state.data.no_reason_table.length">
                                         <td colspan="5" class="text-center text-muted">Everyone has a valid attendance reason.</td>
                                     </tr>
-                                    <tr t-foreach="state.data.no_reason_table" t-as="row" t-key="row_index">
-                                        <td t-esc="row.employee"/>
-                                        <td t-esc="row.company"/>
-                                        <td t-esc="row.project"/>
+                                    <tr t-foreach="this.state.data.no_reason_table" t-as="row" t-key="row_index">
+                                        <td t-out="row.employee"/>
+                                        <td t-out="row.company"/>
+                                        <td t-out="row.project"/>
                                         <td><span class="badge text-bg-secondary">No biometric record</span></td>
-                                        <td t-esc="row.note or '-'"/>
+                                        <td t-out="row.note or '-'"/>
                                     </tr>
                                 </tbody>
                             </table>

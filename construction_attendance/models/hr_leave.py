@@ -23,7 +23,7 @@ class HrLeave(models.Model):
     # touching none of them cannot change any line, so it costs nothing.
     _CONSTRUCTION_ON_LEAVE_TRIGGERS = (
         'state', 'request_date_from', 'request_date_to',
-        'employee_id', 'holiday_status_id',
+        'employee_id', 'work_entry_type_id',
     )
 
     # ------------------------------------------------------------------
@@ -50,12 +50,12 @@ class HrLeave(models.Model):
     construction_hr_confirmation_editable = fields.Boolean(
         compute='_compute_construction_hr_confirmation', export_string_translation=False)
 
-    @api.depends('holiday_status_id', 'state')
+    @api.depends('work_entry_type_id', 'state')
     @api.depends_context('uid')
     def _compute_construction_hr_confirmation(self):
         is_officer = self.env.user.has_group('hr_holidays.group_hr_holidays_user')
         for leave in self:
-            shown = bool(leave.holiday_status_id.sudo().construction_second_approval_template_id)
+            shown = bool(leave.work_entry_type_id.sudo().construction_second_approval_template_id)
             leave.construction_hr_confirmation_shown = shown
             leave.construction_hr_confirmation_editable = (
                 shown and is_officer and leave.state in ('confirm', 'validate1'))
@@ -115,7 +115,7 @@ class HrLeave(models.Model):
     # ------------------------------------------------------------------
     # The email that goes with the first approval
     #
-    # A leave whose type has a template (hr.leave.type
+    # A leave whose type has a template (hr.work.entry.type
     # .construction_first_approval_template_id) is not approved by pressing Approve:
     # the press opens the email, and sending the email approves. So nobody
     # approves and then forgets to write, and nobody writes about a leave
@@ -142,7 +142,7 @@ class HrLeave(models.Model):
     def _construction_approval_template(self):
         """The email the approval this request is waiting for sends, if any."""
         self.ensure_one()
-        leave_type = self.holiday_status_id.sudo()
+        leave_type = self.work_entry_type_id.sudo()
         if self.state == 'confirm':
             return leave_type.construction_first_approval_template_id
         if self.state == 'validate1':

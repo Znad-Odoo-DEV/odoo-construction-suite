@@ -32,7 +32,7 @@
         <record id="mail_template_leave_first_approval" model="mail.template">
             <field name="name">Time Off: first approval, to HR</field>
             <field name="model_id" ref="hr_holidays.model_hr_leave"/>
-            <field name="subject">{{ object.holiday_status_id.name }} Request - {{ object.employee_id.name }} - {{ format_date(object.request_date_from, date_format='d MMM y', lang_code='en_US') }} to {{ format_date(object.request_date_to, date_format='d MMM y', lang_code='en_US') }}</field>
+            <field name="subject">{{ object.work_entry_type_id.name }} Request - {{ object.employee_id.name }} - {{ format_date(object.request_date_from, date_format='d MMM y', lang_code='en_US') }} to {{ format_date(object.request_date_to, date_format='d MMM y', lang_code='en_US') }}</field>
             <field name="email_to"></field>
             <field name="email_cc"></field>
             <field name="use_default_to" eval="False"/>
@@ -50,7 +50,7 @@
         <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border:1px solid #d5d9de;">
             <tr>
                 <td colspan="2" style="background-color:#714b67;color:#ffffff;padding:8px 14px;font-size:14px;font-weight:bold;">
-                    <t t-out="object.holiday_status_id.name or ''">Annual Leave</t> Request</td>
+                    <t t-out="object.work_entry_type_id.name or ''">Annual Leave</t> Request</td>
             </tr>
             <tr>
                 <td t-if="object.employee_id.image_128" width="132" valign="top" style="padding:14px 0 14px 14px;">
@@ -78,7 +78,7 @@
                 <td colspan="2" style="padding:0 14px 14px;">
                     <table cellpadding="0" cellspacing="0" border="0" width="100%" style="font-size:14px;border-top:1px solid #e1e4e8;">
                         <tr><td width="274" style="padding:8px 0 4px;color:#6b7280;">Type of Leave</td>
-                            <td style="padding:8px 0 4px;"><t t-out="object.holiday_status_id.name or ''">Annual Leave</t></td></tr>
+                            <td style="padding:8px 0 4px;"><t t-out="object.work_entry_type_id.name or ''">Annual Leave</t></td></tr>
                         <tr><td style="padding:4px 0;color:#6b7280;">First Day of Leave</td>
                             <td style="padding:4px 0;"><t t-out="format_date(object.request_date_from, date_format='EEEE, d MMMM y', lang_code='en_US')">first day</t></td></tr>
                         <tr><td style="padding:4px 0;color:#6b7280;">Last Day of Leave</td>
@@ -125,7 +125,7 @@
         <record id="mail_template_leave_second_approval" model="mail.template">
             <field name="name">Time Off: second approval, to accounts</field>
             <field name="model_id" ref="hr_holidays.model_hr_leave"/>
-            <field name="subject">{{ object.holiday_status_id.name }} Approved - {{ object.employee_id.name }} - {{ format_date(object.request_date_from, date_format='d MMM y', lang_code='en_US') }} to {{ format_date(object.request_date_to, date_format='d MMM y', lang_code='en_US') }}</field>
+            <field name="subject">{{ object.work_entry_type_id.name }} Approved - {{ object.employee_id.name }} - {{ format_date(object.request_date_from, date_format='d MMM y', lang_code='en_US') }} to {{ format_date(object.request_date_to, date_format='d MMM y', lang_code='en_US') }}</field>
             <field name="email_to"></field>
             <field name="email_cc"></field>
             <field name="use_default_to" eval="False"/>
@@ -143,7 +143,7 @@
         <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border:1px solid #d5d9de;">
             <tr>
                 <td colspan="2" style="background-color:#714b67;color:#ffffff;padding:8px 14px;font-size:14px;font-weight:bold;">
-                    <t t-out="object.holiday_status_id.name or ''">Annual Leave</t> Approved</td>
+                    <t t-out="object.work_entry_type_id.name or ''">Annual Leave</t> Approved</td>
             </tr>
             <tr>
                 <td t-if="object.employee_id.image_128" width="132" valign="top" style="padding:14px 0 14px 14px;">
@@ -171,7 +171,7 @@
                 <td colspan="2" style="padding:0 14px 14px;">
                     <table cellpadding="0" cellspacing="0" border="0" width="100%" style="font-size:14px;border-top:1px solid #e1e4e8;">
                         <tr><td width="274" style="padding:8px 0 4px;color:#6b7280;">Type of Leave</td>
-                            <td style="padding:8px 0 4px;"><t t-out="object.holiday_status_id.name or ''">Annual Leave</t></td></tr>
+                            <td style="padding:8px 0 4px;"><t t-out="object.work_entry_type_id.name or ''">Annual Leave</t></td></tr>
                         <tr><td style="padding:4px 0;color:#6b7280;">First Day of Leave</td>
                             <td style="padding:4px 0;"><t t-out="format_date(object.request_date_from, date_format='EEEE, d MMMM y', lang_code='en_US')">first day</t></td></tr>
                         <tr><td style="padding:4px 0;color:#6b7280;">Last Day of Leave</td>

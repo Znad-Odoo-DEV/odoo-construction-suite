@@ -5,17 +5,28 @@ from odoo import api, fields, models
 
 
 def _name(val, fallback):
-    """read_group / read return m2o as (id, name); normalize to a label."""
+    """Grouped rows and read return m2o as (id, name); normalize to a label."""
     if isinstance(val, (list, tuple)):
         return val[1] or fallback
     return val or fallback
 
 
 def _rid(val):
-    """Return the id out of a read_group / read m2o value, or False."""
+    """Return the id out of a grouped-row / read m2o value, or False."""
     if isinstance(val, (list, tuple)):
         return val[0]
     return val or False
+
+
+def _group_rows(model, domain, groupby, sums=()):
+    """Grouped rows as dicts keyed like the pre-20 read_group: sums by bare
+    field name, plus ``__count``; many2one values come as (id, name)."""
+    rows = model.formatted_read_group(
+        domain, groupby, [f'{f}:sum' for f in sums] + ['__count'])
+    for row in rows:
+        for f in sums:
+            row[f] = row.pop(f'{f}:sum')
+    return rows
 
 
 class ConstructionAttendanceDashboard(models.TransientModel):
@@ -68,13 +79,13 @@ class ConstructionAttendanceDashboard(models.TransientModel):
                                 ('staff', '=', False)]
 
         # --- Distinct-employee headcounts (one grouped query each) -----------
-        emp_all = Line.read_group(base, ['employee_id'], ['employee_id'], lazy=False)
-        staff_emp = Line.read_group(staff_dom, ['employee_id'], ['employee_id'], lazy=False)
+        emp_all = _group_rows(Line, base, ['employee_id'])
+        staff_emp = _group_rows(Line, staff_dom, ['employee_id'])
         total_employees = len([r for r in emp_all if _rid(r['employee_id'])])
         total_staff = len([r for r in staff_emp if _rid(r['employee_id'])])
 
         # --- Active projects in the period -----------------------------------
-        proj_all = Line.read_group(base, ['project_id'], ['project_id'], lazy=False)
+        proj_all = _group_rows(Line, base, ['project_id'])
         active_projects = len([r for r in proj_all if _rid(r['project_id'])])
 
         # --- Simple counts ---------------------------------------------------
@@ -127,8 +138,8 @@ class ConstructionAttendanceDashboard(models.TransientModel):
         # day type separates "regular OT" (hours past the 8h day) from "off-day
         # OT" (the whole Friday).
         ot_dom = base + [('total_ot', '>', 0)]
-        proj_ot_rows = Line.read_group(
-            ot_dom, ['total_ot:sum'], ['project_id', 'attendance_type'], lazy=False)
+        proj_ot_rows = _group_rows(
+            Line, ot_dom, ['project_id', 'attendance_type'], ['total_ot'])
         proj_ot = {}
         total_ot_reg = total_ot_off = 0.0
         for r in proj_ot_rows:
@@ -146,9 +157,9 @@ class ConstructionAttendanceDashboard(models.TransientModel):
              for p, v in proj_ot.items()),
             key=lambda x: x['total'], reverse=True)
 
-        emp_ot_rows = Line.read_group(
-            ot_dom, ['total_ot:sum'],
-            ['employee_id', 'project_id', 'attendance_type'], lazy=False)
+        emp_ot_rows = _group_rows(
+            Line, ot_dom, ['employee_id', 'project_id', 'attendance_type'],
+            ['total_ot'])
         emp_ot = {}
         for r in emp_ot_rows:
             eid = _rid(r['employee_id'])
@@ -171,20 +182,18 @@ class ConstructionAttendanceDashboard(models.TransientModel):
         total_overtime = total_ot_reg + total_ot_off
 
         # --- Attendance trend: present vs absent per day ---------------------
-        # ``__range`` gives an ISO 'from' date, robust across locales (the
-        # 'date:day' label itself is locale-formatted and unsafe as a key).
+        # The 'date:day' value is (ISO start date, locale label); the ISO date
+        # is the robust key (the label is locale-formatted and unsafe).
         def _day_map(rows):
             out = {}
             for r in rows:
-                rng = r.get('__range') or {}
-                span = rng.get('date:day') or {}
-                iso = span.get('from')
-                if iso:
-                    out[iso] = r['__count']
+                span = r.get('date:day')
+                if span and span[0]:
+                    out[span[0]] = r['__count']
             return out
 
-        present_map = _day_map(Line.read_group(present_dom, ['date'], ['date:day'], lazy=False))
-        absent_map = _day_map(Line.read_group(absent_dom, ['date'], ['date:day'], lazy=False))
+        present_map = _day_map(_group_rows(Line, present_dom, ['date:day']))
+        absent_map = _day_map(_group_rows(Line, absent_dom, ['date:day']))
         trend_labels, trend_present, trend_absent = [], [], []
         cursor = date_from
         while cursor <= date_to:

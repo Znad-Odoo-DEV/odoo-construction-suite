@@ -136,38 +136,38 @@
                 <header>
                     <button name="fetch_bioclock_data" type="object"
                             string="Sync BioCloud Data" class="btn-primary"
-                            icon="fa-refresh"
+                            icon="refresh"
                             groups="construction_attendance.group_construction_hr_admin,construction_attendance.group_construction_time_keeper,base.group_system"
                             help="Fetch punches from BioCloud for this day and update its lines. The hourly sync only covers the last few days, so this is how an older day is replayed."/>
                     <button name="transfer_to_hr_attendance" type="object"
                             string="Transfer to Attendance" class="btn-secondary"
-                            icon="fa-arrow-right"
+                            icon="arrow_forward"
                             groups="construction_attendance.group_construction_hr_admin,construction_attendance.group_construction_time_keeper,base.group_system"
                             help="Mirror the punches of this day into hr.attendance."/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_view_lines" type="object"
-                                class="oe_stat_button" icon="fa-users">
+                                class="oe_stat_button" icon="group" icon_class="oi-filled">
                             <field name="line_count" widget="statinfo" string="Employees"/>
                         </button>
                         <button name="action_view_lines" type="object"
-                                class="oe_stat_button" icon="fa-check-circle"
+                                class="oe_stat_button" icon="check_circle" icon_class="oi-filled"
                                 context="{'line_filter': 'present'}">
                             <field name="present_count" widget="statinfo" string="Present"/>
                         </button>
                         <button name="action_view_lines" type="object"
-                                class="oe_stat_button" icon="fa-times-circle"
+                                class="oe_stat_button" icon="cancel" icon_class="oi-filled"
                                 context="{'line_filter': 'absent'}">
                             <field name="absent_count" widget="statinfo" string="Absent"/>
                         </button>
                         <button name="action_view_lines" type="object"
-                                class="oe_stat_button" icon="fa-plane"
+                                class="oe_stat_button" icon="travel"
                                 context="{'line_filter': 'on_leave'}">
                             <field name="on_leave_count" widget="statinfo" string="On Leave"/>
                         </button>
                         <button name="action_view_lines" type="object"
-                                class="oe_stat_button" icon="fa-building"
+                                class="oe_stat_button" icon="business"
                                 context="{'line_filter': 'head_office'}"
                                 groups="construction_attendance.group_construction_hr_admin">
                             <field name="head_office_count" widget="statinfo" string="Head Office"/>

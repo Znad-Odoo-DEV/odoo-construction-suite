@@ -10,7 +10,7 @@ class HrLeaveType(models.Model):
     turning the email off for a type is emptying a field, and giving another
     type a different wording is choosing another template - neither is code.
     """
-    _inherit = 'hr.leave.type'
+    _inherit = 'hr.work.entry.type'
 
     construction_first_approval_template_id = fields.Many2one(
         'mail.template', string="Email on First Approval",

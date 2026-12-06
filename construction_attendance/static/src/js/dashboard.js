@@ -3,9 +3,9 @@
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { loadJS } from "@web/core/assets";
-import {
-    Component, onWillStart, onWillUnmount, useEffect, useRef, useState,
-} from "@odoo/owl";
+import { Component, onWillStart, onWillUnmount, proxy, signal, useProps } from "@odoo/owl";
+import { useLayoutEffect } from "@web/owl2/utils";
+import { standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 
 // Professional, high-contrast palette. Readable in both light and dark, and
 // distinct enough for categorical bars sitting next to each other.
@@ -27,12 +27,12 @@ const CHARTS = [
 
 export class ConstructionAttendanceDashboard extends Component {
     static template = "construction_attendance.Dashboard";
-    static props = ["*"];
+    props = useProps({ ...standardActionServiceProps });
 
     setup() {
         this.orm = useService("orm");
         this.action = useService("action");
-        this.state = useState({
+        this.state = proxy({
             loading: true,
             data: null,
             dateFrom: false,
@@ -41,9 +41,9 @@ export class ConstructionAttendanceDashboard extends Component {
         this.charts = {};
         this.refs = {};
         for (const cfg of CHARTS) {
-            this.refs[cfg.ref] = useRef(cfg.ref);
+            this.refs[cfg.ref] = signal.ref();
         }
-        this.trendRef = useRef("attendanceTrend");
+        this.trendRef = signal.ref();
 
         onWillStart(async () => {
             await loadJS("/web/static/lib/Chart/Chart.js");
@@ -51,7 +51,7 @@ export class ConstructionAttendanceDashboard extends Component {
         });
 
         // Redraw whenever a fresh dataset arrives (initial load or filter change).
-        useEffect(
+        useLayoutEffect(
             () => {
                 if (!this.state.loading && this.state.data) {
                     this.renderCharts();
@@ -195,7 +195,7 @@ export class ConstructionAttendanceDashboard extends Component {
     renderCharts() {
         this.destroyCharts();
         for (const cfg of CHARTS) {
-            const canvas = this.refs[cfg.ref].el;
+            const canvas = this.refs[cfg.ref]();
             const dataset = this.state.data[cfg.key];
             if (canvas && dataset) {
                 this.charts[cfg.key] = new Chart(canvas, this.chartConfig(cfg, dataset));
@@ -259,7 +259,7 @@ export class ConstructionAttendanceDashboard extends Component {
     }
 
     renderTrend() {
-        const canvas = this.trendRef.el;
+        const canvas = this.trendRef();
         const dataset = this.state.data.attendance_trend;
         if (!canvas || !dataset) {
             return;

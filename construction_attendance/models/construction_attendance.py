@@ -22,7 +22,7 @@ def site_tz(env):
     it. Read from Settings (``construction_attendance.site_tz``), then the
     company's timezone, then UTC.
     """
-    name = (env['ir.config_parameter'].sudo().get_param('construction_attendance.site_tz')
+    name = (env['ir.config_parameter'].sudo().get_str('construction_attendance.site_tz')
             or env.company.partner_id.tz or 'UTC')
     try:
         return pytz.timezone(name)
@@ -63,7 +63,7 @@ MISSING_CHECKOUT_GAP_MINUTES = 15
 # Every APPROVED hr.leave marks its days on leave EXCEPT sick leave, which is
 # handled by the payroll as a paid/unpaid split rather than as absence from the
 # roster. Matched on the type's name, lower-cased and stripped, because
-# hr.leave.type offers no other stable handle - renaming a type therefore
+# hr.work.entry.type offers no other stable handle - renaming a type therefore
 # changes this behaviour silently: keep these names in line with your leave
 # types.
 SICK_LEAVE_TYPE_NAMES = ('sick time off', 'sick leave 50%')
@@ -371,8 +371,8 @@ class ConstructionAttendance(models.Model):
         """
         self.env.cr.execute("SELECT pg_advisory_xact_lock(%s)", (HR_SYNC_LOCK,))
         if days_back is None:
-            days_back = int(self.env['ir.config_parameter'].sudo().get_param(
-                self.CATCH_UP_DAYS_PARAM, self.CATCH_UP_DAYS_DEFAULT) or self.CATCH_UP_DAYS_DEFAULT)
+            days_back = self.env['ir.config_parameter'].sudo().get_int(
+                self.CATCH_UP_DAYS_PARAM) or self.CATCH_UP_DAYS_DEFAULT
         today = fields.Date.context_today(self)
         start, end = today - timedelta(days=days_back), today - timedelta(days=2)
         result = {'missing': 0, 'stale': 0, 'fixed': 0, 'still_missing': 0,
@@ -445,7 +445,7 @@ class ConstructionAttendance(models.Model):
         log = _logger.warning if result['still_missing'] else _logger.info
         log("hr.attendance catch-up %s..%s: %s missing, %s stale, %s fixed, %s still missing",
             start, end, result['missing'], result['stale'], result['fixed'], result['still_missing'])
-        self.env['ir.config_parameter'].sudo().set_param(
+        self.env['ir.config_parameter'].sudo().set_str(
             'construction_attendance.last_catch_up',
             "%s missing=%s stale=%s fixed=%s still_missing=%s" % (
                 today, result['missing'], result['stale'], result['fixed'], result['still_missing']))
@@ -544,10 +544,10 @@ class ConstructionAttendance(models.Model):
             return False
 
         params = self.env['ir.config_parameter'].sudo()
-        url = params.get_param('construction_attendance.api_url')
-        token = params.get_param('construction_attendance.api_token')
-        timeout = int(params.get_param('construction_attendance.api_timeout') or 30)
-        batch_days = max(int(params.get_param('construction_attendance.fetch_batch_days') or 31), 1)
+        url = params.get_str('construction_attendance.api_url')
+        token = params.get_str('construction_attendance.api_token')
+        timeout = params.get_int('construction_attendance.api_timeout') or 30
+        batch_days = max(params.get_int('construction_attendance.fetch_batch_days') or 31, 1)
 
         if not url or not token:
             _logger.warning("BioCloud sync skipped: API URL or token is not configured.")
@@ -562,7 +562,7 @@ class ConstructionAttendance(models.Model):
         elif self:
             attendances = self
         else:
-            days_back = max(int(params.get_param('construction_attendance.fetch_days_back') or 2), 0)
+            days_back = max(params.get_int('construction_attendance.fetch_days_back') or 2, 0)
             today = fields.Date.context_today(self)
             attendances = self.search([
                 ('date', '>=', today - timedelta(days=days_back)),
@@ -1155,7 +1155,7 @@ class ConstructionAttendanceLine(models.Model):
         ])
         spans = defaultdict(list)
         for leave in leaves:
-            if _is_sick_leave_type(leave.holiday_status_id):
+            if _is_sick_leave_type(leave.work_entry_type_id):
                 continue
             if not (leave.request_date_from and leave.request_date_to):
                 continue

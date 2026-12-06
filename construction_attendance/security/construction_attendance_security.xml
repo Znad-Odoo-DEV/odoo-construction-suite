@@ -33,32 +33,5 @@
             <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
         </record>
 
-        <!-- ============================================================ -->
-        <!-- Record rules on construction.attendance.line                          -->
-        <!--                                                              -->
-        <!-- Group rules are OR-combined per user. Staff records match    -->
-        <!-- only the HR Admin rule, so time keepers never see them.      -->
-        <!-- ============================================================ -->
-
-        <!-- Time keepers see the lines of the companies they are granted access
-             to (the active companies), never the staff records. Assign a company
-             to the user and their time keeper sees it automatically. -->
-        <record id="rule_attendance_line_construction_time_keeper" model="ir.rule">
-            <field name="name">Attendance Line: Time Keeper (own companies, non-staff)</field>
-            <field name="model_id" ref="model_construction_attendance_line"/>
-            <field name="groups" eval="[(4, ref('group_construction_time_keeper'))]"/>
-            <field name="domain_force">
-                [('company_id', 'in', company_ids), ('staff', '=', False)]
-            </field>
-        </record>
-
-        <!-- HR Admin: full visibility, including staff records -->
-        <record id="rule_attendance_line_hr_admin" model="ir.rule">
-            <field name="name">Attendance Line: HR Admin (all records)</field>
-            <field name="model_id" ref="model_construction_attendance_line"/>
-            <field name="groups" eval="[(4, ref('group_construction_hr_admin'))]"/>
-            <field name="domain_force">[(1, '=', 1)]</field>
-        </record>
-
     </data>
 </odoo>

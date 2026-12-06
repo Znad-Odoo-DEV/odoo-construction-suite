@@ -74,7 +74,7 @@
                         <div class="o_kanban_record_top">
                             <div class="o_kanban_record_headings">
                                 <strong class="o_kanban_record_title">
-                                    <i class="fa fa-clock-o me-1" role="img" aria-label="Machine"/>
+                                    <i class="oi me-1" data-icon="schedule" role="img" aria-label="Machine"/>
                                     <field name="machine_id"/>
                                 </strong>
                             </div>
