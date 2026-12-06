@@ -1,2 +1,0 @@
-id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_construction_advance_form_wizard_user,construction.advance.form.wizard user,model_construction_advance_form_wizard,construction_requests.group_request_user,1,1,1,1

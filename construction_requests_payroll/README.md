@@ -1,6 +1,6 @@
 # Construction Requests / Payroll
 
-Odoo 19 bridge between `construction_requests` and `construction_payroll`: what an approved advance or resignation request produces.
+Odoo 20 bridge between `construction_requests` and `construction_payroll`: what an approved advance or resignation request produces.
 
 ## Features
 
@@ -19,7 +19,7 @@ Odoo 19 bridge between `construction_requests` and `construction_payroll`: what 
 
 ## Installation
 
-1. Put this repository on your Odoo 19 addons path: every module it depends on here is in it.
+1. Put this repository on your Odoo 20 addons path: every module it depends on here is in it.
 2. Update the apps list and install **Construction Requests / Payroll**.
 
 ## License

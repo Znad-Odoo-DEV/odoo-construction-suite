@@ -302,7 +302,7 @@ class ConstructionRequest(models.Model):
         # A switch for a period of trials: with the system parameter
         # construction_requests_payroll.emails_paused set to 1, nothing is sent and
         # the request says so, rather than accounts receiving test approvals.
-        paused = self.env['ir.config_parameter'].sudo().get_param(
+        paused = self.env['ir.config_parameter'].sudo().get_str(
             'construction_requests_payroll.emails_paused')
         if (paused or '').strip().lower() in ('1', 'true', 'yes'):
             self.message_post(body=self.env._(
@@ -312,7 +312,7 @@ class ConstructionRequest(models.Model):
         # construction_requests_payroll.emails_test_recipient set to an address, every
         # approval email goes to that address alone - nobody in To, Cc or the
         # followers receives it - and the request says where it went.
-        test_to = (self.env['ir.config_parameter'].sudo().get_param(
+        test_to = (self.env['ir.config_parameter'].sudo().get_str(
             'construction_requests_payroll.emails_test_recipient') or '').strip()
         if test_to:
             template.sudo().send_mail(self.id, force_send=False, email_values={

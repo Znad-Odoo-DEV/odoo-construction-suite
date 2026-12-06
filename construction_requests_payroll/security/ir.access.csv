@@ -1,0 +1,2 @@
+id,name,model_id,group_id/id,operation,domain
+access_construction_advance_form_wizard_user,construction.advance.form.wizard user,construction.advance.form.wizard,construction_requests.group_request_user,crud,

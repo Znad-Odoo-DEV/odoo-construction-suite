@@ -11,8 +11,6 @@ once it is downloaded, the place to upload the signed copy.
 A request submitted before this existed has no signed form. Its Print button
 gives the same page, and the signed copy is attached on the request.
 """
-import base64
-import binascii
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
@@ -22,12 +20,8 @@ ADVANCE_FORM_REPORT = 'construction_requests_payroll.action_report_advance_reque
 
 
 def _is_pdf(data):
-    """Whether a base64 file value holds a PDF, by its content, not its name."""
-    try:
-        raw = base64.b64decode(data, validate=False)
-    except (binascii.Error, ValueError, TypeError):
-        return False
-    return guess_mimetype(raw) == 'application/pdf'
+    """Whether a file value holds a PDF, by its content, not its name."""
+    return bool(data) and guess_mimetype(data.content) == 'application/pdf'
 
 
 class ConstructionRequest(models.Model):
@@ -110,13 +104,10 @@ class ConstructionRequest(models.Model):
         left off rather than printed.
         """
         self.ensure_one()
-        photo = self.with_context(bin_size=False).employee_image
+        photo = self.employee_image
         if not photo:
             return False
-        try:
-            mimetype = guess_mimetype(base64.b64decode(photo))
-        except (binascii.Error, ValueError, TypeError):
-            return False
+        mimetype = guess_mimetype(photo.content)
         if not mimetype.startswith('image/') or 'svg' in mimetype:
             return False
         return photo

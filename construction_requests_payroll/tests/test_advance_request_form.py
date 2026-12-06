@@ -8,16 +8,17 @@ from PIL import Image
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
+# Base64 strings, as the browser sends a file (Odoo 20 refuses bytes).
 PDF = base64.b64encode(
-    b"%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n")
-NOT_PDF = base64.b64encode(b"just a photo of the paper, not a PDF")
+    b"%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n").decode()
+NOT_PDF = base64.b64encode(b"just a photo of the paper, not a PDF").decode()
 REPORT = 'construction_requests_payroll.report_advance_request_form'
 
 
 def _photo():
     buffer = io.BytesIO()
     Image.new('RGB', (60, 80), (180, 140, 100)).save(buffer, 'PNG')
-    return base64.b64encode(buffer.getvalue())
+    return base64.b64encode(buffer.getvalue()).decode()
 
 
 @tagged('post_install', '-at_install', 'construction_advance_form')
@@ -173,7 +174,7 @@ class TestAdvanceRequestForm(TransactionCase):
         self.assertTrue(photo)
         html = self.env['ir.actions.report'].with_user(requester)._render_qweb_html(
             REPORT, request.ids)[0].decode()
-        self.assertIn(photo.decode()[:80], html)
+        self.assertIn(photo.to_base64()[:80], html)
 
     def test_no_photo_no_letters_avatar_on_paper(self):
         employee = self.env['hr.employee'].create({'name': "No Photo Employee"})

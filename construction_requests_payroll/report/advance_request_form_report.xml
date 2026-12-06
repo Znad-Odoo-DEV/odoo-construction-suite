@@ -37,7 +37,6 @@
         <field name="model">construction.request</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">construction_requests_payroll.report_advance_request_form</field>
-        <field name="report_file">construction_requests_payroll.report_advance_request_form</field>
         <field name="print_report_name">'Advance Request Form - %s' % (object.name or object.employee_id.name or 'Draft')</field>
         <field name="paperformat_id" ref="paperformat_advance_request_form"/>
     </record>

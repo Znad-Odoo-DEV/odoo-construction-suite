@@ -13,7 +13,7 @@
         <field name="arch" type="xml">
             <xpath expr="//header/field[@name='state']" position="before">
                 <button name="%(construction_requests_payroll.action_report_advance_request_form)d"
-                        type="action" string="Print" icon="fa-print"
+                        type="action" string="Print" icon="print"
                         invisible="type_code != 'ASR' or state == 'draft'"
                         help="The advance request form, for the employee to sign."/>
             </xpath>
@@ -50,10 +50,10 @@
                 </ol>
                 <div class="my-3">
                     <button name="action_download_form" type="object"
-                            string="Download the Form" icon="fa-download"
+                            string="Download the Form" icon="download"
                             class="btn-primary" invisible="form_downloaded"/>
                     <button name="action_download_form" type="object"
-                            string="Download Again" icon="fa-download"
+                            string="Download Again" icon="download"
                             class="btn-secondary" invisible="not form_downloaded"/>
                 </div>
                 <group invisible="not form_downloaded">

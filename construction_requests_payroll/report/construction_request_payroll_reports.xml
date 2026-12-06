@@ -13,7 +13,6 @@
         <field name="model">construction.request</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">construction_requests_payroll.report_request_advance</field>
-        <field name="report_file">construction_requests_payroll.report_request_advance</field>
         <field name="print_report_name">object.name</field>
         <field name="binding_model_id" ref="construction_requests.model_construction_request"/>
         <field name="binding_type">report</field>
@@ -139,16 +138,14 @@
                         <div style="margin-top: 40px;">
                             <div class="row text-center" style="font-size: 12px;">
                                 <div class="col-3"/>
-                                <t t-call="construction_requests.report_request_signature">
-                                    <t t-set="role" t-value="'Received by'"/>
-                                    <t t-set="who" t-value="o.employee_id.user_id or o.requested_by_id"/>
-                                    <t t-set="when" t-value="o.date_request"/>
-                                </t>
-                                <t t-call="construction_requests.report_request_signature">
-                                    <t t-set="role" t-value="'Approved by'"/>
-                                    <t t-set="who" t-value="o.approver_id"/>
-                                    <t t-set="when" t-value="o.approval_date"/>
-                                </t>
+                                <t t-call="construction_requests.report_request_signature"
+                                   role="'Received by'"
+                                   who="o.employee_id.user_id or o.requested_by_id"
+                                   when="o.date_request"/>
+                                <t t-call="construction_requests.report_request_signature"
+                                   role="'Approved by'"
+                                   who="o.approver_id"
+                                   when="o.approval_date"/>
                                 <div class="col-3"/>
                             </div>
                         </div>
@@ -164,7 +161,6 @@
         <field name="model">construction.request</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">construction_requests_payroll.report_request_resignation</field>
-        <field name="report_file">construction_requests_payroll.report_request_resignation</field>
         <field name="print_report_name">object.name</field>
         <field name="binding_model_id" ref="construction_requests.model_construction_request"/>
         <field name="binding_type">report</field>

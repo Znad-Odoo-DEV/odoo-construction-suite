@@ -22,7 +22,7 @@
             <!-- what the request produced, reachable from the request -->
             <xpath expr="//div[hasclass('oe_button_box')]" position="inside">
                 <button name="action_open_produced" type="object"
-                        class="oe_stat_button" icon="fa-share"
+                        class="oe_stat_button" icon="share"
                         invisible="produced_count == 0">
                     <field name="produced_count" widget="statinfo" string="Produced"/>
                 </button>

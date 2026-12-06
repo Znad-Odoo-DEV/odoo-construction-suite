@@ -28,11 +28,11 @@ to know it exists.
     'author': "Znad-Odoo-DEV",
     'website': "https://github.com/Znad-Odoo-DEV/odoo-construction-suite",
     'category': 'Human Resources',
-    'version': '19.0.1.2.0',
+    'version': '20.0.1.2.0',
     'license': 'LGPL-3',
     'depends': ['construction_requests', 'construction_payroll'],
     'data': [
-        'security/ir.model.access.csv',
+        'security/ir.access.csv',
         'data/advance_approval_mail_template.xml',
         'report/construction_request_payroll_reports.xml',
         'report/advance_request_form_report.xml',
