@@ -14,7 +14,7 @@
 
             <xpath expr="//div[@name='button_box']" position="inside">
                 <button name="action_open_package_items" type="object"
-                        class="oe_stat_button" icon="fa-balance-scale"
+                        class="oe_stat_button" icon="balance"
                         invisible="not package_id"
                         groups="construction_project.group_project_manager">
                     <div class="o_stat_info">
