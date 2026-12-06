@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Which material request this order answers, and which subcontract it commits."""
+"""Which subcontract an order commits, and how the company numbers its orders."""
 from odoo import fields, models
 
 # The context the contract's purchase order and a certificate's bill are made
@@ -23,14 +23,6 @@ SILENT_CONTEXT = {
 
 class PurchaseOrder(models.Model):
     _inherit = 'purchase.order'
-
-    construction_request_id = fields.Many2one(
-        'construction.request', string="Material Request", index=True, copy=False,
-        domain="[('type_code', '=', 'MR')]", tracking=True,
-        help="The approved material request this order was raised against.",
-    )
-    construction_request_project_id = fields.Many2one(
-        related='construction_request_id.project_id', string="Request Project", readonly=True)
 
     # The part of the job the order is for. The same sector name can occur in
     # more than one project, and a purchase order carries no project to

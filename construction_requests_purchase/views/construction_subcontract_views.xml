@@ -28,6 +28,18 @@
                 </button>
             </xpath>
             <xpath expr="//page[@name='terms']/group" position="after">
+                <group string="Payments" name="payments">
+                    <group>
+                        <field name="amount_committed"/>
+                        <field name="amount_certified_net"/>
+                        <field name="amount_certified_unbilled"/>
+                    </group>
+                    <group>
+                        <field name="amount_billed"/>
+                        <field name="amount_paid"/>
+                        <field name="amount_to_pay"/>
+                    </group>
+                </group>
                 <group string="Accounting" name="accounting"
                        groups="account.group_account_invoice">
                     <group>
@@ -41,6 +53,23 @@
                     </group>
                 </group>
             </xpath>
+        </field>
+    </record>
+
+    <!-- What was committed, certified, billed and paid, in the list. -->
+    <record id="view_construction_subcontract_list_purchase" model="ir.ui.view">
+        <field name="name">construction.subcontract.list.purchase</field>
+        <field name="model">construction.subcontract</field>
+        <field name="inherit_id" ref="construction_subcontract.view_construction_subcontract_list"/>
+        <field name="arch" type="xml">
+            <field name="percent_certified" position="after">
+                <field name="amount_committed" optional="show"/>
+                <field name="amount_certified_net" optional="show"/>
+                <field name="amount_billed" optional="show"/>
+                <field name="amount_paid" optional="show"/>
+                <field name="amount_to_pay" optional="show"/>
+                <field name="amount_certified_unbilled" optional="hide"/>
+            </field>
         </field>
     </record>
 

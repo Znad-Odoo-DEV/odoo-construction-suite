@@ -59,7 +59,7 @@ _PAID = ('paid', 'in_payment')
 _TOLERANCE = 0.05
 
 
-class SscRequestCertificateLine(models.Model):
+class ConstructionRequestCertificateLine(models.Model):
     _inherit = 'construction.request.certificate.line'
 
     construction_qty_received = fields.Float(
@@ -71,7 +71,7 @@ class SscRequestCertificateLine(models.Model):
              "progress.")
 
 
-class SscRequest(models.Model):
+class ConstructionRequest(models.Model):
     _inherit = 'construction.request'
 
     construction_has_bill = fields.Boolean(
@@ -94,6 +94,10 @@ class SscRequest(models.Model):
             ['construction_request_id', 'state', 'payment_state'])
         states = defaultdict(list)
         for bill in bills:
+            if bill.state == 'posted' and bill.payment_state == 'reversed':
+                # Fully credited: as good as cancelled, the work can be billed
+                # again or the certificate cancelled.
+                continue
             states[bill.construction_request_id.id].append(
                 bill.payment_state if bill.state == 'posted' else 'not_paid')
         for request in self:
@@ -529,3 +533,75 @@ class SscRequest(models.Model):
                 total=self._construction_money(bill.amount_total),
                 subtotal=self._construction_money(self.certificate_subtotal),
                 net=self._construction_money(self.certificate_net)))
+
+    # ------------------------------------------------------------------
+    # cancelling an approved certificate
+    # ------------------------------------------------------------------
+    def action_cancel_certificate(self):
+        """The Cancel button of an approved certificate: asks for the reason."""
+        self.ensure_one()
+        if not self._construction_may_approve_over_claimed():
+            raise UserError(self.env._(
+                "Only the project's manager or a subcontracts administrator "
+                "can cancel the approved certificate %s.", self.display_name))
+        return {
+            'type': 'ir.actions.act_window',
+            'name': self.env._("Cancel Payment Certificate"),
+            'res_model': 'construction.request.cancel.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {'default_request_id': self.id},
+        }
+
+    def _reverse_what_it_produced(self):
+        """An approved payment certificate is cancelled by undoing its bills
+        and what it received on the order; the materials it deducted are
+        released by the cancel itself."""
+        if self.type_code != 'SPC':
+            return super()._reverse_what_it_produced()
+        self.ensure_one()
+        if not self._construction_may_approve_over_claimed():
+            raise UserError(self.env._(
+                "Only the project's manager or a subcontracts administrator "
+                "can cancel the approved certificate %s.", self.display_name))
+        # Read and cancelled as the system: the project's manager has no
+        # rights on bills, and what is refused is decided here.
+        bills = self.env['account.move'].sudo().search([
+            ('construction_request_id', '=', self.id), ('move_type', '=', 'in_invoice'),
+            ('state', '!=', 'cancel')])
+        standing = bills.filtered(
+            lambda bill: bill.state == 'posted'
+            and bill.payment_state != 'reversed')
+        if standing:
+            raise UserError(self.env._(
+                "%(certificate)s has a posted bill: %(bills)s. Make a credit "
+                "note of it first (Reverse on the bill), then cancel the "
+                "certificate.",
+                certificate=self.display_name,
+                bills=", ".join(standing.mapped('display_name'))))
+        drafts = bills.filtered(lambda bill: bill.state == 'draft')
+        if drafts:
+            drafts.button_cancel()
+        self._construction_take_back_received_work()
+        return True
+
+    def _construction_take_back_received_work(self):
+        """What the certificate received on the contract's order is not
+        received any more."""
+        self.ensure_one()
+        precision = self.env['decimal.precision'].precision_get('Product Unit')
+        lines = self.certificate_line_ids.sudo().filtered(
+            lambda line: not float_is_zero(
+                line.construction_qty_received, precision_digits=precision))
+        order = self.contract_id.sudo().purchase_order_id
+        order_lines = {}
+        for order_line in order.order_line:
+            order_lines.setdefault(order_line.construction_item_id.id, order_line)
+        taken = defaultdict(float)
+        for line in lines:
+            order_line = order_lines.get(line.item_id.id)
+            if order_line:
+                taken[order_line] += line.construction_qty_received
+        for order_line, quantity in taken.items():
+            order_line.qty_received = order_line.qty_received - quantity
+        lines.write({'construction_qty_received': 0.0})

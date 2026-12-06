@@ -71,7 +71,9 @@ class SubcontractBillingCase(TransactionCase):
             'vat_applicable': True, 'vat_percent': 5.0,
             'retention_account_id': self.retention_account.id,
             'advance_account_id': self.advance_account.id,
-            'item_ids': [Command.create(dict(item, sector_ids=[Command.create({
+            # The test contracts buy no bill item: ticked Outside BOQ, as the
+            # approval asks of every item of a contract that is not rate only.
+            'item_ids': [Command.create(dict(item, outside_boq=True, sector_ids=[Command.create({
                 'name': "Block A", 'quantity': item.get('quantity') or 1.0,
                 'unit_price': item['unit_price']})])) for item in items],
         }, **extra))

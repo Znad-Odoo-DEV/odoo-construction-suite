@@ -1,21 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <!-- What the request turned into, from the request. -->
+    <!-- What the certificate turned into, from the certificate. -->
     <record id="view_construction_request_form_purchase" model="ir.ui.view">
         <field name="name">construction.request.form.purchase</field>
         <field name="model">construction.request</field>
         <field name="inherit_id" ref="construction_requests.view_construction_request_form"/>
         <field name="arch" type="xml">
             <xpath expr="//div[hasclass('oe_button_box')]" position="inside">
-                <button name="action_open_purchase_orders" type="object"
-                        class="oe_stat_button" icon="fa-shopping-cart"
-                        invisible="type_code != 'MR' or purchase_order_count == 0">
-                    <field name="purchase_order_count" widget="statinfo" string="Orders"/>
-                </button>
                 <button name="action_open_purchase_bills" type="object"
                         class="oe_stat_button" icon="fa-file-text-o"
-                        invisible="type_code not in ('MR', 'SPC') or purchase_bill_count == 0">
+                        invisible="type_code != 'SPC' or purchase_bill_count == 0">
                     <field name="purchase_bill_count" widget="statinfo" string="Bills"/>
                 </button>
             </xpath>
@@ -25,6 +20,10 @@
                         invisible="type_code != 'SPC' or state != 'approved' or construction_has_bill"
                         groups="account.group_account_invoice"/>
                 <field name="construction_has_bill" invisible="1"/>
+                <button name="action_cancel_certificate" type="object"
+                        string="Cancel"
+                        invisible="type_code != 'SPC' or state != 'approved'"
+                        help="Cancel the approved certificate, with a reason: its draft bills are cancelled, its received work and issued materials are given back."/>
             </xpath>
             <xpath expr="//field[@name='contract_id']" position="after">
                 <field name="requisition_id" invisible="type_code != 'SPC'"

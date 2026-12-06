@@ -62,6 +62,52 @@ class TestContractPurchaseOrder(SubcontractBillingCase):
         self.assertEqual((added.product_qty, added.price_unit), (5.0, 20.0))
         self.assertEqual(added.tax_ids, self.vat)
 
+    def _store(self, project, company, code):
+        """A site store of the project: a warehouse whose stock location
+        names it (Construction Store's Project on the location)."""
+        if 'construction_project_id' not in self.env['stock.location']:
+            self.skipTest("Construction Store is not installed: no store has a project.")
+        store = self.env['stock.warehouse'].with_company(company).create({
+            'name': "%s Store" % project.name, 'code': code,
+            'company_id': company.id})
+        store.lot_stock_id.construction_project_id = project
+        return store
+
+    def test_order_is_for_the_project_store(self):
+        store = self._store(self.project, self.company, 'FTST')
+        contract = self._contract()
+        contract.action_create_purchase_order()
+        order = contract.purchase_order_id
+        self.assertEqual(order.picking_type_id, store.in_type_id)
+        # Subcontract work is a service: the order is confirmed and nothing
+        # is received through the store.
+        self.assertEqual(order.state, 'purchase')
+        self.assertFalse(order.picking_ids)
+        # Items added later go on the same order, still for the same store.
+        contract.write({'item_ids': [Command.create({
+            'name': "Screed", 'quantity': 5.0, 'unit_price': 20.0})]})
+        contract.action_create_purchase_order()
+        self.assertEqual(len(order.order_line), 3)
+        self.assertEqual(order.picking_type_id, store.in_type_id)
+        self.assertFalse(order.picking_ids)
+
+    def test_order_without_a_project_store_keeps_the_default(self):
+        # A store of another project, and one of the same project in another
+        # company, are not this contract's store.
+        other_project = self.env['project.project'].create({'name': "Harbour Villas"})
+        other_store = self._store(other_project, self.company, 'MRVS')
+        other_company = self.env['res.company'].create({'name': "Cedar Holding (test)"})
+        foreign_store = self._store(self.project, other_company, 'FTHS')
+        default = self.env['purchase.order']._get_picking_type(self.company.id)
+        contract = self._contract()
+        contract.action_create_purchase_order()
+        order = contract.purchase_order_id
+        self.assertTrue(default)
+        self.assertEqual(order.picking_type_id, default)
+        self.assertNotIn(order.picking_type_id,
+                         other_store.in_type_id | foreign_store.in_type_id)
+        self.assertEqual(order.picking_type_id.warehouse_id.company_id, self.company)
+
     def test_rate_only_orders_rates_without_quantities(self):
         contract = self._contract(contract_type='rate_only', items=[
             {'name': "Crane hire", 'quantity': 0.0, 'unit_price': 9000.0}])

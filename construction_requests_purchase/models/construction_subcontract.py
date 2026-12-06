@@ -16,7 +16,7 @@ subcontractor has his own: "Retention from Contractors - <vendor>" and
 """
 from collections import defaultdict
 
-from odoo import Command, fields, models
+from odoo import Command, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
 from .purchase_order import SILENT_CONTEXT
@@ -28,7 +28,7 @@ _NOT_A_BILL_LINE = ('asset_receivable', 'liability_payable', 'asset_cash',
                     'liability_credit_card', 'off_balance')
 
 
-class SscSubcontract(models.Model):
+class ConstructionSubcontract(models.Model):
     _inherit = 'construction.subcontract'
     # Every account and order named on a contract belongs to its company.
     _check_company_auto = True
@@ -51,6 +51,39 @@ class SscSubcontract(models.Model):
         help="The contract's commitment in Purchase: one line per item, at "
              "the item's rate. The certificates receive work on it and the "
              "bills are made from it.")
+
+    # What was committed, certified, billed and paid. Not stored: they follow
+    # the bills and payments, which change without the contract being written.
+    amount_committed = fields.Monetary(
+        string="Committed", compute='_compute_payment_figures',
+        currency_field='currency_id',
+        help="What was agreed with the subcontractor: the contract total, VAT "
+             "included. A rate only contract agreed no total, so it shows 0.")
+    amount_certified_net = fields.Monetary(
+        string="Certified Net", compute='_compute_payment_figures',
+        currency_field='currency_id',
+        help="The net payable, VAT included, of the approved payment "
+             "certificates, advance and retention release certificates "
+             "among them: what the subcontractor is owed so far.")
+    amount_billed = fields.Monetary(
+        string="Billed", compute='_compute_payment_figures',
+        currency_field='currency_id',
+        help="The posted vendor bills made from the approved certificates, "
+             "VAT included, less the posted credit notes made from them or "
+             "reversing them.")
+    amount_paid = fields.Monetary(
+        string="Paid", compute='_compute_payment_figures',
+        currency_field='currency_id',
+        help="How much of those bills was paid so far.")
+    amount_to_pay = fields.Monetary(
+        string="To Pay", compute='_compute_payment_figures',
+        currency_field='currency_id',
+        help="Billed less paid: what is still due on the posted bills.")
+    amount_certified_unbilled = fields.Monetary(
+        string="Certified, Not Billed", compute='_compute_payment_figures',
+        currency_field='currency_id',
+        help="The net payable of the approved certificates that have no "
+             "posted bill yet.")
 
     # ------------------------------------------------------------------
     # buttons
@@ -77,6 +110,58 @@ class SscSubcontract(models.Model):
             'res_id': self.purchase_order_id.id,
             'view_mode': 'form',
         }
+
+    @api.depends('amount_total', 'contract_type')
+    def _compute_payment_figures(self):
+        """The money figures of every contract in self, in two reads.
+
+        Read as the system: a contract's figures are the same for whoever may
+        read the contract, and the accountant's rights on bills and
+        certificates are not the reader's.
+        """
+        contracts = self.filtered('id')
+        figures = defaultdict(lambda: defaultdict(float))
+        if contracts:
+            certificates = self.env['construction.request'].sudo().search_read(
+                [('contract_id', 'in', contracts.ids),
+                 ('type_code', '=', 'SPC'), ('state', '=', 'approved')],
+                ['contract_id', 'certificate_net'])
+            owner = {c['id']: c['contract_id'][0] for c in certificates}
+            net = {c['id']: c['certificate_net'] for c in certificates}
+            # A credit note made by reversing a bill does not carry the
+            # certificate (the field is not copied): it is found through the
+            # bill it reverses. Netting it against the bill also nets the
+            # reconciliation between the two, which is not a payment.
+            moves = self.env['account.move'].sudo().search(
+                [('state', '=', 'posted'),
+                 ('move_type', 'in', ('in_invoice', 'in_refund')),
+                 '|', ('construction_request_id', 'in', list(owner)),
+                 ('reversed_entry_id.construction_request_id', 'in', list(owner))])
+            billed = defaultdict(float)
+            for move in moves:
+                request_id = (move.construction_request_id
+                              or move.reversed_entry_id.construction_request_id).id
+                figure = figures[owner[request_id]]
+                sign = 1.0 if move.move_type == 'in_invoice' else -1.0
+                figure['billed'] += sign * move.amount_total
+                figure['paid'] += sign * (
+                    move.amount_total - move.amount_residual)
+                billed[request_id] += sign * move.amount_total
+            for request_id, contract_id in owner.items():
+                figures[contract_id]['certified'] += net[request_id]
+                # billed and credited back in full: not billed
+                if billed[request_id] < 0.005:
+                    figures[contract_id]['unbilled'] += net[request_id]
+        for contract in self:
+            figure = figures[contract.id]
+            contract.amount_committed = (
+                0.0 if contract.contract_type == 'rate_only'
+                else contract.amount_total)
+            contract.amount_certified_net = figure['certified']
+            contract.amount_billed = figure['billed']
+            contract.amount_paid = figure['paid']
+            contract.amount_to_pay = figure['billed'] - figure['paid']
+            contract.amount_certified_unbilled = figure['unbilled']
 
     def _construction_close_blockers(self):
         """Approved certificates whose bill is not posted."""
@@ -150,7 +235,7 @@ class SscSubcontract(models.Model):
             [('construction_subcontract_id', '=', self.id),
              ('company_id', '=', self.company_id.id)],
             order='id', limit=1)
-        return {
+        values = {
             'partner_id': self.partner_id.id,
             'company_id': self.company_id.id,
             'currency_id': self.currency_id.id,
@@ -162,6 +247,33 @@ class SscSubcontract(models.Model):
             'order_line': [Command.create(vals)
                            for vals in self._construction_purchase_line_values(items)],
         }
+        receipts = self._construction_store_receipt_type()
+        if receipts:
+            values['picking_type_id'] = receipts.id
+        return values
+
+    def _construction_store_receipt_type(self):
+        """The Receipts of the site store of the contract's project, or none.
+
+        A site store is a warehouse whose stock location names the project
+        (Project, which Construction Store adds to a location), in the contract's
+        company. The order's lines are services, so nothing is ever received
+        through it; the order still names the job's store as its Deliver To,
+        as the job's other orders do, instead of the company's first
+        warehouse. Without Construction Store, or when the project has no store of
+        that company, Odoo's default stays.
+        """
+        self.ensure_one()
+        PickingType = self.env['stock.picking.type']
+        if ('picking_type_id' not in self.env['purchase.order']
+                or 'construction_project_id' not in self.env['stock.location']
+                or not self.project_id):
+            return PickingType
+        store = self.env['stock.warehouse'].search([
+            ('lot_stock_id.construction_project_id', '=', self.project_id.id),
+            ('company_id', '=', self.company_id.id),
+        ], order='id', limit=1)
+        return store.in_type_id
 
     def _construction_purchase_line_values(self, items):
         """One order line per item: what it is, how much, at what rate."""
@@ -277,7 +389,7 @@ class SscSubcontract(models.Model):
         return tax
 
 
-class SscSubcontractItem(models.Model):
+class ConstructionSubcontractItem(models.Model):
     _inherit = 'construction.subcontract.item'
 
     def _construction_purchase_product(self, generic):
