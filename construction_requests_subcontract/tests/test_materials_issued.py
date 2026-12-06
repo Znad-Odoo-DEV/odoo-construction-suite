@@ -35,7 +35,7 @@ class TestMaterialsIssued(MaterialsIssueMixin, TransactionCase):
             'contract_type': 'unit_price',
             'has_retention': True, 'retention_percent': 10.0,
             'vat_applicable': True, 'vat_percent': 5.0,
-            'item_ids': [Command.create({
+            'item_ids': [Command.create({'outside_boq': True,
                 'name': "Conduit", 'quantity': 1000.0, 'unit_price': 10.0,
                 'sector_ids': [Command.create({
                     'name': "Block A", 'quantity': 1000.0, 'unit_price': 10.0})],

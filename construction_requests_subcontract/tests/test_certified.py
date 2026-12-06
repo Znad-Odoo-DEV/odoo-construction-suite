@@ -41,7 +41,7 @@ class TestContractCertified(TransactionCase):
             'partner_id': self.partner.id,
             'project_id': self.project.id,
             'contract_type': contract_type,
-            'item_ids': [Command.create({
+            'item_ids': [Command.create({'outside_boq': True,
                 'name': "Works", 'quantity': 1.0, 'unit_price': 700000.0,
                 'sector_ids': [Command.create({
                     'name': "Block A", 'quantity': 1.0,

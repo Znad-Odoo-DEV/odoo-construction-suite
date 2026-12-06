@@ -30,7 +30,7 @@ class TestRetentionRelease(TransactionCase):
             'has_advance': True, 'advance_recovery_percent': 20.0,
             'advance_amount': 100000.0,
             'vat_applicable': True, 'vat_percent': 5.0,
-            'item_ids': [Command.create({
+            'item_ids': [Command.create({'outside_boq': True,
                 'name': "Works", 'quantity': 10.0, 'unit_price': 1000.0,
                 'sector_ids': [Command.create({
                     'name': "Block A", 'quantity': 10.0,

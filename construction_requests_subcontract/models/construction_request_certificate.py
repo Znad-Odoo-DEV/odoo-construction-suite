@@ -25,7 +25,7 @@ the work done, nothing is retained or recovered on it and it is not grossed up
 when it is paid, as it fell on the work less the retention when that was.
 """
 from collections import defaultdict
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 from markupsafe import Markup
 
@@ -33,6 +33,52 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import format_amount
 from odoo.tools.misc import formatLang
+
+from odoo.addons.construction_requests.models.construction_request import (
+    _FLOW_KEY, _FLOW_TOKEN)
+
+# A certificate's lines and claims are the work certified: they change while
+# the certificate is being written (or after it was sent back), never while it
+# is in review or once it is approved, whatever the access rights say.
+_EDITABLE_STATES = ('draft', 'rejected')
+
+
+class CertificateLockMixin(models.AbstractModel):
+    _name = 'construction.certificate.lock.mixin'
+    _description = "Lock of a payment certificate's lines"
+
+    def _construction_lock_requests(self):
+        """The certificates these records belong to."""
+        raise NotImplementedError
+
+    def _construction_check_editable(self, requests):
+        """Refuse a change to the work of a certificate that has been sent.
+
+        The system (sudo, a button of the request's own flow) is not asked:
+        billing a certificate or receiving its work writes on lines of an
+        approved certificate.
+        """
+        if self.env.su or self.env.context.get(_FLOW_KEY) == _FLOW_TOKEN:
+            return
+        locked = requests.filtered(lambda r: r.state not in _EDITABLE_STATES)
+        if locked:
+            raise UserError(self.env._(
+                "%s has been submitted: its lines and sector claims can no "
+                "longer be changed. Return it to draft first.",
+                ", ".join(locked.mapped('display_name'))))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        self._construction_check_editable(self._construction_create_requests(vals_list))
+        return super().create(vals_list)
+
+    def write(self, vals):
+        self._construction_check_editable(self._construction_lock_requests())
+        return super().write(vals)
+
+    def unlink(self):
+        self._construction_check_editable(self._construction_lock_requests())
+        return super().unlink()
 
 # The money of a certificate, all worked out by _compute_certificate.
 FIGURES = ('certificate_gross', 'certificate_payable', 'certificate_retention',
@@ -270,6 +316,147 @@ class ConstructionRequest(models.Model):
             request.certificate_vat = vat
             request.certificate_net = subtotal + vat
 
+    def _construction_print_date(self):
+        """The date a certificate is placed by on the printed certificate."""
+        self.ensure_one()
+        return self.certificate_date or (
+            self.date_request.date() if self.date_request else date.min)
+
+    def _construction_print_figures(self):
+        """Previous / this / to date, for the printed certificate.
+
+        Previous is the approved certificates of the same contract that come
+        before this one: an earlier date, or the same date and a lower id.
+        Draft, rejected and cancelled ones never count, and neither does a
+        later one, so an old certificate reprints with its figures as they
+        stood. Quantities are the lines' quantities times their billed
+        percentage, in the unit the item is priced in - the unit of the
+        contract quantity and of the rate, not the pieces a sector may be
+        counted in; amounts are the lines' own amounts, so a rate that
+        changed between certificates stays as it was certified.
+        """
+        self.ensure_one()
+        contract = self.contract_id
+        key = (self._construction_print_date(), self.id or 0)
+        # one search; the figures of the others are read from it, no more
+        # queries per line. sudo only to read the earlier certificates.
+        earlier = self.env['construction.request'].sudo().search([
+            ('contract_id', '=', contract.id), ('state', '=', 'approved'),
+            ('type_code', '=', 'SPC'), ('id', '!=', self.id or 0),
+        ]).filtered(lambda r: (r._construction_print_date(), r.id) < key
+                    ) if contract else self.browse()
+
+        def kind(line):
+            return ('advance' if line.is_advance_payment
+                    else 'release' if line.is_retention_release else 'work')
+
+        rows = {}
+
+        def row(line):
+            rkey = (line.item_id.id, kind(line))
+            return rows.setdefault(rkey, {
+                'item': line.item_id, 'kind': kind(line), 'line': line,
+                'lines': line.browse(), 'name': line.name or line.item_id.name,
+                'prev_qty': 0.0, 'this_qty': 0.0,
+                'prev_amount': 0.0, 'this_amount': 0.0})
+
+        for request in earlier:
+            for line in request.certificate_line_ids:
+                data = row(line)
+                data['prev_amount'] += line.amount
+                if data['kind'] == 'work':
+                    data['prev_qty'] += line.quantity * line.billed_percent / 100.0
+        for line in self.certificate_line_ids:
+            data = row(line)
+            data['line'] = line
+            data['name'] = line.name or line.item_id.name
+            data['lines'] |= line
+            data['this_amount'] += line.amount
+            if data['kind'] == 'work':
+                data['this_qty'] += line.quantity * line.billed_percent / 100.0
+        rate_only = contract.contract_type == 'rate_only'
+        result = sorted(
+            rows.values(),
+            key=lambda d: (d['item'].sequence, d['item'].id,
+                           ('work', 'advance', 'release').index(d['kind'])))
+        for data in result:
+            money = data['kind'] != 'work'
+            data['to_qty'] = data['prev_qty'] + data['this_qty']
+            data['to_amount'] = data['prev_amount'] + data['this_amount']
+            data['contract_qty'] = (
+                None if money or rate_only else data['item'].quantity)
+            data['show_qty'] = not money
+            percents = set(data['lines'].mapped('billed_percent'))
+            data['percent'] = percents.pop() if len(percents) == 1 else None
+        show_percent = any(
+            line.billed_percent != 100.0 for line in self.certificate_line_ids
+            if not line.is_advance_payment and not line.is_retention_release)
+
+        def total(label, field, sign=1, note='', always=False):
+            prev = sign * sum(earlier.mapped(field))
+            this = sign * self[field]
+            return {'label': label, 'note': note, 'always': always,
+                    'previous': prev, 'this': this, 'to_date': prev + this}
+
+        penalty_note = self.penalty_reason or '' if self.has_penalty else ''
+        totals = [
+            total("Work Done", 'certificate_gross', always=True),
+            total("Payable Before Deductions", 'certificate_payable',
+                  note="(paid on progress, %s%%)" % round(
+                      contract.progressive_percent * 100, 2)
+                  if contract.on_progressive else ''),
+            total("Less Retention", 'certificate_retention', -1,
+                  "(%s%%)" % contract.retention_percent),
+            total("Less Advance Recovered", 'certificate_advance_recovery',
+                  -1, "(%s%%)" % contract.advance_recovery_percent),
+            total("Less Penalty", 'certificate_penalty', -1, penalty_note),
+            total("Less Materials Issued", 'certificate_materials', -1),
+            total("Add Retention Released", 'certificate_retention_release'),
+            total("Sub Total", 'certificate_subtotal', always=True),
+            total("VAT", 'certificate_vat',
+                  note="(%s%%)" % contract.vat_percent),
+            total("NET PAYABLE", 'certificate_net', always=True),
+        ]
+        gross = totals[0]
+        payable = totals[1]
+        penalty = totals[4]
+        # a penalty only counts on a certificate that has one switched on
+        penalty['previous'] = -sum(
+            earlier.filtered('has_penalty').mapped('certificate_penalty'))
+        penalty['this'] = (
+            -self.certificate_penalty if self.has_penalty else 0.0)
+        penalty['to_date'] = penalty['previous'] + penalty['this']
+        shown = [
+            t for t in totals
+            if t['always'] or any(t[c] for c in ('previous', 'this', 'to_date'))]
+        if payable in shown and all(
+                abs(payable[c] - gross[c]) < 0.005
+                for c in ('previous', 'this', 'to_date')):
+            shown.remove(payable)
+        for t in shown:
+            t['strong'] = t['label'] in ("Sub Total", "NET PAYABLE")
+
+        def work_value(request):
+            # The work a certificate certified, at the contract's rates: the
+            # lines' amounts (quantity x rate x billed %). The advance drawn
+            # and the retention released are money, not work. A contract paid
+            # on progress is not grossed up here: its lines already carry the
+            # work's value (SC021: 24.47 of 46 doors at 7,080 = 173,283), the
+            # gross up is only what its tax invoice is raised on.
+            return sum(request.certificate_line_ids.filtered(
+                lambda l: not l.is_advance_payment
+                and not l.is_retention_release).mapped('amount'))
+
+        done = sum(work_value(r) for r in earlier) + work_value(self)
+        return {
+            'rows': result,
+            'show_percent': show_percent,
+            'totals': shown,
+            'contract_amount': None if rate_only else contract.amount_untaxed,
+            'balance': (None if rate_only
+                        else contract.amount_untaxed - done),
+        }
+
     def _construction_approval_key(self):
         """Where an approved certificate stands among its contract's.
 
@@ -406,6 +593,8 @@ class ConstructionRequest(models.Model):
         """
         to_approve = self.filtered(
             lambda r: r.type_code == 'SPC' and r.state == 'to_approve')
+        for request in to_approve:
+            request._construction_check_contract_running()
         over = to_approve._construction_over_claims()
         for request, lines in over.items():
             if not request._construction_may_approve_over_claimed():
@@ -416,6 +605,23 @@ class ConstructionRequest(models.Model):
                     "can approve it:\n%(sectors)s",
                     certificate=request.display_name,
                     sectors="\n".join(lines)))
+        over_ceiling = to_approve._construction_over_ceiling()
+        for request, text in over_ceiling.items():
+            if not request._construction_may_approve_over_claimed():
+                raise UserError(self.env._(
+                    "%(certificate)s takes the contract past its agreed "
+                    "ceiling. Only the project's manager or a subcontracts "
+                    "administrator can approve it:\n%(figures)s",
+                    certificate=request.display_name, figures=text))
+        off_rate = to_approve._construction_off_contract_rates()
+        for request, lines in off_rate.items():
+            if not request._construction_may_approve_over_claimed():
+                raise UserError(self.env._(
+                    "%(certificate)s has lines at a rate other than their "
+                    "contract item's. Only the project's manager or a "
+                    "subcontracts administrator can approve it:\n%(lines)s",
+                    certificate=request.display_name,
+                    lines="\n".join(lines)))
         to_approve._construction_check_retention_release()
         spc = to_approve.filtered(lambda r: not r.certificate_locked)
         for request in spc:
@@ -435,6 +641,96 @@ class ConstructionRequest(models.Model):
                 self.env._("Approved past the sector quantity by %s:",
                            self.env.user.name),
                 Markup().join(Markup("<li>%s</li>") % line for line in lines)))
+        for request, lines in off_rate.items():
+            request.message_post(body=Markup("<p>%s</p><ul>%s</ul>") % (
+                self.env._("Approved at rates other than the contract's by "
+                           "%s:", self.env.user.name),
+                Markup().join(Markup("<li>%s</li>") % line for line in lines)))
+        for request, text in over_ceiling.items():
+            request.message_post(body=Markup("<p>%s</p><p>%s</p>") % (
+                self.env._("Approved past the contract ceiling by %s:",
+                           self.env.user.name), text))
+        return result
+
+    def _construction_check_contract_running(self):
+        """A certificate is claimed against a contract that is approved or
+        in progress: not a draft, a closed or a cancelled one."""
+        self.ensure_one()
+        contract = self.contract_id
+        if contract and contract.state not in ('approved', 'running'):
+            state = dict(contract._fields['state']._description_selection(
+                self.env))[contract.state]
+            raise UserError(self.env._(
+                "%(certificate)s is claimed against %(contract)s, which is "
+                "%(state)s. A payment certificate is submitted and approved "
+                "only on an approved or running contract.",
+                certificate=self.display_name,
+                contract=contract.display_name, state=state))
+
+    def _construction_off_contract_rates(self):
+        """{certificate: lines} for each one with a line whose rate differs
+        from its contract item's, as "item: certified rate, contract rate".
+
+        Retention release lines and lines without an item are not checked.
+        """
+        result = {}
+        for request in self:
+            lines = []
+            for line in request.certificate_line_ids:
+                if line.is_retention_release or not line.item_id:
+                    continue
+                if request.currency_id.compare_amounts(
+                        line.unit_price, line.item_id.unit_price):
+                    lines.append(self.env._(
+                        "%(item)s: certified at %(certified)s, contract "
+                        "rate %(contract)s",
+                        item=line.item_id.display_name,
+                        certified=request._construction_format_money(line.unit_price),
+                        contract=request._construction_format_money(
+                            line.item_id.unit_price)))
+            if lines:
+                result[request] = lines
+        return result
+
+    def _construction_over_ceiling(self):
+        """{certificate: figures} for each one taking a rate only contract
+        past its agreed ceiling.
+
+        What is certified is the work done (certificate_gross: the lines
+        without the retention released, before any deduction) of the
+        contract's approved certificates plus this one; certificates in this
+        call count against one another in order. No ceiling, or a contract
+        that is not rate only, is no check.
+        """
+        requests = self.filtered(
+            lambda r: r.type_code == 'SPC' and r.contract_id
+            and r.contract_id.contract_type == 'rate_only'
+            and r.contract_id.ceiling_amount > 0)
+        if not requests:
+            return {}
+        requests.flush_recordset(['certificate_gross', 'state', 'contract_id'])
+        done = defaultdict(float)
+        for contract, amount in self.env['construction.request'].sudo()._read_group(
+                [('contract_id', 'in', requests.contract_id.ids),
+                 ('state', '=', 'approved'), ('id', 'not in', requests.ids)],
+                groupby=['contract_id'], aggregates=['certificate_gross:sum']):
+            done[contract] = amount
+        result = {}
+        for request in requests.sorted('id'):
+            contract = request.contract_id
+            before = done[contract]
+            done[contract] += request.certificate_gross
+            if done[contract] > contract.ceiling_amount + 0.001:
+                result[request] = self.env._(
+                    "%(contract)s: %(this)s on this certificate, %(before)s "
+                    "approved before, %(ceiling)s agreed ceiling",
+                    contract=contract.display_name,
+                    this=formatLang(self.env, request.certificate_gross,
+                                    currency_obj=request.currency_id),
+                    before=formatLang(self.env, before,
+                                      currency_obj=request.currency_id),
+                    ceiling=formatLang(self.env, contract.ceiling_amount,
+                                       currency_obj=contract.currency_id))
         return result
 
     def _construction_over_claims(self):
@@ -636,13 +932,22 @@ class ConstructionRequest(models.Model):
                 raise UserError(self.env._(
                     "A payment certificate has to name the contract it is "
                     "claimed against."))
+            request._construction_check_contract_running()
             if request.type_code == 'SPC' and not request.certificate_date:
                 request.certificate_date = fields.Date.context_today(request)
-        return super().action_submit()
+        result = super().action_submit()
+        # Not a block: the approvers are told, and the one who approves past
+        # the ceiling is recorded on approval.
+        for request, text in self._construction_over_ceiling().items():
+            request.message_post(body=Markup("<p>%s</p><p>%s</p>") % (
+                self.env._("This certificate takes the contract past its "
+                           "agreed ceiling:"), text))
+        return result
 
 
 class ConstructionRequestCertificateLine(models.Model):
     _name = 'construction.request.certificate.line'
+    _inherit = ['construction.certificate.lock.mixin']
     _description = "Payment Certificate Line"
     _order = 'request_id, sequence, id'
 
@@ -650,6 +955,14 @@ class ConstructionRequestCertificateLine(models.Model):
         'construction.request', string="Certificate", required=True,
         ondelete='cascade', index=True,
     )
+
+    def _construction_lock_requests(self):
+        return self.request_id
+
+    @api.model
+    def _construction_create_requests(self, vals_list):
+        return self.env['construction.request'].browse(
+            [v['request_id'] for v in vals_list if v.get('request_id')])
     contract_id = fields.Many2one(related='request_id.contract_id', store=True, index=True)
     company_id = fields.Many2one(related='request_id.company_id', store=True)
     currency_id = fields.Many2one(related='request_id.currency_id')
@@ -772,6 +1085,7 @@ class ConstructionRequestCertificateLine(models.Model):
 
 class ConstructionRequestCertificateClaim(models.Model):
     _name = 'construction.request.certificate.claim'
+    _inherit = ['construction.certificate.lock.mixin']
     _description = "Payment Certificate Sector Claim"
     _order = 'line_id, sequence, id'
 
@@ -779,6 +1093,15 @@ class ConstructionRequestCertificateClaim(models.Model):
         'construction.request.certificate.line', string="Line", required=True,
         ondelete='cascade', index=True,
     )
+
+    def _construction_lock_requests(self):
+        return self.line_id.request_id
+
+    @api.model
+    def _construction_create_requests(self, vals_list):
+        return self.env['construction.request.certificate.line'].browse(
+            [v['line_id'] for v in vals_list if v.get('line_id')]
+        ).request_id
     request_id = fields.Many2one(related='line_id.request_id', store=True, index=True)
     state = fields.Selection(related='line_id.state', store=True, index=True)
     currency_id = fields.Many2one(related='line_id.currency_id')

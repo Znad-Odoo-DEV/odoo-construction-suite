@@ -42,7 +42,7 @@ class TestOverClaimApproval(TransactionCase):
             'partner_id': partner.id,
             'project_id': cls.project.id,
             'contract_type': 'unit_price',
-            'item_ids': [Command.create({
+            'item_ids': [Command.create({'outside_boq': True,
                 'name': "Blockwork", 'quantity': 500.0, 'unit_price': 40.0,
                 'sector_ids': [Command.create({
                     'name': "GF blockwork", 'quantity': 500.0,

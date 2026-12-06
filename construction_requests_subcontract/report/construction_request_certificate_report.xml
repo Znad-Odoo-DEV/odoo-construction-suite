@@ -23,23 +23,40 @@
         <field name="print_report_name">object.name</field>
         <field name="binding_model_id" ref="construction_requests.model_construction_request"/>
         <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="paperformat_certificate"/>
     </record>
 
     <template id="report_certificate">
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="o">
-                <t t-call="web.internal_layout">
+                <!--
+                  No company header above the page: the landscape sheet keeps
+                  narrow margins, and a layout header (with the logo) would
+                  print over the certificate's first table. The page draws its
+                  own heading, logo included, as the advance request form does.
+                -->
+                <t t-call="web.basic_layout">
+                    <t t-set="company" t-value="o.company_id"/>
                     <div class="page"
                          style="font-family: 'Segoe UI', sans-serif; font-size: 12px; color: #333;">
 
-                        <div class="text-center mt-2 mb-3">
-                            <h1 style="margin: 0;">
-                                <span class="h4-fs" t-out="o.company_id.name">Company</span>
-                            </h1>
-                            <h2 style="margin: 4px 0; font-size: 15px;">
-                                <u>SITE PAYMENT CERTIFICATE</u>
-                            </h2>
-                        </div>
+                        <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px;">
+                            <tr>
+                                <td style="width: 25%; vertical-align: middle;">
+                                    <img t-if="company.logo"
+                                         t-att-src="image_data_uri(company.logo)"
+                                         style="max-height: 70px; max-width: 220px;"
+                                         alt="Logo"/>
+                                </td>
+                                <td class="text-center" style="vertical-align: middle;">
+                                    <div style="font-size: 20px;" t-out="company.name">Company</div>
+                                    <div style="margin-top: 4px; font-size: 15px;">
+                                        <u>SITE PAYMENT CERTIFICATE</u>
+                                    </div>
+                                </td>
+                                <td style="width: 25%;"/>
+                            </tr>
+                        </table>
 
                         <table style="width: 100%; border-collapse: collapse; margin-bottom: 18px;">
                             <tr>
@@ -68,24 +85,35 @@
                             </tr>
                         </table>
 
-                        <table class="table table-sm" style="width: 100%;">
+                        <t t-set="fig" t-value="o._construction_print_figures()"/>
+                        <table class="table table-sm" style="width: 100%; font-size: 11px;">
                             <thead style="background-color: #e9ecef;">
                                 <tr>
-                                    <th style="text-align: center;">SL.</th>
-                                    <th>Description</th>
-                                    <th style="text-align: center;">Unit</th>
-                                    <th style="text-align: right;">Quantity</th>
-                                    <th style="text-align: right;">%</th>
-                                    <th style="text-align: right;">Rate</th>
-                                    <th style="text-align: right;">Amount</th>
+                                    <th rowspan="2" style="text-align: center;">SL.</th>
+                                    <th rowspan="2">Description</th>
+                                    <th rowspan="2" style="text-align: center;">Unit</th>
+                                    <th colspan="4" style="text-align: center;">Quantity</th>
+                                    <th t-if="fig['show_percent']" rowspan="2" style="text-align: right;">%</th>
+                                    <th rowspan="2" style="text-align: right;">Rate</th>
+                                    <th colspan="3" style="text-align: center;">Amount</th>
+                                </tr>
+                                <tr>
+                                    <th style="text-align: right;">Contract</th>
+                                    <th style="text-align: right;">Previous</th>
+                                    <th style="text-align: right;">This</th>
+                                    <th style="text-align: right;">To Date</th>
+                                    <th style="text-align: right;">Previous</th>
+                                    <th style="text-align: right;">This</th>
+                                    <th style="text-align: right;">To Date</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr t-foreach="o.certificate_line_ids" t-as="line">
+                                <tr t-foreach="fig['rows']" t-as="r">
+                                    <t t-set="ln" t-value="r['line']"/>
                                     <td style="text-align: center;">
-                                        <span t-out="line.line_no or (line_index + 1)"/></td>
+                                        <span t-out="(r['lines'][:1].line_no if r['lines'] else 0) or (r_index + 1)"/></td>
                                     <td>
-                                        <span t-out="line.name or line.item_id.name"/>
+                                        <span t-out="r['name']"/>
                                         <!--
                                           The sectors it was claimed against.
                                           A quantity with no sector is a number
@@ -93,27 +121,44 @@
                                           it is what the site engineer signs
                                           for.
                                         -->
-                                        <div t-if="line.claim_ids"
+                                        <div t-if="r['lines'].claim_ids"
                                              class="text-muted" style="font-size: 10px;">
-                                            <t t-foreach="line.claim_ids" t-as="claim">
+                                            <t t-foreach="r['lines'].claim_ids" t-as="claim">
                                                 <span t-out="claim.sector_id.name"/>
                                                 <span t-out="claim.quantity"/><t t-if="not claim_last">, </t>
                                             </t>
                                         </div>
                                     </td>
                                     <td style="text-align: center;">
-                                        <span t-field="line.unit"/></td>
+                                        <span t-if="r['show_qty']" t-field="ln.unit"/></td>
                                     <td style="text-align: right;">
-                                        <span t-field="line.quantity"/></td>
+                                        <span t-if="r['contract_qty'] is not None"
+                                              t-out="r['contract_qty']"
+                                              t-options="{'widget': 'float', 'precision': 3}"/></td>
                                     <td style="text-align: right;">
-                                        <span t-out="'%g' % line.billed_percent"/></td>
+                                        <span t-if="r['show_qty']" t-out="r['prev_qty']"
+                                              t-options="{'widget': 'float', 'precision': 3}"/></td>
                                     <td style="text-align: right;">
-                                        <span t-field="line.unit_price"/></td>
+                                        <span t-if="r['show_qty']" t-out="r['this_qty']"
+                                              t-options="{'widget': 'float', 'precision': 3}"/></td>
                                     <td style="text-align: right;">
-                                        <span t-field="line.amount"/></td>
+                                        <span t-if="r['show_qty']" t-out="r['to_qty']"
+                                              t-options="{'widget': 'float', 'precision': 3}"/></td>
+                                    <td t-if="fig['show_percent']" style="text-align: right;">
+                                        <span t-if="r['percent'] is not None"
+                                              t-out="'%g' % r['percent']"/></td>
+                                    <td style="text-align: right;">
+                                        <span t-if="r['lines']" t-out="ln.unit_price"
+                                              t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td>
+                                    <td style="text-align: right;">
+                                        <span t-out="r['prev_amount']" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td>
+                                    <td style="text-align: right;">
+                                        <span t-out="r['this_amount']" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td>
+                                    <td style="text-align: right;">
+                                        <span t-out="r['to_amount']" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td>
                                 </tr>
-                                <tr t-if="not o.certificate_line_ids">
-                                    <td colspan="7" class="text-center text-muted">
+                                <tr t-if="not fig['rows']">
+                                    <td colspan="12" class="text-center text-muted">
                                         Nothing has been claimed on this certificate.
                                     </td>
                                 </tr>
@@ -124,72 +169,45 @@
                           Itemised, not netted. What the subcontractor is
                           agreeing to is the deductions, and a certificate that
                           shows only a net payable is one somebody telephones
-                          about.
+                          about. Previous, this certificate and to date.
                         -->
-                        <table style="width: 55%; margin-left: 45%; border-collapse: collapse;">
-                            <tr>
-                                <td style="padding: 2px 0;">Work Done</td>
-                                <td style="text-align: right;">
-                                    <span t-field="o.certificate_gross"/></td>
-                            </tr>
-                            <tr t-if="o.certificate_payable != o.certificate_gross">
-                                <td>Payable Before Deductions
-                                    <span class="text-muted"
-                                          t-out="'(paid on progress, ' + str(round(o.contract_id.progressive_percent * 100, 2)) + '%)'"/></td>
-                                <td style="text-align: right;">
-                                    <span t-field="o.certificate_payable"/></td>
-                            </tr>
-                            <tr t-if="o.certificate_retention">
-                                <td>Less Retention
-                                    <span class="text-muted"
-                                          t-out="'(' + str(o.contract_id.retention_percent) + '%)'"/></td>
-                                <td style="text-align: right;">
-                                    <span t-out="-o.certificate_retention"
-                                          t-options='{"widget": "float", "precision": 2}'/></td>
-                            </tr>
-                            <tr t-if="o.certificate_advance_recovery">
-                                <td>Less Advance Recovered
-                                    <span class="text-muted"
-                                          t-out="'(' + str(o.contract_id.advance_recovery_percent) + '%)'"/></td>
-                                <td style="text-align: right;">
-                                    <span t-out="-o.certificate_advance_recovery"
-                                          t-options='{"widget": "float", "precision": 2}'/></td>
-                            </tr>
-                            <tr t-if="o.has_penalty and o.certificate_penalty">
-                                <td>Less Penalty
-                                    <span class="text-muted" t-out="o.penalty_reason or ''"/></td>
-                                <td style="text-align: right;">
-                                    <span t-out="-o.certificate_penalty"
-                                          t-options='{"widget": "float", "precision": 2}'/></td>
-                            </tr>
-                            <tr t-if="o.certificate_materials">
-                                <td>Less Materials Issued</td>
-                                <td style="text-align: right;">
-                                    <span t-out="-o.certificate_materials"
-                                          t-options='{"widget": "float", "precision": 2}'/></td>
-                            </tr>
-                            <tr t-if="o.certificate_retention_release">
-                                <td>Add Retention Released</td>
-                                <td style="text-align: right;">
-                                    <span t-field="o.certificate_retention_release"/></td>
-                            </tr>
-                            <tr style="border-top: 1px solid #999;">
-                                <td style="padding-top: 3px;"><strong>Sub Total</strong></td>
-                                <td style="text-align: right; padding-top: 3px;">
-                                    <strong><span t-field="o.certificate_subtotal"/></strong></td>
-                            </tr>
-                            <tr t-if="o.certificate_vat">
-                                <td>VAT
-                                    <span class="text-muted"
-                                          t-out="'(' + str(o.contract_id.vat_percent) + '%)'"/></td>
-                                <td style="text-align: right;">
-                                    <span t-field="o.certificate_vat"/></td>
-                            </tr>
-                            <tr style="border-top: 2px solid #333;">
-                                <td style="padding-top: 4px;"><strong>NET PAYABLE</strong></td>
-                                <td style="text-align: right; padding-top: 4px;">
-                                    <strong><span t-field="o.certificate_net"/></strong></td>
-                            </tr>
+                        <table style="width: 60%; margin-left: 40%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background-color: #e9ecef;">
+                                    <th/>
+                                    <th style="text-align: right;">Previous</th>
+                                    <th style="text-align: right;">This Certificate</th>
+                                    <th style="text-align: right;">To Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="fig['totals']" t-as="t"
+                                    t-att-style="'border-top: 1px solid #999;' if t['strong'] else ''">
+                                    <td style="padding: 2px 0;">
+                                        <strong t-if="t['strong']" t-out="t['label']"/>
+                                        <t t-else="" t-out="t['label']"/>
+                                        <span class="text-muted" t-if="t['note']" t-out="t['note']"/></td>
+                                    <td style="text-align: right;">
+                                        <span t-out="t['previous']" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td>
+                                    <td style="text-align: right;">
+                                        <span t-out="t['this']" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td>
+                                    <td style="text-align: right;">
+                                        <span t-out="t['to_date']" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td>
+                                </tr>
+                                <tr t-if="fig['contract_amount'] is not None"
+                                    style="border-top: 2px solid #333;">
+                                    <td style="padding-top: 4px;">Contract Amount</td>
+                                    <td/><td/>
+                                    <td style="text-align: right; padding-top: 4px;">
+                                        <span t-out="fig['contract_amount']" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td>
+                                </tr>
+                                <tr t-if="fig['balance'] is not None">
+                                    <td>Balance of Contract</td>
+                                    <td/><td/>
+                                    <td style="text-align: right;">
+                                        <span t-out="fig['balance']" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td>
+                                </tr>
+                            </tbody>
                         </table>
 
                         <p style="margin-top: 10px;">

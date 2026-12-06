@@ -20,7 +20,7 @@ from odoo.tools import format_amount
 BALANCES = ('drawn', 'recovered', 'held', 'released')
 
 
-class SscSubcontract(models.Model):
+class ConstructionSubcontract(models.Model):
     _inherit = 'construction.subcontract'
 
     certificate_ids = fields.One2many(

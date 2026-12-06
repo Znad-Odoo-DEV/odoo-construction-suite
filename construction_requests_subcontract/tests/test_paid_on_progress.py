@@ -28,7 +28,7 @@ class TestPaidOnProgress(TransactionCase):
             # paid outside the certificates: nothing caps what they recover
             'advance_amount': 1000000.0,
             'vat_applicable': True, 'vat_percent': 5.0,
-            'item_ids': [Command.create({
+            'item_ids': [Command.create({'outside_boq': True,
                 'name': "Works", 'quantity': 1.0, 'unit_price': 100000.0,
                 'sector_ids': [Command.create({
                     'name': "Block A", 'quantity': 1.0,

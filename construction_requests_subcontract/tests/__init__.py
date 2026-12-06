@@ -10,3 +10,7 @@ from . import test_materials_issued
 from . import test_company_rule
 from . import test_advance_recovery
 from . import test_over_claim_approval
+from . import test_contract_ceiling
+from . import test_certificate_lock
+from . import test_off_rate_approval
+from . import test_certificate_print

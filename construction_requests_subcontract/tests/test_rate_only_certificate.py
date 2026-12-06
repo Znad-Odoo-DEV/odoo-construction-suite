@@ -26,7 +26,7 @@ class TestRateOnlyCertificate(TransactionCase):
             'partner_id': self.partner.id,
             'project_id': self.project.id,
             'contract_type': contract_type,
-            'item_ids': [Command.create({
+            'item_ids': [Command.create({'outside_boq': True,
                 'name': "Conduit", 'quantity': quantity, 'unit_price': 25.0,
                 'sector_ids': [Command.create({
                     'name': "Block A", 'quantity': sector_quantity,

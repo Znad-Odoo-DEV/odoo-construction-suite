@@ -23,7 +23,7 @@ class TestBilledPercent(TransactionCase):
             'partner_id': self.partner.id,
             'project_id': self.project.id,
             'contract_type': contract_type,
-            'item_ids': [Command.create({
+            'item_ids': [Command.create({'outside_boq': True,
                 'name': "Door", 'quantity': quantity, 'unit_price': 7080.0,
                 'sector_ids': [Command.create({
                     'name': "Block A", 'quantity': quantity,
