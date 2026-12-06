@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+access_construction_subcontract_order_user,construction.subcontract.order user,construction.subcontract.order,construction_subcontract.group_subcontract_user,cru,
+access_construction_subcontract_order_manager,construction.subcontract.order manager,construction.subcontract.order,construction_subcontract.group_subcontract_manager,crud,
+rule_construction_subcontract_order_company,Subcontract Order: own companies,construction.subcontract.order,,crud,"[('company_id', 'in', company_ids)]"

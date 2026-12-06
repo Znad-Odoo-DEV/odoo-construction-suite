@@ -9,5 +9,7 @@ class TestOrderCompanyRule(TransactionCase):
         rule = self.env.ref(
             'construction_subcontract_order.rule_construction_subcontract_order_company')
         self.assertEqual(rule.model_id.model, 'construction.subcontract.order')
-        self.assertTrue(rule['global'])
-        self.assertIn('company_ids', rule.domain_force)
+        # Odoo 20: a global rule is an ir.access restriction with no group.
+        self.assertFalse(rule.group_id)
+        self.assertEqual(rule.kind, 'restriction')
+        self.assertIn('company_ids', rule.domain)
