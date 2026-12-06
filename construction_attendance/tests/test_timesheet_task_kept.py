@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
 from datetime import date, datetime
+from unittest.mock import patch
+
+import psycopg2
 
 from odoo.tests import TransactionCase, tagged
 
@@ -67,7 +70,8 @@ class TestTimesheetTaskKept(TransactionCase):
         self.assertEqual(self._regular().task_id, self.task)
         self.assertEqual({l.name: l.unit_amount for l in self._lines()}, hours,
                          "hours must not change")
-        self.assertFalse(any(self._lines().mapped('amount')), "amount stays zero")
+        self.assertFalse(any(self._lines().mapped('amount')),
+                         "an employee without an hourly cost costs nothing")
         self._run()
         self.assertEqual(self._regular().task_id, self.task, "and the next run too")
 
@@ -106,3 +110,27 @@ class TestTimesheetTaskKept(TransactionCase):
         self._run()
         self._run()
         self.assertFalse(self._regular().task_id)
+
+    # ------------------------------------------------------------------
+    # a run that loses its database connection stops (a closed cursor must
+    # not be retried line by line, logging one error per line for one cause)
+    # ------------------------------------------------------------------
+    LOGGER = 'odoo.addons.construction_attendance.models.construction_attendance_timesheet'
+
+    def test_a_lost_connection_stops_the_run(self):
+        def gone(*args, **kwargs):
+            raise psycopg2.InterfaceError("cursor already closed")
+        Analytic = type(self.env['account.analytic.line'])
+        with patch.object(Analytic, 'create', gone),                 self.assertLogs(self.LOGGER, 'INFO') as logs,                 self.assertRaises(psycopg2.InterfaceError):
+            self._run()
+        self.assertFalse([m for m in logs.output if 'timesheet failed for' in m],
+                         "no line-by-line retry through a dead connection")
+
+    def test_one_refused_line_does_not_stop_the_run(self):
+        def refuse(*args, **kwargs):
+            raise ValueError("refused")
+        Analytic = type(self.env['account.analytic.line'])
+        with patch.object(Analytic, 'create', refuse),                 self.assertLogs(self.LOGGER, 'WARNING') as logs:
+            self._run()
+        self.assertTrue([m for m in logs.output if 'timesheet failed for' in m],
+                        "an ordinary refusal is still isolated and reported")

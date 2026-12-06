@@ -12,7 +12,9 @@ into daily attendance, worked hours and overtime per employee.
 - Machine configuration: maps each device (by serial number) to a project, so
   punches are booked to the right site.
 - Mirrors punches into `hr.attendance` (daily scheduled action) and generates
-  project timesheet lines from them.
+  project timesheet lines from them, priced at the employee's salary of the
+  line's period (gross / 30 / hours per day), overtime at the company's factor.
+  Hours typed on a project for an employee who punched that day are refused.
 - Manual edits of a punch lock the line against later syncs and notify HR.
 - Time Off approval emails: a first and second approval email (editable before
   sending) that can be attached to leave types.

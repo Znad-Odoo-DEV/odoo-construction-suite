@@ -8,16 +8,21 @@ on. This carries it across: one timesheet line per employee per day per
 project, so a site's hours can be read the day they happen instead of at the
 end of the month.
 
-THE LINES CARRY HOURS, NOT MONEY. amount is forced to zero on purpose.
+THE LINES CARRY THEIR COST, priced the way Odoo prices any timesheet: the
+hours at the employee's hourly cost at the salary of the line's own date
+(gross / 30 / hours per day, the gross from the payslip covering the day, else
+the payslip of its month, else the contract version of that day; the
+employee's hourly cost only when none has a salary), overtime at its factor
+(account_analytic_line.py). A punched hour and a typed one cost the same, and
+Project Profitability (Timesheets), the analytic reports and the Progress and
+Planning dashboard read that one amount. Earlier versions wrote the lines
+with no money; such lines are priced with
+account.analytic.line.construction_reprice_punched_hours, which a re-run of the period
+also does.
 
-A timesheet IS an account.analytic.line, and so is the analytic side of the
-payroll journal entry. Project profitability counts every analytic line on the
-account - hr_timesheet does not exclude timesheets from that domain - so
-letting both carry the salary would charge every site twice. The money stays
-where it is auditable, on the payroll entry through the contract's analytic
-account; these lines add the daily detail that entry cannot express. Cost per
-project on any day is hours x hr.employee.hourly_cost, from two numbers that
-are each recorded once.
+These lines are the only labour a project is charged: the salary batch's
+journal entry charges the employee's own analytic account and no project
+(Construction Payroll, _je_dimension_amounts), so nothing counts it twice.
 
 Run it from the scheduled action "Construction Attendance: Generate Project Timesheets",
 or directly:
@@ -25,11 +30,21 @@ or directly:
     env['construction.attendance'].construction_generate_timesheets()
     env['construction.attendance'].construction_generate_timesheets('2025-01-01', '2025-01-31')
 
+Every punch of the day is added up (an employee who checks in twice is paid
+for both stays), an overtime below zero counts as zero, and where the company
+asks a manager to validate extra hours (Settings > Attendances > Extra Hours
+Validation, "Approved by Manager") only the validated extra hours of the day
+become the overtime line. Hours typed by hand on a project for an employee who
+punched that day are refused (account_analytic_line.py): the day's hours come
+from the machine.
+
 Safe to run again over the same days: every line it wrote is tagged, and the
 tagged lines in the period are cleared before it writes new ones.
 """
 import logging
 from datetime import timedelta
+
+import psycopg2
 
 import pytz
 
@@ -167,6 +182,19 @@ class ConstructionAttendance(models.Model):
         return {t['id']: t['project_id'][0] for t in tasks
                 if t['active'] and t['project_id']}
 
+    def _construction_connection_lost(self, error):
+        """The database connection is gone, not one line refused.
+
+        A worker stopped for running too long, or a restart, closes the
+        cursor; from then on every line fails the same way, and carrying on
+        line by line through a closed cursor would log one error per line for
+        one cause. A lost connection or an aborted transaction stops the run
+        instead, so the failure is one traceback and the cron is retried
+        whole.
+        """
+        return self.env.cr.closed or isinstance(
+            error, (psycopg2.InterfaceError, psycopg2.OperationalError))
+
     @api.model
     def _construction_restore_validated(self, entries, flags):
         """Validate again the lines whose predecessor was validated.
@@ -184,6 +212,8 @@ class ConstructionAttendance(models.Model):
             with self.env.cr.savepoint():
                 todo.write({'validated': True})
         except Exception as e:
+            if self._construction_connection_lost(e):
+                raise
             _logger.warning("timesheet: validation not restored: %s", e)
 
     # ------------------------------------------------------------------
@@ -251,8 +281,12 @@ class ConstructionAttendance(models.Model):
         for att in HrAttendance.search([
             ('check_in', '>=', window_start), ('check_in', '<', window_end),
         ]):
-            attendance_by_key.setdefault(
-                (att.employee_id.id, self._attendance_local_day(att)), att)
+            day = attendance_by_key.setdefault(
+                (att.employee_id.id, self._attendance_local_day(att)),
+                {'worked': 0.0, 'overtime': 0.0, 'validated': 0.0})
+            day['worked'] += att.worked_hours or 0.0
+            day['overtime'] += att.overtime_hours or 0.0
+            day['validated'] += att.validated_overtime_hours or 0.0
 
         to_create = []
         to_validate = []  # parallel to to_create: put the validation back
@@ -273,15 +307,23 @@ class ConstructionAttendance(models.Model):
                 report['no_attendance'] += 1
                 continue
 
-            overtime = attendance.overtime_hours or 0.0
-            regular = (attendance.worked_hours or 0.0) - overtime
+            # Overtime of a company that asks a manager to validate extra
+            # hours counts only once validated (hr.attendance
+            # validated_overtime_hours); a negative overtime is a short day,
+            # not minus hours.
+            if employee.company_id.attendance_overtime_validation == 'by_manager':
+                overtime = attendance['validated']
+            else:
+                overtime = attendance['overtime']
+            overtime = max(overtime, 0.0)
+            regular = max(attendance['worked'] - overtime, 0.0)
             if regular <= 0 and overtime <= 0:
                 report['no_hours'] += 1
                 continue
 
             # The analytic account decides which company may carry the line;
-            # with no money on it, following the account keeps Odoo's
-            # same-company rule satisfied for every payroll.
+            # following the account keeps Odoo's same-company rule satisfied
+            # for every payroll.
             company = project.account_id.company_id or employee.company_id
 
             for hours, label in ((regular, project.name),
@@ -316,15 +358,12 @@ class ConstructionAttendance(models.Model):
             try:
                 with self.env.cr.savepoint():
                     entries = Analytic.create(batch)
-                    # Second write, amount on its own. Odoo recomputes the
-                    # amount only when unit_amount, employee_id or account_id
-                    # is among the written values, so writing it alone is what
-                    # makes the zero stick.
-                    entries.write({'amount': 0.0})
                     self._construction_restore_validated(
                         entries, to_validate[start:start + BATCH_SIZE])
                 report['written'] += len(batch)
             except Exception as e:
+                if self._construction_connection_lost(e):
+                    raise
                 # One bad line should not cost the batch, so fall back to
                 # writing this batch a line at a time to isolate it.
                 _logger.warning("timesheet batch failed, retrying one by one: %s", e)
@@ -332,11 +371,12 @@ class ConstructionAttendance(models.Model):
                     try:
                         with self.env.cr.savepoint():
                             entry = Analytic.create(vals)
-                            entry.write({'amount': 0.0})
                             self._construction_restore_validated(
                                 entry, [to_validate[start + offset]])
                         report['written'] += 1
                     except Exception as inner:
+                        if self._construction_connection_lost(inner):
+                            raise
                         report['failed'] += 1
                         _logger.warning("timesheet failed for %s on %s: %s",
                                         vals['employee_id'], vals['date'], inner)

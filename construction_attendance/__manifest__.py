@@ -1,6 +1,6 @@
 {
     'name': 'Construction Attendance',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'category': 'Human Resources/Attendances',
     'summary': 'Sync biometric punches and manage daily attendance, overtime and reporting',
     'description': """
