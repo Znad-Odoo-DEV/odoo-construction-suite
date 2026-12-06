@@ -8,7 +8,7 @@
         <field name="arch" type="xml">
             <xpath expr="//div[hasclass('oe_button_box')]" position="inside">
                 <button name="action_open_construction_certificates" type="object"
-                        class="oe_stat_button" icon="fa-file-text-o"
+                        class="oe_stat_button" icon="article"
                         invisible="construction_certificate_count == 0">
                     <field name="construction_certificate_count" widget="statinfo" string="Certificates"/>
                 </button>

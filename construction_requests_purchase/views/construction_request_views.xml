@@ -9,7 +9,7 @@
         <field name="arch" type="xml">
             <xpath expr="//div[hasclass('oe_button_box')]" position="inside">
                 <button name="action_open_purchase_bills" type="object"
-                        class="oe_stat_button" icon="fa-file-text-o"
+                        class="oe_stat_button" icon="article"
                         invisible="type_code != 'SPC' or purchase_bill_count == 0">
                     <field name="purchase_bill_count" widget="statinfo" string="Bills"/>
                 </button>

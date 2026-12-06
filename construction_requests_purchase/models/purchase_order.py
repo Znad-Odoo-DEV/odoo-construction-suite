@@ -46,14 +46,9 @@ class PurchaseOrder(models.Model):
         copy=False, readonly=True,
         help="The subcontract whose items this order commits.")
 
-    def _add_supplier_to_product(self):
-        # Confirming an order writes the vendor and the line's price onto the
-        # product as a vendor price. A subcontract's rates live on the
-        # contract, and the "Subcontract Work" service is every
-        # subcontractor's: a price there would offer one contract's rate to
-        # the next order of somebody else.
-        return super(PurchaseOrder, self.filtered(
-            lambda order: not order.construction_subcontract_id))._add_supplier_to_product()
+    # Odoo 20 no longer writes the vendor and price onto the product when an
+    # order is confirmed, so the override that kept a subcontract's rates off
+    # the shared "Subcontract Work" service is gone with it.
 
     def message_post(self, **kwargs):
         # "Extra line with ..." when the button adds an item to the order that

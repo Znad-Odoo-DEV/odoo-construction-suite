@@ -1,6 +1,6 @@
 # Construction Requests / Purchase
 
-Odoo 19 bridge between `construction_requests` and Purchase / Accounting.
+Odoo 20 bridge between `construction_requests` and Purchase / Accounting.
 
 ## Features
 
@@ -18,11 +18,11 @@ Odoo 19 bridge between `construction_requests` and Purchase / Accounting.
 
 - `construction_requests` (in this repository)
 - `construction_requests_subcontract` (in this repository)
-- Odoo 19: `purchase`, `purchase_requisition`, `project_purchase`, `account`
+- Odoo 20: `purchase`, `purchase_requisition`, `project_purchase`, `account`
 
 ## Installation
 
-1. Put this repository on your Odoo 19 addons path: every module it depends on here is in it.
+1. Put this repository on your Odoo 20 addons path: every module it depends on here is in it.
 2. Update the apps list and install **Construction Requests / Purchase**.
 
 ## License

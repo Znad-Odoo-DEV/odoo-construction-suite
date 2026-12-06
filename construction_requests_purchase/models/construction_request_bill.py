@@ -307,7 +307,7 @@ class ConstructionRequest(models.Model):
                 'display_type': 'product',
                 'purchase_line_id': order_line.id,
                 'product_id': order_line.product_id.id,
-                'product_uom_id': order_line.product_uom_id.id,
+                'product_uom_id': order_line.uom_id.id,
                 'name': line.name or item.name,
                 'quantity': quantity,
                 # The rate certified, which is the order's unless the

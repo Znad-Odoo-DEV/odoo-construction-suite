@@ -19,7 +19,7 @@
             </xpath>
             <xpath expr="//div[@name='button_box']" position="inside">
                 <button name="action_open_purchase_order" type="object"
-                        class="oe_stat_button" icon="fa-shopping-cart"
+                        class="oe_stat_button" icon="shopping_cart"
                         invisible="not purchase_order_id"
                         groups="purchase.group_purchase_user,account.group_account_invoice">
                     <div class="o_stat_info">

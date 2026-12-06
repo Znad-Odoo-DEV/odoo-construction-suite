@@ -1,2 +1,0 @@
-id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_construction_request_cancel_wizard_user,construction.request.cancel.wizard user,model_construction_request_cancel_wizard,base.group_user,1,1,1,1
