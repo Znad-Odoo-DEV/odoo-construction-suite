@@ -18,6 +18,44 @@ msgstr ""
 "Generated-By: Babel 2.10.3\n"
 
 #. module: construction_store
+#: model:ir.module.module,description:base.module_construction_store
+msgid ""
+"\n"
+"Construction Store\n"
+"==================\n"
+"\n"
+"A site store is a location, an item is a product, and what is on the shelf is\n"
+"a quant. What Odoo does not have is the one thing a construction site cares\n"
+"about - which project a store belongs to - so that is what this adds: a\n"
+"project and a storekeeper on the location, and a project on the transfer.\n"
+"\n"
+"* Material charged to the bill: each consumption line names the BOQ item it\n"
+"  was used for, and must once the project's bill of quantities is approved; a\n"
+"  return keeps the item of the issue it returns. A purchase order line can\n"
+"  name a BOQ item too, and the receipt and the vendor bill carry it.\n"
+"* The site engineer's approval: a consumption of a material of the approved\n"
+"  bill waits for a Site / Planning Engineer before it leaves the store, with a\n"
+"  silent To-Do for the project manager; changing an approved line asks again.\n"
+"* Periodic materials: while a product is valued periodically, a project's\n"
+"  cost is what its vendor bills charged to it, and a transfer between the\n"
+"  stores of two projects moves the cost in analytic only.\n"
+"* BOQ Cost Control: one row per BOQ item with its estimated cost, the\n"
+"  materials issued to it, the direct purchases billed to it, the subcontract\n"
+"  work certified against it, the total, what is left and the share used.\n"
+"* Dashboard: Progress and Planning opens on the projects' key figures - BOQ\n"
+"  value, budgeted and actual cost, materials, subcontract work and retention,\n"
+"  consumptions waiting for an engineer, charts, items over budget, the\n"
+"  subcontracts with what each committed, certified, billed and paid, and\n"
+"  alerts. With approved measurements it adds earned value, CPI, SPI, EAC and\n"
+"  an S-curve; labour is what the project's timesheets cost (hours at the\n"
+"  employee's hourly cost, overtime at its factor), the same figure on every\n"
+"  card and chart. In English and Arabic, light and dark, and on a phone.\n"
+"* Weekly project update: every week the manager of each running construction\n"
+"  project gets a To-Do to write the project's update (Odoo's own Project\n"
+"  Update), none while the last one is still open.\n"
+msgstr ""
+
+#. module: construction_store
 #. odoo-python
 #: code:addons/construction_store/models/purchase_order_line.py:0
 msgid "%(item)s is an item of %(other)s, and %(order)s is for %(project)s."
@@ -415,6 +453,11 @@ msgid "Construction Project"
 msgstr "مشروع الإنشاء"
 
 #. module: construction_store
+#: model:ir.module.module,shortdesc:base.module_construction_store
+msgid "Construction Store"
+msgstr "مخازن المشاريع الإنشائية"
+
+#. module: construction_store
 #: model:ir.actions.server,name:construction_store.ir_cron_remind_weekly_update_ir_actions_server
 msgid "Construction: remind the project managers of the weekly update"
 msgstr "Construction: تذكير مديري المشاريع بالتحديث الأسبوعي"
@@ -553,7 +596,6 @@ msgstr "التخصص"
 #: model:ir.model.fields,field_description:construction_store.field_stock_move__display_name
 #: model:ir.model.fields,field_description:construction_store.field_stock_move_line__display_name
 #: model:ir.model.fields,field_description:construction_store.field_stock_picking__display_name
-#: model:ir.model.fields,field_description:construction_store.field_stock_return_picking_line__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
@@ -681,7 +723,6 @@ msgstr "تسليم عدد"
 #: model:ir.model.fields,field_description:construction_store.field_stock_move__id
 #: model:ir.model.fields,field_description:construction_store.field_stock_move_line__id
 #: model:ir.model.fields,field_description:construction_store.field_stock_picking__id
-#: model:ir.model.fields,field_description:construction_store.field_stock_return_picking_line__id
 msgid "ID"
 msgstr "المُعرف"
 
@@ -692,8 +733,8 @@ msgstr "المخزون"
 
 #. module: construction_store
 #: model:ir.model,name:construction_store.model_stock_location
-msgid "Inventory Locations"
-msgstr "مواقع المخزون"
+msgid "Inventory Location"
+msgstr "موقع المخزون"
 
 #. module: construction_store
 #. odoo-javascript
@@ -1109,11 +1150,6 @@ msgid "Retention to Release"
 msgstr "محتجزات للإفراج"
 
 #. module: construction_store
-#: model:ir.model,name:construction_store.model_stock_return_picking_line
-msgid "Return Picking Line"
-msgstr "بند إرجاع الشحنة المنتقاة"
-
-#. module: construction_store
 #. odoo-python
 #: code:addons/construction_store/models/hr_employee.py:0
 #: model_terms:ir.ui.view,arch_db:construction_store.view_employee_form_construction_custody
@@ -1404,6 +1440,11 @@ msgid ""
 msgstr ""
 "مخازن المواقع التي يراها أمين مخزن الموقع ويعمل فيها. مستخدم هذه المجموعة "
 "يقرأ ويحرك مخزون هذه المخازن فقط؛ ولا تقيّد هذه القائمة مديري المخزون."
+
+#. module: construction_store
+#: model:ir.module.module,summary:base.module_construction_store
+msgid "The site stores, and what they issue charged to the bill of quantities"
+msgstr "مخازن المواقع، وما تصرفه محمّلًا على جدول الكميات"
 
 #. module: construction_store
 #. odoo-javascript

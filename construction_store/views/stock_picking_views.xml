@@ -28,7 +28,7 @@
                 <field name="construction_engineer_approved_date"
                        invisible="not construction_engineer_approved_date"/>
             </field>
-            <xpath expr="//field[@name='move_ids']/list/field[@name='description_picking']" position="after">
+            <xpath expr="//field[@name='move_ids']/list/column[field[@name='description_picking']]" position="after">
                 <field name="construction_boq_line_id"
                        column_invisible="not parent.construction_boq_applies"
                        domain="[('project_id', '=', parent.construction_boq_project_id), ('display_type', '=', False), ('state', '=', 'approved')]"

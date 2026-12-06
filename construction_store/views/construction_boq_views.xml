@@ -8,7 +8,7 @@
         <field name="arch" type="xml">
             <div name="button_box" position="inside">
                 <button name="action_open_cost_control" type="object"
-                        class="oe_stat_button" icon="fa-line-chart"
+                        class="oe_stat_button" icon="show_chart"
                         string="Cost Control"
                         groups="stock.group_stock_manager,construction_project.group_project_manager"/>
             </div>

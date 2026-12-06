@@ -1,5 +1,6 @@
-import { Component, onWillStart, useEffect, useRef } from "@odoo/owl";
+import { Component, onWillStart, signal, t, useProps } from "@odoo/owl";
 import { loadBundle } from "@web/core/assets";
+import { useLayoutEffect } from "@web/owl2/utils";
 import { readChartTheme } from "./chart_configs";
 
 /**
@@ -13,23 +14,20 @@ import { readChartTheme } from "./chart_configs";
  */
 export class DashboardChart extends Component {
     static template = "construction_store.DashboardChart";
-    static props = {
-        data: Object,
-        build: Function,
-        height: { type: Number, optional: true },
-        label: { type: String, optional: true },
-        slots: { type: Object, optional: true },
-    };
-    static defaultProps = {
-        height: 280,
-    };
+    props = useProps({
+        data: t.object(),
+        build: t.function(),
+        height: t.number().optional(280),
+        label: t.string().optional(),
+        slots: t.object().optional(),
+    });
+    rootRef = signal.ref();
+    canvasRef = signal.ref();
 
     setup() {
-        this.rootRef = useRef("root");
-        this.canvasRef = useRef("canvas");
         this.chart = null;
         onWillStart(() => loadBundle("web.chartjs_lib"));
-        useEffect(
+        useLayoutEffect(
             () => {
                 this.renderChart();
                 return () => this.destroyChart();
@@ -40,9 +38,9 @@ export class DashboardChart extends Component {
 
     renderChart() {
         this.destroyChart();
-        const theme = readChartTheme(this.rootRef.el);
+        const theme = readChartTheme(this.rootRef());
         const config = this.props.build(this.props.data, theme);
-        this.chart = new window.Chart(this.canvasRef.el, config);
+        this.chart = new window.Chart(this.canvasRef(), config);
     }
 
     destroyChart() {

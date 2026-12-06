@@ -7,7 +7,7 @@ valuation and the bills need are there whatever the test database holds.
 Material is valued at average cost in real time.
 """
 from odoo import Command, fields
-from odoo.tests import Form, TransactionCase
+from odoo.tests import TransactionCase
 
 
 class ConstructionStoreCase(TransactionCase):
@@ -18,8 +18,11 @@ class ConstructionStoreCase(TransactionCase):
         company = cls.env['res.company'].create({'name': "Cedar Contracting (store test)"})
         cls.env['account.chart.template']._load('generic_coa', company, install_demo=False)
         cls.env.user.company_ids = [Command.link(company.id)]
-        cls.company = company.with_company(company)
-        cls.env = cls.company.env
+        # The test runs in this one company. Odoo 20's with_company() would
+        # also keep every company of the admin enabled, which the test users
+        # below do not have (core stock/tests/common.py does the same).
+        cls.env = cls.env(context=dict(cls.env.context, allowed_company_ids=[company.id]))
+        cls.company = company.with_env(cls.env)
 
         cls.warehouse = cls.env['stock.warehouse'].search(
             [('company_id', '=', company.id)], limit=1)
@@ -107,7 +110,7 @@ class ConstructionStoreCase(TransactionCase):
             'move_ids': [Command.create({
                 'product_id': product.id,
                 'product_uom_qty': quantity,
-                'product_uom': product.uom_id.id,
+                'uom_id': product.uom_id.id,
                 'location_id': self.stock_location.id,
                 'location_dest_id': self.site_location.id,
                 'construction_boq_line_id': item.id if item else False,
@@ -118,12 +121,13 @@ class ConstructionStoreCase(TransactionCase):
         return picking
 
     def _return(self, picking, quantity):
-        wizard = Form(self.env['stock.return.picking'].with_context(
-            active_ids=picking.ids, active_id=picking.id,
-            active_model='stock.picking')).save()
-        wizard.product_return_moves.quantity = quantity
-        action = wizard.action_create_returns()
-        return self.env['stock.picking'].browse(action['res_id'])
+        # Odoo 20 has no return wizard: the return is a draft picking.
+        returned = self.env['stock.picking'].browse(
+            picking.action_return()['res_id'])
+        returned.move_ids.product_uom_qty = quantity
+        returned.action_confirm()
+        returned.action_assign()
+        return returned
 
     def _bill_from(self, order):
         order.action_create_invoice()

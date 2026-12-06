@@ -58,12 +58,9 @@ class ConstructionProjectDashboard(models.AbstractModel):
     def _construction_min_budget_coverage(self):
         """The share (0 to 100) of the bill that must have budget rates before
         the cost index and the estimate at completion are given."""
-        value = self.env['ir.config_parameter'].sudo().get_param(
-            'construction_store.cpi_min_budget_coverage')
-        try:
-            return float(value) if value not in (None, False, '') else 80.0
-        except ValueError:
-            return 80.0
+        # A missing, blank or bad value reads as the default.
+        return self.env['ir.config_parameter'].sudo().get_float(
+            'construction_store.cpi_min_budget_coverage', 80.0)
 
     @api.model
     def _construction_index(self, part, whole):
@@ -124,6 +121,10 @@ class ConstructionProjectDashboard(models.AbstractModel):
         Move = self.env['stock.move']
         result = {}
         for issues, sign in ((True, 1.0), (False, -1.0)):
+            if aggregate == 'value:sum':
+                # Odoo 20 signs a move's value: an issue (outgoing) is negative, a
+                # return (incoming) positive. What the materials cost is its opposite.
+                sign = -1.0
             domain = (self._construction_consumption_domain(project_ids, issues)
                       + self._construction_range('date', date_from, date_to, True))
             for key, total in Move._read_group(domain, [groupby], [aggregate]):
@@ -562,7 +563,9 @@ class ConstructionProjectDashboard(models.AbstractModel):
             return into
 
         materials = {}
-        for issues, sign in ((True, 1.0), (False, -1.0)):
+        # Odoo 20 signs a move's value: an issue (outgoing) is negative, a
+        # return (incoming) positive. What the materials cost is its opposite.
+        for issues, sign in ((True, -1.0), (False, -1.0)):
             domain = (self._construction_consumption_domain(pids, issues)
                       + self._construction_range('date', date_from, date_to, True))
             by_month(self.env['stock.move']._read_group(

@@ -109,8 +109,8 @@ class StockPicking(models.Model):
         # stock already shows it will need the engineer.
         needed = self.move_ids.filtered(
             lambda m: m.state not in ('done', 'cancel')
-            and not (m.product_uom.is_zero(m.quantity)
-                     and m.product_uom.is_zero(m.product_uom_qty)),
+            and not (m.uom_id.is_zero(m.quantity)
+                     and m.uom_id.is_zero(m.product_uom_qty)),
         )._construction_boq_material_moves().picking_id
         for picking in self:
             picking.construction_engineer_approval_needed = picking in needed
@@ -122,7 +122,7 @@ class StockPicking(models.Model):
             lambda p: not p.construction_engineer_approved_date,
         ).move_ids.filtered(
             lambda m: m.state not in ('done', 'cancel')
-            and not m.product_uom.is_zero(m.quantity),
+            and not m.uom_id.is_zero(m.quantity),
         )._construction_boq_material_moves().picking_id
 
     def _pre_action_done_hook(self):

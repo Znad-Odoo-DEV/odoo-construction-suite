@@ -379,7 +379,7 @@ test("in a right-to-left language the charts and arrows are mirrored", async () 
     const monthly = window.Chart.getChart(queryOne(".o_construction_panel_monthly canvas"));
     expect(monthly.options.scales.x.reverse).toBe(true);
     expect(monthly.options.scales.y.position).toBe("right");
-    expect(".o_construction_alert .o_construction_alert_chevron.fa-angle-left").toHaveCount(3);
+    expect(".o_construction_alert .o_construction_alert_chevron[data-icon='keyboard_arrow_left']").toHaveCount(3);
 });
 
 test("choosing a project and a period calls the server again", async () => {

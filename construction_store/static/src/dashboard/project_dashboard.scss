@@ -90,7 +90,7 @@ $construction-gap: 16px;
         border-radius: $o-border-radius;
         background-color: $o-view-background-color;
 
-        > .fa {
+        > .oi {
             color: $o-gray-600;
         }
 
@@ -134,7 +134,7 @@ $construction-gap: 16px;
         font-size: 0.8125rem;
         color: $o-gray-600;
 
-        .fa {
+        .oi {
             margin-inline-end: 4px;
         }
 
@@ -367,7 +367,7 @@ $construction-gap: 16px;
         font-size: 0.8125rem;
         text-align: center;
 
-        .fa {
+        .oi {
             font-size: 22px;
             color: $o-gray-400;
         }
@@ -568,7 +568,7 @@ $construction-gap: 16px;
         color: var(--construction-success-text);
         font-size: 0.875rem;
 
-        .fa {
+        .oi {
             font-size: 20px;
         }
     }
@@ -790,7 +790,7 @@ $construction-gap: 16px;
         align-items: center;
         gap: 8px;
 
-        .fa-check-square {
+        [data-icon='check_box'].oi-filled {
             color: $o-action;
         }
     }

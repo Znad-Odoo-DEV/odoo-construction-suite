@@ -1,4 +1,4 @@
-import { Component, markRaw, useState } from "@odoo/owl";
+import { Component, markRaw, proxy, useProps } from "@odoo/owl";
 import { DateTimeInput } from "@web/core/datetime/datetime_input";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
@@ -10,7 +10,7 @@ import { KeepLast } from "@web/core/utils/concurrency";
 import { useService } from "@web/core/utils/hooks";
 import { useSetupAction } from "@web/search/action_hook";
 import { Layout } from "@web/search/layout";
-import { standardActionServiceProps } from "@web/webclient/actions/action_service";
+import { standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 
 import {
     SLICE_KEYS,
@@ -42,9 +42,9 @@ const LEVEL_ORDER = { danger: 0, warning: 1, info: 2 };
 /** The figure behind a card, when the card's own key is not the drill-down's. */
 const DRILL_KEYS = { spi: "planned_value" };
 const LEVEL_ICONS = {
-    danger: "fa-exclamation-circle",
-    warning: "fa-exclamation-triangle",
-    info: "fa-info-circle",
+    danger: "error",
+    warning: "warning",
+    info: "info",
 };
 
 /** Every list the template reads is an array, every figure an object, whatever the server left out. */
@@ -101,7 +101,7 @@ function boqSlices(rows) {
 export class ConstructionProjectDashboard extends Component {
     static template = "construction_store.ProjectDashboard";
     static components = { DashboardChart, DateTimeInput, Dropdown, DropdownItem, KpiCard, Layout };
-    static props = { ...standardActionServiceProps };
+    props = useProps({ ...standardActionServiceProps });
 
     setup() {
         this.orm = useService("orm");
@@ -111,7 +111,7 @@ export class ConstructionProjectDashboard extends Component {
         this.display = { controlPanel: {} };
 
         const saved = this.props.state?.constructionDashboard || {};
-        this.state = useState({
+        this.state = proxy({
             data: null,
             loading: true,
             failed: false,
@@ -378,19 +378,19 @@ export class ConstructionProjectDashboard extends Component {
             this.moneyCard(
                 "boq_value",
                 _t("BOQ Value"),
-                "fa-file-text-o",
+                "article",
                 _t("Approved bills of quantities")
             ),
             this.moneyCard(
                 "budget_cost",
                 _t("Budgeted Cost"),
-                "fa-calculator",
+                "calculate",
                 _t("Budget rates of the BOQ items")
             ),
             {
                 key: "margin_pct",
                 label: _t("Budgeted Margin"),
-                icon: "fa-line-chart",
+                icon: "show_chart",
                 display: this.percent(k.margin_pct),
                 tooltip: isMissing(margin) ? undefined : this.money(margin),
                 caption: isMissing(margin)
@@ -399,7 +399,7 @@ export class ConstructionProjectDashboard extends Component {
                 tone: !isMissing(k.margin_pct) && k.margin_pct < 0 ? "danger" : undefined,
             },
             {
-                ...this.moneyCard("actual_cost", _t("Actual Cost"), "fa-money"),
+                ...this.moneyCard("actual_cost", _t("Actual Cost"), "payments"),
                 // The server adds labour only for a user who may read what it costs.
                 help:
                     k.labour_state === "ok"
@@ -424,7 +424,7 @@ export class ConstructionProjectDashboard extends Component {
             this.moneyCard(
                 "materials_issued",
                 _t("Materials Issued"),
-                "fa-cubes",
+                "inventory_2",
                 isMissing(k.purchases)
                     ? _t("Issued from the site stores")
                     : _t("Direct purchases: %s", this.moneyCompact(k.purchases))
@@ -432,7 +432,7 @@ export class ConstructionProjectDashboard extends Component {
             this.moneyCard(
                 "subcontract_certified",
                 _t("Subcontract Certified"),
-                "fa-handshake-o",
+                "handshake",
                 isMissing(k.certified_gross) || !k.certified_gross
                     ? _t("Work certified to subcontractors")
                     : _t("Gross certified: %s", this.moneyCompact(k.certified_gross))
@@ -440,13 +440,13 @@ export class ConstructionProjectDashboard extends Component {
             this.moneyCard(
                 "retention_held",
                 _t("Retention Held"),
-                "fa-lock",
+                "lock",
                 _t("Kept back from subcontract certificates")
             ),
             {
                 key: "consumptions_waiting",
                 label: _t("Consumptions Waiting"),
-                icon: "fa-hourglass-half",
+                icon: "hourglass_bottom",
                 display: this.number(waiting),
                 caption: _t("Waiting for an engineer's approval"),
                 tone: waiting > 0 ? "warning" : undefined,
@@ -492,7 +492,7 @@ export class ConstructionProjectDashboard extends Component {
             {
                 key: "earned_value",
                 label: _t("Earned Value"),
-                icon: "fa-check-square-o",
+                icon: "check_box",
                 display: this.moneyCompact(k.earned_value),
                 tooltip: this.money(k.earned_value),
                 caption: isMissing(k.progress_pct)
@@ -521,7 +521,7 @@ export class ConstructionProjectDashboard extends Component {
             {
                 key: "cpi",
                 label: _t("CPI"),
-                icon: "fa-money",
+                icon: "payments",
                 display: formatIndex(cpi),
                 note: coverageNote,
                 caption: isMissing(cpi)
@@ -543,7 +543,7 @@ export class ConstructionProjectDashboard extends Component {
             {
                 key: "spi",
                 label: _t("SPI"),
-                icon: "fa-calendar-check-o",
+                icon: "event_available",
                 display: formatIndex(spi),
                 caption: isMissing(spi)
                     ? _t("No baseline programme")
@@ -558,7 +558,7 @@ export class ConstructionProjectDashboard extends Component {
             {
                 key: "eac",
                 label: _t("EAC"),
-                icon: "fa-bullseye",
+                icon: "crisis_alert",
                 display: this.moneyCompact(k.eac),
                 tooltip: isMissing(k.eac) ? undefined : this.money(k.eac),
                 caption: isMissing(k.eac)
@@ -574,7 +574,7 @@ export class ConstructionProjectDashboard extends Component {
             {
                 key: "margin_to_date",
                 label: _t("Margin to Date"),
-                icon: "fa-balance-scale",
+                icon: "balance",
                 display: this.moneyCompact(k.margin_to_date),
                 tooltip: isMissing(k.margin_to_date) ? undefined : this.money(k.margin_to_date),
                 caption: isMissing(k.margin_to_date)
@@ -653,7 +653,7 @@ export class ConstructionProjectDashboard extends Component {
     }
 
     get chevronIcon() {
-        return this.isRtl ? "fa-angle-left" : "fa-angle-right";
+        return this.isRtl ? "keyboard_arrow_left" : "keyboard_arrow_right";
     }
 
     // charts ------------------------------------------------------------------

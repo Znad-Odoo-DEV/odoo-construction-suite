@@ -46,7 +46,8 @@ class TestBoqConsumption(ConstructionStoreCase):
         self.assertEqual(picking.state, 'done')
         move = picking.move_ids
         self.assertEqual(move.construction_boq_line_id, self.item_block)
-        self.assertAlmostEqual(move.value, 20.0, 2)
+        # Odoo 20 signs the value: an issue (outgoing) is negative.
+        self.assertAlmostEqual(move.value, -20.0, 2)
 
     def test_project_without_approved_bill_is_free(self):
         self.assertEqual(self.other_boq.state, 'draft')
@@ -93,7 +94,7 @@ class TestBoqConsumption(ConstructionStoreCase):
             'project_id': self.project.id,
             'move_ids': [(0, 0, {
                 'product_id': self.cement.id, 'product_uom_qty': 1.0,
-                'product_uom': self.units.id,
+                'uom_id': self.units.id,
                 'location_id': self.stock_location.id,
                 'location_dest_id': self.env.ref('stock.stock_location_customers').id,
             })],

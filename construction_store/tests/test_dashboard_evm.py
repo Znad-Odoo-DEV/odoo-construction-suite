@@ -294,7 +294,7 @@ class TestDashboardEvm(ConstructionStoreCase):
         planned = 0.4 * TOTAL + 0.6 * TOTAL * 28 / 59
         self.assertEqual(kpis['spi'], round(15000.0 / planned, 2))
         # A lower threshold shows them again.
-        self.env['ir.config_parameter'].sudo().set_param(
+        self.env['ir.config_parameter'].sudo().set_str(
             'construction_store.cpi_min_budget_coverage', '70')
         kpis = self._data(date_to='2026-02-28')['kpis']
         self.assertFalse(kpis['cost_withheld'])
@@ -302,10 +302,10 @@ class TestDashboardEvm(ConstructionStoreCase):
         self.assertIsNotNone(kpis['cpi'])
         self.assertIsNotNone(kpis['eac'])
         # A threshold above the coverage hides them; a bad value means 80.
-        self.env['ir.config_parameter'].sudo().set_param(
+        self.env['ir.config_parameter'].sudo().set_str(
             'construction_store.cpi_min_budget_coverage', '90')
         self.assertIsNone(self._data(date_to='2026-02-28')['kpis']['cpi'])
-        self.env['ir.config_parameter'].sudo().set_param(
+        self.env['ir.config_parameter'].sudo().set_str(
             'construction_store.cpi_min_budget_coverage', 'abc')
         self.assertIsNone(self._data(date_to='2026-02-28')['kpis']['cpi'])
 
@@ -412,7 +412,7 @@ class TestDashboardEvm(ConstructionStoreCase):
             lambda line: line.name.endswith(" - Overtime"))
         overtime.write({'amount': -40.0})
         # The old overtime factor system parameter prices nothing here.
-        self.env['ir.config_parameter'].set_param('construction.overtime_factor', '3')
+        self.env['ir.config_parameter'].set_str('construction.overtime_factor', '3')
         data = self._data(self._hr_user(), date_to='2026-02-28')
         months = {m['month']: m for m in data['monthly']}
         self.assertEqual(months['2026-02']['labour'], 80.0 + 40.0)

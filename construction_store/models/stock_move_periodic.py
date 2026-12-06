@@ -62,7 +62,7 @@ class StockMove(models.Model):
             return []
         if not source.account_id or not destination.account_id:
             return []
-        quantity = move.product_uom._compute_quantity(
+        quantity = move.uom_id._compute_quantity(
             move.quantity, move.product_id.uom_id, round=False)
         currency = move.company_id.currency_id
         value = currency.round(

@@ -124,10 +124,12 @@ class ConstructionBoqCostReport(models.Model):
     def _construction_query(self):
         return SQL("""
             WITH materials AS (
+                -- Odoo 20 signs a move's value (an issue is negative, a
+                -- return positive): the cost is its opposite either way.
                 SELECT m.construction_boq_line_id AS boq_line_id,
                        SUM(CASE
                            WHEN dst.usage = 'production' AND src.usage <> 'production'
-                               THEN m.value
+                               THEN -m.value
                            WHEN src.usage = 'production' AND dst.usage <> 'production'
                                THEN -m.value
                            ELSE 0 END) AS amount

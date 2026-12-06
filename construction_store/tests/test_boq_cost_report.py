@@ -33,11 +33,12 @@ class TestBoqCostReport(ConstructionStoreCase):
         returned = self._return(picking, 1.0)
         returned.button_validate()
         issued, back = picking.move_ids, returned.move_ids
-        self.assertGreater(issued.value, 0.0)
+        # Odoo 20 signs the value: the issue is negative, the return positive.
+        self.assertLess(issued.value, 0.0)
         self.assertGreater(back.value, 0.0)
 
         row = self._report(self.item_block)
-        expected = issued.value - back.value
+        expected = -issued.value - back.value
         self.assertAlmostEqual(row.amount_materials, expected, 2)
         self.assertAlmostEqual(row.amount_actual, expected, 2)
         self.assertAlmostEqual(row.amount_remaining, 900.0 * 45.0 - expected, 2)

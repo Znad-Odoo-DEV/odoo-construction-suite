@@ -2,9 +2,9 @@
 <templates xml:space="preserve">
 
     <t t-name="construction_store.DashboardChart">
-        <div class="o_construction_chart" t-ref="root" t-attf-style="height: {{props.height}}px;">
-            <canvas t-ref="canvas" role="img" t-att-aria-label="props.label"/>
-            <t t-slot="default"/>
+        <div class="o_construction_chart" t-ref="this.rootRef" t-attf-style="height: {{this.props.height}}px;">
+            <canvas t-ref="this.canvasRef" role="img" t-att-aria-label="this.props.label"/>
+            <t t-call-slot="default"/>
         </div>
     </t>
 

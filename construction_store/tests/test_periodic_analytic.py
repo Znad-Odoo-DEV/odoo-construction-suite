@@ -49,7 +49,7 @@ class TestPeriodicAnalytic(ConstructionStoreCase):
     def _move(self, product, source, destination, quantity):
         move = self.env['stock.move'].create({
             'product_id': product.id, 'product_uom_qty': quantity,
-            'product_uom': product.uom_id.id,
+            'uom_id': product.uom_id.id,
             'location_id': source.id, 'location_dest_id': destination.id,
         })
         move._action_confirm()
@@ -68,7 +68,7 @@ class TestPeriodicAnalytic(ConstructionStoreCase):
             'location_dest_id': destination.id,
             'move_ids': [Command.create({
                 'product_id': product.id, 'product_uom_qty': quantity,
-                'product_uom': product.uom_id.id,
+                'uom_id': product.uom_id.id,
                 'location_id': self.stock_location.id,
                 'location_dest_id': destination.id,
             })],

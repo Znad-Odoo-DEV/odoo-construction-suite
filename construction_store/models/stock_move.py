@@ -22,7 +22,7 @@ from odoo.exceptions import UserError, ValidationError
 
 # What the engineer approved: changing any of these on a line of an approved
 # transfer that is not done yet asks for his approval again.
-CONSTRUCTION_APPROVED_LINE_FIELDS = ('product_id', 'product_uom', 'product_uom_qty',
+CONSTRUCTION_APPROVED_LINE_FIELDS = ('product_id', 'uom_id', 'product_uom_qty',
                             'quantity', 'construction_boq_line_id')
 
 
@@ -73,7 +73,7 @@ class StockMove(models.Model):
         no BOQ item. One query for every project concerned."""
         missing = self.filtered(
             lambda m: not m.construction_boq_line_id
-            and not m.product_uom.is_zero(m.quantity))._construction_boq_material_moves()
+            and not m.uom_id.is_zero(m.quantity))._construction_boq_material_moves()
         if not missing:
             return
         lines = []
@@ -95,7 +95,7 @@ class StockMove(models.Model):
         Site / Planning Engineer has approved, whatever path got here."""
         waiting = self.filtered(
             lambda m: m.state not in ('done', 'cancel')
-            and not m.product_uom.is_zero(m.quantity)
+            and not m.uom_id.is_zero(m.quantity)
             and not m.picking_id.construction_engineer_approved_date,
         )._construction_boq_material_moves()
         if waiting:
@@ -121,7 +121,7 @@ class StockMove(models.Model):
 
     def _construction_approved_values(self):
         return {
-            move.id: (move.product_id.id, move.product_uom.id,
+            move.id: (move.product_id.id, move.uom_id.id,
                       move.product_uom_qty, move.quantity,
                       move.construction_boq_line_id.id)
             for move in self.sudo()

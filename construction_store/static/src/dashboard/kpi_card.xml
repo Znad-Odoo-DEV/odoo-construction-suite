@@ -2,40 +2,40 @@
 <templates xml:space="preserve">
 
     <t t-name="construction_store.KpiCard">
-        <div t-att-class="className"
-             t-att-data-key="props.card.key"
-             t-att-role="isClickable ? 'button' : false"
-             t-att-tabindex="isClickable ? '0' : false"
-             t-att-aria-label="props.card.label + ': ' + (props.card.tooltip or props.card.display)"
-             t-att-aria-description="props.card.help"
-             t-on-click="open"
-             t-on-keydown="onKeydown">
+        <div t-att-class="this.className"
+             t-att-data-key="this.props.card.key"
+             t-att-role="this.isClickable ? 'button' : false"
+             t-att-tabindex="this.isClickable ? '0' : false"
+             t-att-aria-label="this.props.card.label + ': ' + (this.props.card.tooltip or this.props.card.display)"
+             t-att-aria-description="this.props.card.help"
+             t-on-click="this.open"
+             t-on-keydown="this.onKeydown">
             <div class="o_construction_kpi_head">
                 <span class="o_construction_kpi_label">
-                    <t t-out="props.card.label"/>
-                    <i t-if="props.card.help" class="fa fa-question-circle-o o_construction_kpi_help"
-                       t-att-data-tooltip="props.card.help" aria-hidden="true"/>
+                    <t t-out="this.props.card.label"/>
+                    <i t-if="this.props.card.help" class="oi o_construction_kpi_help" data-icon="help_outline"
+                       t-att-data-tooltip="this.props.card.help" aria-hidden="true"/>
                 </span>
                 <span class="o_construction_kpi_icon" aria-hidden="true">
-                    <i t-attf-class="fa fa-fw {{props.card.icon}}"/>
+                    <i class="oi oi-fw" t-att-data-icon="this.props.card.icon"/>
                 </span>
             </div>
             <div class="o_construction_kpi_value"
-                 t-att-data-tooltip="props.card.tooltip"
-                 t-out="props.card.display"/>
-            <div t-if="props.card.meter" class="o_construction_kpi_meter">
+                 t-att-data-tooltip="this.props.card.tooltip"
+                 t-out="this.props.card.display"/>
+            <div t-if="this.props.card.meter" class="o_construction_kpi_meter">
                 <div class="o_construction_meter" role="progressbar"
-                     t-att-aria-valuenow="props.card.meter.value"
+                     t-att-aria-valuenow="this.props.card.meter.value"
                      aria-valuemin="0" aria-valuemax="100">
-                    <span t-attf-class="o_construction_meter_fill o_construction_bg_{{props.card.meter.tone}}"
-                          t-attf-style="width: {{props.card.meter.width}}%;"/>
+                    <span t-attf-class="o_construction_meter_fill o_construction_bg_{{this.props.card.meter.tone}}"
+                          t-attf-style="width: {{this.props.card.meter.width}}%;"/>
                 </div>
             </div>
-            <div class="o_construction_kpi_caption" t-att-class="props.card.meter ? 'o_construction_text_' + props.card.meter.tone : ''">
-                <t t-out="props.card.caption"/>
+            <div class="o_construction_kpi_caption" t-att-class="this.props.card.meter ? 'o_construction_text_' + this.props.card.meter.tone : ''">
+                <t t-out="this.props.card.caption"/>
             </div>
-            <div t-if="props.card.note" class="o_construction_kpi_caption o_construction_kpi_note">
-                <t t-out="props.card.note"/>
+            <div t-if="this.props.card.note" class="o_construction_kpi_caption o_construction_kpi_note">
+                <t t-out="this.props.card.note"/>
             </div>
         </div>
     </t>

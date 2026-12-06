@@ -28,7 +28,7 @@
             </xpath>
             <xpath expr="//div[@name='button_box']" position="inside">
                 <button name="action_construction_open_custody" type="object"
-                        class="oe_stat_button" icon="fa-wrench"
+                        class="oe_stat_button" icon="build"
                         invisible="not construction_custody_count" groups="stock.group_stock_user">
                     <field name="construction_custody_count" widget="statinfo" string="Custody"/>
                 </button>

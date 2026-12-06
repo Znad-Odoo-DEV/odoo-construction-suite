@@ -1,4 +1,4 @@
-import { Component } from "@odoo/owl";
+import { Component, t, useProps } from "@odoo/owl";
 
 /**
  * One figure of the dashboard: a big number, what it is, a line of context and
@@ -6,25 +6,22 @@ import { Component } from "@odoo/owl";
  */
 export class KpiCard extends Component {
     static template = "construction_store.KpiCard";
-    static props = {
-        card: {
-            type: Object,
-            shape: {
-                key: String,
-                label: String,
-                icon: String,
-                display: String,
-                tooltip: { type: String, optional: true },
-                caption: { type: String, optional: true },
-                note: { type: String, optional: true },
-                tone: { type: String, optional: true },
-                meter: { type: Object, optional: true },
-                help: { type: String, optional: true },
-            },
-        },
-        clickable: { type: Boolean, optional: true },
-        onOpen: { type: Function, optional: true },
-    };
+    props = useProps({
+        card: t.object({
+            key: t.string(),
+            label: t.string(),
+            icon: t.string(),
+            display: t.string(),
+            tooltip: t.string().optional(),
+            caption: t.string().optional(),
+            note: t.string().optional(),
+            tone: t.string().optional(),
+            meter: t.object().optional(),
+            help: t.string().optional(),
+        }),
+        clickable: t.boolean().optional(),
+        onOpen: t.function().optional(),
+    });
 
     get className() {
         const classes = ["o_construction_kpi"];

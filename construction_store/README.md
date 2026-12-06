@@ -1,6 +1,6 @@
 # Construction Store
 
-Odoo 19 module that ties a site store to a project, on top of the native inventory,
+Odoo 20 module that ties a site store to a project, on top of the native inventory,
 and charges what the site consumes to the bill of quantities.
 
 ## Features
@@ -31,12 +31,12 @@ and charges what the site consumes to the bill of quantities.
 ## Dependencies
 
 - `construction_boq` (in this repository)
-- Odoo 19: `stock`, `stock_account`, `purchase_stock`, `project`, `project_stock_account`,
+- Odoo 20: `stock`, `stock_account`, `purchase_stock`, `project`, `project_stock_account`,
   `project_purchase`, `hr`.
 
 ## Installation
 
-1. Put this repository on your Odoo 19 addons path: every module it depends on here is in it.
+1. Put this repository on your Odoo 20 addons path: every module it depends on here is in it.
 2. Update the apps list and install **Construction Store**.
 
 ## License
