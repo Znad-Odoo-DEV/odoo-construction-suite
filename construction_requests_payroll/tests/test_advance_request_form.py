@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import base64
 import io
+from datetime import date, timedelta
 
 from PIL import Image
 
@@ -115,13 +116,15 @@ class TestAdvanceRequestForm(TransactionCase):
         self.assertEqual(second.state, 'draft')
 
     def test_other_requests_are_not_asked_for_it(self):
-        leave = self.env['construction.request'].create({
-            'request_type_id': self.env.ref('construction_requests.request_type_alr').id,
-            'description': "Annual leave",
+        notice = self.env['construction.request'].create({
+            'request_type_id': self.env.ref('construction_requests.request_type_res').id,
+            'description': "Notice of resigning",
             'employee_id': self.employee.id,
+            'leaving_reason': 'resign',
+            'end_of_service_date': date.today() + timedelta(days=60),
         })
-        self.assertIs(leave.action_submit(), True)
-        self.assertNotEqual(leave.state, 'draft')
+        self.assertIs(notice.action_submit(), True)
+        self.assertNotEqual(notice.state, 'draft')
 
     def test_copy_must_be_signed_again(self):
         request = self._request(signed_advance_form=PDF)

@@ -2,12 +2,13 @@
 <odoo>
 
     <!--
-      The three pages that only an employee's request has, laid out the way the
-      old screen laid them out - because people have filled these in for two
-      years and the order of the boxes is muscle memory.
+      The two pages that only an employee's request has - the advance and the
+      notice of resigning - laid out the way the old screen laid them out,
+      because people have filled these in for two years and the order of the
+      boxes is muscle memory.
 
       What is different: the employee's own details are read off the employee
-      and shown, not typed onto the request; the HR section is a real group
+      and shown, not typed onto the request; the HR note is a real group
       restricted to the HR reviewers rather than a nested notebook inside a
       notebook; and nothing is force_save="1" readonly="True", because every
       figure here is either entered once or computed.
@@ -34,90 +35,6 @@
             </xpath>
 
             <xpath expr="//page[@name='notes']" position="before">
-
-                <!-- ============================================ leave -->
-                <page string="Leave Application Details" name="leave"
-                      invisible="type_code not in ('ALR', 'ELR')">
-                    <group>
-                        <group name="leave_left">
-                            <field name="is_paid_leave" readonly="state != 'draft'"/>
-                            <field name="employee_nationality"/>
-                            <field name="employee_joining_date"/>
-                            <field name="last_day_of_duty" readonly="state != 'draft'"/>
-                            <field name="next_day_of_duty" readonly="state != 'draft'"/>
-                            <field name="leave_type" widget="radio"
-                                   options="{'horizontal': true}"
-                                   required="type_code in ('ALR', 'ELR')"
-                                   readonly="state != 'draft'"/>
-                            <field name="airport_destination"
-                                   invisible="leave_type != 'overseas'"
-                                   required="leave_type == 'overseas'"
-                                   readonly="state != 'draft'"/>
-                            <field name="city_country"
-                                   invisible="leave_type != 'overseas'"
-                                   required="leave_type == 'overseas'"
-                                   readonly="state != 'draft'"/>
-                        </group>
-                        <group name="leave_right">
-                            <field name="employee_passport"/>
-                            <field name="employee_job"/>
-                            <field name="leave_days"/>
-                            <field name="first_day_of_leave"
-                                   required="type_code == 'ALR'"
-                                   readonly="state != 'draft'"/>
-                            <field name="last_day_of_leave"
-                                   required="type_code == 'ALR'"
-                                   readonly="state != 'draft'"/>
-                            <field name="contact_name" invisible="not leave_type"
-                                   required="leave_type" readonly="state != 'draft'"/>
-                            <field name="contact_phone" widget="phone"
-                                   options="{'enable_sms': false}"
-                                   invisible="not leave_type" required="leave_type"
-                                   readonly="state != 'draft'"/>
-                        </group>
-                    </group>
-                    <group string="Reason for the leave">
-                        <field name="leave_reason" nolabel="1"
-                               required="type_code == 'ELR'"
-                               readonly="state != 'draft'"
-                               placeholder="Why the leave is being asked for."/>
-                    </group>
-
-                    <separator string="HR Review"/>
-                    <group groups="construction_requests.group_request_hr_review"
-                           invisible="state in ('draft', 'pe_review')">
-                        <group string="The ticket">
-                            <field name="ticket_provided"/>
-                            <field name="ticket_reimbursed"/>
-                            <field name="ticket_amount" widget="monetary"
-                                   invisible="not ticket_provided and not ticket_reimbursed"/>
-                        </group>
-                        <group string="What is approved">
-                            <field name="approval_type" widget="radio"
-                                   readonly="state == 'approved'"/>
-                            <field name="approval_email_sent" invisible="1"/>
-                            <div class="text-muted" colspan="2"
-                                 invisible="not approval_email_sent">
-                                The approval email has gone to accounts. It is
-                                not sent again if this is reopened.
-                            </div>
-                        </group>
-                        <group string="The allowance">
-                            <field name="leave_salaries_count"
-                                   invisible="not is_paid_leave"/>
-                            <field name="employee_basic_salary" widget="monetary"/>
-                            <field name="employee_gross_salary" widget="monetary"/>
-                            <field name="leave_allowance_amount" widget="monetary"
-                                   invisible="not is_paid_leave"/>
-                            <field name="hold_500" invisible="not is_paid_leave"/>
-                        </group>
-                    </group>
-                    <div class="text-muted"
-                         groups="construction_requests.group_request_hr_review"
-                         invisible="state in ('draft', 'pe_review')">
-                        Approving this request makes the allowance and the ticket.
-                    </div>
-                </page>
 
                 <!-- ============================================ advance -->
                 <page string="Advance Salary Details" name="advance_details"

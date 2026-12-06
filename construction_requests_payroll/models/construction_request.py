@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
 """The HR side of a request, and what approving one produces.
 
-These fields are here rather than on construction.request because only three of the
-thirteen kinds of request have them. A leave request has leave dates; a
-material request does not, and should not be asked about them.
+These fields are here rather than on construction.request because only the advance and
+the notice of resigning have them. A resignation has a last day of duty; a
+payment certificate does not, and should not be asked about it. Leave requests
+are raised in Time Off, with their own fields.
 
 The "amount in words" is not stored - a report can spell a number, and a
 column that stores the spelling of another column disagrees with it eventually.
@@ -19,12 +20,11 @@ _logger = logging.getLogger(__name__)
 class ConstructionRequest(models.Model):
     _inherit = 'construction.request'
 
-    # Two documents the office keeps: the ticket quote a leave request is
-    # priced from, and the signed resignation notice. Adding them here puts
-    # them in the chatter when they are uploaded, which is where somebody looks
-    # for a signed notice a year later.
+    # A document HR keeps: the signed resignation notice. Adding it
+    # here puts it in the chatter when it is uploaded, which is where somebody
+    # looks for a signed notice a year later.
     def _visible_files(self):
-        return super()._visible_files() + ('ticket_quotation', 'signed_nor')
+        return super()._visible_files() + ('signed_nor',)
 
     # ------------------------------------------------------------------
     # what the employee file already knows
@@ -55,10 +55,6 @@ class ConstructionRequest(models.Model):
         related='employee_id.job_title', string="Designation", readonly=True)
     employee_joining_date = fields.Date(
         string="Date of Joining", compute='_compute_payroll_employee_fields')
-    employee_basic_salary = fields.Monetary(
-        string="Basic Salary", compute='_compute_payroll_employee_fields')
-    employee_gross_salary = fields.Monetary(
-        string="Gross Salary", compute='_compute_payroll_employee_fields')
     employee_position = fields.Char(
         string="Position", compute='_compute_payroll_employee_fields')
 
@@ -69,8 +65,6 @@ class ConstructionRequest(models.Model):
             rec.employee_code = employee.registration_number or False
             rec.employee_nationality = employee.country_id.name or False
             rec.employee_joining_date = employee.contract_date_start or False
-            rec.employee_basic_salary = employee.wage or 0.0
-            rec.employee_gross_salary = employee.construction_gross_salary or 0.0
             rec.employee_position = employee.job_title or False
 
     # Every other request this employee has raised, as a query rather than a
@@ -81,81 +75,10 @@ class ConstructionRequest(models.Model):
     )
 
     # ------------------------------------------------------------------
-    # leave: ALR and ELR
-    # ------------------------------------------------------------------
-    leave_type = fields.Selection(
-        [('local', "Local Leave"), ('overseas', "Overseas Leave")],
-        string="Leave Type", tracking=True,
-    )
-    is_paid_leave = fields.Boolean(
-        string="Paid Leave", tracking=True,
-        help="An unpaid leave still stops the attendance; it produces no "
-             "allowance.",
-    )
-    last_day_of_duty = fields.Date(string="Last Day of Duty", tracking=True)
-    first_day_of_leave = fields.Date(string="First Day of Leave", tracking=True)
-    last_day_of_leave = fields.Date(string="Last Day of Leave", tracking=True)
-    next_day_of_duty = fields.Date(string="Next Day of Duty", tracking=True)
-    leave_days = fields.Integer(
-        string="Days of Leave", compute='_compute_leave_days',
-        store=True, readonly=False,
-        help="Worked out from the first and last day, and editable when the "
-             "count is agreed to be something else.",
-    )
-    leave_salaries_count = fields.Integer(
-        string="Leave Salaries", help="How many months of leave salary are given.",
-    )
-    leave_allowance_amount = fields.Monetary(
-        string="Leave Allowance", help="The allowance paid for this leave.",
-    )
-
-    # the ticket, which is one thing or the other and never both
-    ticket_provided = fields.Boolean(
-        string="Company Buys the Ticket",
-        help="The company buys the ticket. Exclusive with a reimbursement.",
-    )
-    ticket_reimbursed = fields.Boolean(
-        string="Employee is Reimbursed",
-        help="The employee bought the ticket and is paid back for it.",
-    )
-    # Which of the four approval emails goes out. The template is looked up by
-    # the same name as the value.
-    approval_type = fields.Selection(
-        [
-            ('ticket', "Leave and ticket"),
-            ('reimbursement', "Leave and ticket reimbursement"),
-            ('revise', "Leave approved, ticket to be re-quoted"),
-            ('none', "Leave only, no ticket"),
-        ],
-        string="What Is Approved", tracking=True,
-        help="Decides which approval email is sent when the request is "
-             "approved. Leave requests only.",
-    )
-    approval_email_sent = fields.Boolean(
-        string="Approval Email Sent", copy=False, readonly=True,
-        help="So that reopening and re-approving a request does not send the "
-             "accounts department a second copy of the same instruction.",
-    )
-    ticket_quotation = fields.Binary(string="Ticket Quotation",
-                                     attachment=True)
-    ticket_quotation_filename = fields.Char(string="Ticket Quotation Filename")
-    ticket_amount = fields.Monetary(string="Ticket Amount")
-
-    airport_destination = fields.Char(string="Airport Destination")
-    city_country = fields.Char(string="City & Country")
-    contact_name = fields.Char(string="Contact Name")
-    contact_phone = fields.Char(string="Contact Phone")
-    leave_reason = fields.Text(string="Reason for Leave")
-    hold_500 = fields.Boolean(
-        string="Hold 500",
-        help="Hold five hundred against the allowance until the employee is "
-             "back.",
-    )
-
-    # ------------------------------------------------------------------
     # resigning: RES
     # ------------------------------------------------------------------
     resignation_reason = fields.Char(string="Reason for Resigning")
+    last_day_of_duty = fields.Date(string="Last Day of Duty", tracking=True)
     # Two ways of leaving, and they are measured to different dates.
     leaving_reason = fields.Selection(
         [('resign', "Resigning"), ('no_renew', "Not Renewing")],
@@ -265,6 +188,11 @@ class ConstructionRequest(models.Model):
         string="Repaid By", default='salary',
     )
     supporting_notes = fields.Text(string="Supporting Notes")
+    approval_email_sent = fields.Boolean(
+        string="Approval Email Sent", copy=False, readonly=True,
+        help="So that reopening and re-approving a request does not send the "
+             "accounts department a second copy of the same instruction.",
+    )
 
     # The advance page prints two sentences about how the money comes back:
     # "Repayment Summary" and "Received in full by". Typed prose such as
@@ -308,10 +236,6 @@ class ConstructionRequest(models.Model):
     # ------------------------------------------------------------------
     # what it produced, so it is visible and cannot be produced twice
     # ------------------------------------------------------------------
-    leave_expense_ids = fields.One2many(
-        'construction.leave.expense', 'request_link_id', string="Leave Expenses",
-        readonly=True,
-    )
     advance_id = fields.Many2one(
         'construction.advance', string="Advance", readonly=True, copy=False,
     )
@@ -333,34 +257,12 @@ class ConstructionRequest(models.Model):
                 ('id', '!=', rec._origin.id or 0),
             ], order='date_request desc', limit=20)
 
-    @api.depends('first_day_of_leave', 'last_day_of_leave')
-    def _compute_leave_days(self):
-        for rec in self:
-            if rec.first_day_of_leave and rec.last_day_of_leave:
-                rec.leave_days = (
-                    rec.last_day_of_leave - rec.first_day_of_leave).days + 1
-            else:
-                rec.leave_days = 0
-
-    @api.depends('leave_expense_ids', 'advance_id', 'end_of_service_id')
+    @api.depends('advance_id', 'end_of_service_id')
     def _compute_produced_count(self):
         for rec in self:
             rec.produced_count = (
-                len(rec.leave_expense_ids)
-                + (1 if rec.advance_id else 0)
+                (1 if rec.advance_id else 0)
                 + (1 if rec.end_of_service_id else 0))
-
-    @api.onchange('ticket_provided')
-    def _onchange_ticket_provided(self):
-        for rec in self:
-            if rec.ticket_provided:
-                rec.ticket_reimbursed = False
-
-    @api.onchange('ticket_reimbursed')
-    def _onchange_ticket_reimbursed(self):
-        for rec in self:
-            if rec.ticket_reimbursed:
-                rec.ticket_provided = False
 
     # ------------------------------------------------------------------
     # approval
@@ -376,59 +278,22 @@ class ConstructionRequest(models.Model):
         super()._on_approved()
         for rec in self:
             handler = {
-                'ALR': rec._produce_leave,
-                'ELR': rec._produce_leave,
                 'ASR': rec._produce_advance,
                 'RES': rec._produce_end_of_service,
             }.get(rec.type_code)
             if handler:
                 handler()
-            rec._send_approval_email()
             rec._send_advance_email()
         return True
-
-    # Which template each kind of approval sends. A dict rather than the
-    # if-chain, so a fifth kind is a line rather than a branch.
-    APPROVAL_TEMPLATES = {
-        'ticket': 'construction_requests_payroll.mail_template_leave_ticket',
-        'reimbursement': 'construction_requests_payroll.mail_template_leave_reimbursement',
-        'revise': 'construction_requests_payroll.mail_template_leave_revise_ticket',
-        'none': 'construction_requests_payroll.mail_template_leave_no_ticket',
-    }
-
-    def _send_approval_email(self):
-        """Tell accounts what was approved, once.
-
-        A flag is set after sending, so a request that is reopened and approved again does not send the
-        accounts department a second instruction to pay the same leave.
-
-        Nothing is sent when nobody has said what was approved. The four emails
-        differ in what they say about the air ticket, and guessing which of
-        them applies is not a thing to do on somebody's behalf.
-        """
-        self.ensure_one()
-        if self.type_code not in ('ALR', 'ELR'):
-            return False
-        if self.approval_email_sent or not self.approval_type:
-            return False
-        reference = self.APPROVAL_TEMPLATES.get(self.approval_type)
-        template = self.env.ref(reference, raise_if_not_found=False)
-        if not template:
-            self.message_post(body=self.env._(
-                "No approval email was sent: the template %s is not on this "
-                "database.", reference))
-            return False
-        return self._send_request_email(template)
 
     def _send_request_email(self, template):
         """Send it as the system, and remember that it went.
 
-        As the system because these templates print things the approver is not
-        allowed to read - the advance one carries a passport number, which is
-        behind hr.group_hr_user, and a template renders the record it is about.
+        As the system because the template prints things the approver is not
+        allowed to read - it carries a passport number, which is behind
+        hr.group_hr_user, and a template renders the record it is about.
         Rendering as the approver raised an AccessError the first time a
-        project manager approved a leave, and this is the same fault waiting in
-        a different place.
+        project manager approved a request.
 
         Sending as the system is not showing the approver anything: the mail
         goes to accounts, who are the people it has always gone to.
@@ -504,7 +369,7 @@ class ConstructionRequest(models.Model):
     def _send_advance_email(self):
         """Tell accounts an advance was approved, once.
 
-        Same guard as the leave emails: a request reopened and approved again
+        Guarded by approval_email_sent: a request reopened and approved again
         must not send a second instruction to pay the same advance.
         """
         self.ensure_one()
@@ -525,51 +390,13 @@ class ConstructionRequest(models.Model):
 
         Read as the system, not as the person clicking Approve. hr.employee
         refuses its private fields to anybody without HR rights, and a project
-        manager approving somebody's leave has none - so approving a leave
-        request raised an AccessError about a field the approver was never
-        being shown in the first place. Following a link to find a record is
+        manager approving somebody's request has none - so approving one
+        raised an AccessError about a field the approver was never being shown
+        in the first place. Following a link to find a record is
         not the same as showing somebody its contents.
         """
         self.ensure_one()
         return self.employee_id.sudo()
-
-    def _produce_leave(self):
-        """The allowance and the ticket an approved leave request pays for."""
-        self.ensure_one()
-        if self.leave_expense_ids:
-            return self.leave_expense_ids
-        employee = self._construction_employee()
-        if not employee:
-            _logger.warning(
-                "construction_requests_payroll: %s names no payroll employee; no leave "
-                "expense made", self.display_name)
-            return self.env['construction.leave.expense'].browse([])
-
-        wanted = []
-        if self.is_paid_leave and self.leave_allowance_amount:
-            wanted.append(('leave_allowance', self.leave_allowance_amount))
-        if self.ticket_provided and self.ticket_amount:
-            wanted.append(('ticket_expense', self.ticket_amount))
-        elif self.ticket_reimbursed and self.ticket_amount:
-            wanted.append(('ticket_reimbursement', self.ticket_amount))
-
-        created = self.env['construction.leave.expense'].browse([])
-        for expense_type, amount in wanted:
-            created |= self.env['construction.leave.expense'].create({
-                'employee_id': employee.id,
-                'expense_type': expense_type,
-                'payable_amount': amount,
-                'approval_date': self.approval_date and self.approval_date.date(),
-                'request_link': self.name,
-                'request_link_id': self.id,
-                'hold_500': self.hold_500,
-            })
-        created._create_hold()
-        if created:
-            self.message_post(body=self.env._(
-                "Approved: %s created.",
-                ", ".join(created.mapped('display_name'))))
-        return created
 
     def _produce_advance(self):
         """The advance, with the repayment the request already scheduled."""
@@ -668,15 +495,7 @@ class ConstructionRequest(models.Model):
             return self._open_one('construction.advance', self.advance_id.id)
         if self.end_of_service_id:
             return self._open_one('construction.end.of.service', self.end_of_service_id.id)
-        if len(self.leave_expense_ids) == 1:
-            return self._open_one('construction.leave.expense', self.leave_expense_ids.id)
-        return {
-            'type': 'ir.actions.act_window',
-            'name': self.env._("Leave Expenses"),
-            'res_model': 'construction.leave.expense',
-            'domain': [('id', 'in', self.leave_expense_ids.ids)],
-            'view_mode': 'list,form',
-        }
+        return False
 
     def _open_one(self, model, res_id):
         return {
@@ -685,14 +504,3 @@ class ConstructionRequest(models.Model):
             'res_id': res_id,
             'view_mode': 'form',
         }
-
-
-class ConstructionLeaveExpense(models.Model):
-    _inherit = 'construction.leave.expense'
-
-    # The link the other way, so an expense can be opened from the request that
-    # ordered it and a request cannot quietly order a second one.
-    request_link_id = fields.Many2one(
-        'construction.request', string="Request", index=True, ondelete='set null',
-        copy=False,
-    )
