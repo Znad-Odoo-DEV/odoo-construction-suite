@@ -14,7 +14,7 @@ from .utils import MONTH_ABBR
 # The leave that counts as an answer for a low attendance. A sick day or two
 # does not explain missing half a period; an annual or emergency leave does,
 # and those are the two the payroll officer treats as a reason. Matched on the
-# type's name because that is the only stable handle hr.leave.type offers.
+# type's name because that is the only stable handle hr.work.entry.type offers.
 ADVANCE_EXCUSE_TYPES = ('annual leave', 'emergency leave')
 
 # How far back to look for an annual/emergency leave that does NOT reach into
@@ -370,7 +370,7 @@ class ConstructionAttendanceSheetGeneration(models.Model):
                 + self._leave_domain(employee, first, last), order='date_from')
             for leave in leaves:
                 start, end = self._leave_span(leave)
-                name = leave.holiday_status_id.name or ''
+                name = leave.work_entry_type_id.name or ''
                 if self._withholds_advance([(start, end, name)], first, last):
                     reasons.append("approved %s %s to %s" % (
                         name or "leave", start.strftime(fmt), end.strftime(fmt)))
@@ -416,7 +416,7 @@ class ConstructionAttendanceSheetGeneration(models.Model):
         ], order='request_date_from')
 
         def is_excuse(leave):
-            name = (leave.holiday_status_id.name or '').strip().lower()
+            name = (leave.work_entry_type_id.name or '').strip().lower()
             return name in ADVANCE_EXCUSE_TYPES
 
         def covered(leave):
@@ -433,14 +433,14 @@ class ConstructionAttendanceSheetGeneration(models.Model):
             lines.append(
                 "  Leave on record: %s %s to %s (%s) - covers %s day(s) of "
                 "this period." % (
-                    leave.holiday_status_id.name, leave.request_date_from,
+                    leave.work_entry_type_id.name, leave.request_date_from,
                     leave.request_date_to, leave.state, covered(leave)))
         if not overlapping:
             for leave in earlier:
                 lines.append(
                     "  %s %s to %s (%s) ended BEFORE this period and does not "
                     "cover any of it." % (
-                        leave.holiday_status_id.name, leave.request_date_from,
+                        leave.work_entry_type_id.name, leave.request_date_from,
                         leave.request_date_to, leave.state))
             if not earlier:
                 lines.append(
@@ -449,7 +449,7 @@ class ConstructionAttendanceSheetGeneration(models.Model):
         if other:
             lines.append("  Other leave in the period: %s." % ", ".join(
                 "%s %s to %s (%s)" % (
-                    lv.holiday_status_id.name, lv.request_date_from,
+                    lv.work_entry_type_id.name, lv.request_date_from,
                     lv.request_date_to, lv.state) for lv in other))
         return lines
 

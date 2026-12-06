@@ -3,9 +3,9 @@
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { loadJS } from "@web/core/assets";
-import {
-    Component, onWillStart, onWillUnmount, useEffect, useRef, useState,
-} from "@odoo/owl";
+import { Component, onWillStart, onWillUnmount, proxy, signal, useProps } from "@odoo/owl";
+import { useLayoutEffect } from "@web/owl2/utils";
+import { standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 
 // Professional, high-contrast palette. Readable in both light and dark, and
 // distinct enough for categorical bars sitting next to each other.
@@ -29,12 +29,12 @@ const CHARTS = [
 
 export class ConstructionPayrollDashboard extends Component {
     static template = "construction_payroll.Dashboard";
-    static props = ["*"];
+    props = useProps({ ...standardActionServiceProps });
 
     setup() {
         this.orm = useService("orm");
         this.action = useService("action");
-        this.state = useState({
+        this.state = proxy({
             loading: true,
             data: null,
             month: false,
@@ -43,10 +43,10 @@ export class ConstructionPayrollDashboard extends Component {
         this.charts = {};
         this.refs = {};
         for (const cfg of CHARTS) {
-            this.refs[cfg.ref] = useRef(cfg.ref);
+            this.refs[cfg.ref] = signal.ref();
         }
         // Scroll target for the "Total Projects" KPI.
-        this.projectCardRef = useRef("projectCard");
+        this.projectCardRef = signal.ref();
 
         onWillStart(async () => {
             await loadJS("/web/static/lib/Chart/Chart.js");
@@ -54,7 +54,7 @@ export class ConstructionPayrollDashboard extends Component {
         });
 
         // Redraw whenever a fresh dataset arrives (initial load or filter change).
-        useEffect(
+        useLayoutEffect(
             () => {
                 if (!this.state.loading && this.state.data) {
                     this.renderCharts();
@@ -176,7 +176,7 @@ export class ConstructionPayrollDashboard extends Component {
     }
 
     scrollToProjects() {
-        const el = this.projectCardRef.el;
+        const el = this.projectCardRef();
         if (el) {
             el.scrollIntoView({ behavior: "smooth", block: "start" });
         }
@@ -195,7 +195,7 @@ export class ConstructionPayrollDashboard extends Component {
     renderCharts() {
         this.destroyCharts();
         for (const cfg of CHARTS) {
-            const canvas = this.refs[cfg.ref].el;
+            const canvas = this.refs[cfg.ref]();
             const dataset = this.state.data[cfg.key];
             if (!canvas || !dataset) {
                 continue;

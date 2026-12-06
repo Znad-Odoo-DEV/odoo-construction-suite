@@ -256,7 +256,7 @@ class ConstructionEndOfService(models.Model):
     def _leave_inputs(self, employee, last_day):
         """The annual leave still owed at the last day of duty, from Time Off:
         approved allocations less approved leaves - the balance the app shows."""
-        LeaveType = self.env['hr.leave.type'].sudo()
+        LeaveType = self.env['hr.work.entry.type'].sudo()
         types = LeaveType.with_context(active_test=False).search([('name', 'ilike', 'annual')])
         balance = 0.0
         if types:

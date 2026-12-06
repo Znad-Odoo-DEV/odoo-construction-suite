@@ -86,5 +86,4 @@ ONGOING_STAGE_PARAM = 'construction_payroll.ongoing_project_stage_id'
 
 def ongoing_project_stage_id(env):
     """The project stage that counts as on-going, or False when none is set."""
-    value = env['ir.config_parameter'].sudo().get_param(ONGOING_STAGE_PARAM)
-    return int(value) if value else False
+    return env['ir.config_parameter'].sudo().get_int(ONGOING_STAGE_PARAM) or False

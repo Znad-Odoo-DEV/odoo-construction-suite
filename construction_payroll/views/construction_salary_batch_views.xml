@@ -47,11 +47,11 @@
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_view_payslips" type="object"
-                                class="oe_stat_button" icon="fa-money">
+                                class="oe_stat_button" icon="payments">
                             <field name="payslip_count" widget="statinfo" string="Payslips"/>
                         </button>
                         <button name="action_view_journal_entry" type="object"
-                                class="oe_stat_button" icon="fa-book"
+                                class="oe_stat_button" icon="book"
                                 invisible="not move_id">
                             <div class="o_stat_info">
                                 <field name="move_state" class="o_stat_text"/>

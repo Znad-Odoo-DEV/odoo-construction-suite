@@ -114,7 +114,7 @@ class ResCompany(models.Model):
 
         domain = [
             ('resource_id', '=', False),
-            ('time_type', '=', 'leave'),
+            ('count_as', '=', 'absence'),
             ('company_id', '=', self.id),
             ('date_from', '<=', to_utc(date_last, time.max)),
             ('date_to', '>=', to_utc(date_from, time.min)),

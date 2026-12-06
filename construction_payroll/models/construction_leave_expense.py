@@ -92,8 +92,8 @@ class ConstructionLeaveExpense(models.Model):
         flagged = self.filtered('hold_500')
         if not flagged:
             return held
-        amount = float(self.env['ir.config_parameter'].sudo().get_param(
-            'construction_payroll.leave_hold_amount', 500.0))
+        amount = self.env['ir.config_parameter'].sudo().get_float(
+            'construction_payroll.leave_hold_amount', 500.0)
         existing = Hold.search([('allowance_id', 'in', flagged.ids)])
         for rec in flagged:
             hold = existing.filtered(lambda h: h.allowance_id == rec)

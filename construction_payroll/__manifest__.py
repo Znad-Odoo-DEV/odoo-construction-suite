@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Construction Payroll',
-    'version': '19.0.1.2.0',
+    'version': '20.0.1.2.0',
     'summary': 'Attendance-driven payroll for construction labour and staff: '
                'payslips, overtime, project cost split, salary batches and '
                'employee expenses',
@@ -37,8 +37,7 @@ Enterprise Payroll and the UAE payroll localisation.
     'depends': ['base', 'mail', 'hr', 'hr_payroll', 'l10n_ae_hr_payroll', 'project', 'account'],
     'data': [
         'security/construction_payroll_groups.xml',
-        'security/ir.model.access.csv',
-        'security/construction_payroll_record_rules.xml',
+        'security/ir.access.csv',
         # Before the attachment types: each of those points at an expense
         # type by xmlid, and a ref cannot resolve forwards.
         'data/construction_expense_type_data.xml',

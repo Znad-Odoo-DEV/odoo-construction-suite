@@ -18,8 +18,9 @@
 
     <!-- Eight fully independent groups: one Officer and one Manager per
          functional area. NOTHING implies anything else - every group carries
-         its own model access outright (see ir.model.access.csv) and the
-         labour/staff separation is done with record rules, not inheritance.
+         its own model access outright (see ir.access.csv) and the
+         labour/staff separation is done with the domains of those access
+         lines, not inheritance.
          Officer = read/write/create (no delete, no configuration).
          Manager = full rights, delete and configuration for its own area. -->
 

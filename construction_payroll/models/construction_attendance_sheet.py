@@ -568,7 +568,7 @@ class ConstructionAttendanceSheet(models.Model):
                 for leave in pending.get(employee.id, []):
                     leave_start, leave_end = self._leave_span(leave)
                     names.append("%s - %s, %s to %s" % (
-                        employee.name, leave.holiday_status_id.name,
+                        employee.name, leave.work_entry_type_id.name,
                         leave_start, leave_end))
             blocks.append((
                 self.env._(
@@ -713,7 +713,7 @@ class ConstructionAttendanceSheet(models.Model):
             [('state', '=', 'validate')]
             + self._leave_domain(employees, span_start, span_last))
         for leave in leaves:
-            name = leave.holiday_status_id.name or ''
+            name = leave.work_entry_type_id.name or ''
             is_sick = name in SICK_LEAVE_RATIO
             ratio = SICK_LEAVE_RATIO.get(name)
             kind = 'leave_sick' if is_sick else 'leave_other'

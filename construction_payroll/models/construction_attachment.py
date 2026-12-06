@@ -263,7 +263,7 @@ class ConstructionAttachment(models.Model):
     def _construction_adjustments_from(self):
         """The first payroll month the Salary Adjustments reach, or None
         when the parameter is unset (every month then)."""
-        value = self.env['ir.config_parameter'].sudo().get_param(ADJUSTMENTS_FROM_PARAM)
+        value = self.env['ir.config_parameter'].sudo().get_str(ADJUSTMENTS_FROM_PARAM)
         try:
             year, month = (int(part) for part in (value or '').split('-')[:2])
             return date(year, month, 1)

@@ -40,7 +40,7 @@
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_view_payslips" type="object"
-                                class="oe_stat_button" icon="fa-money"
+                                class="oe_stat_button" icon="payments"
                                 invisible="payslip_count == 0">
                             <field name="payslip_count" widget="statinfo" string="Payslips"/>
                         </button>
@@ -77,11 +77,11 @@
                                            decoration-success="advance_state == 'approved'"
                                            decoration-danger="advance_state == 'rejected'"/>
                                     <button name="action_approve_advance" type="object"
-                                            string="Approve" icon="fa-check text-success"
+                                            string="Approve" icon="check" icon_class="text-success"
                                             title="Grant the advance days"
                                             invisible="advance_state == 'approved'"/>
                                     <button name="action_reject_advance" type="object"
-                                            string="Reject" icon="fa-times text-danger"
+                                            string="Reject" icon="close" icon_class="text-danger"
                                             title="Withhold the advance days"
                                             invisible="advance_state == 'rejected'"/>
                                     <field name="total_attended_days"/>

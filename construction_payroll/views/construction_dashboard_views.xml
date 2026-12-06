@@ -35,19 +35,19 @@
                     <separator string="Quick Actions"/>
                     <div class="o_row">
                         <button name="action_open_employees" type="object" class="btn btn-secondary me-2"
-                                string="Employees" icon="fa-users"/>
+                                string="Employees" icon="group" icon_class="oi-filled"/>
                         <button name="action_open_payslips" type="object" class="btn btn-secondary me-2"
-                                string="Payslips" icon="fa-money"/>
+                                string="Payslips" icon="payments"/>
                         <button name="action_open_payslips_new" type="object" class="btn btn-secondary me-2"
-                                string="Payslips to Process" icon="fa-hourglass-half"/>
+                                string="Payslips to Process" icon="hourglass_bottom"/>
                         <button name="action_open_batches" type="object" class="btn btn-secondary me-2"
-                                string="Salary Batches" icon="fa-cubes"/>
+                                string="Salary Batches" icon="inventory_2"/>
                         <button name="action_open_batches_pending" type="object" class="btn btn-secondary me-2"
-                                string="Batches to Approve" icon="fa-check-square-o"/>
+                                string="Batches to Approve" icon="check_box"/>
                         <button name="action_open_advances" type="object" class="btn btn-secondary me-2"
-                                string="Advances" icon="fa-credit-card"/>
+                                string="Advances" icon="credit_card"/>
                         <button name="action_open_fines" type="object" class="btn btn-secondary me-2"
-                                string="Fines" icon="fa-gavel"/>
+                                string="Fines" icon="gavel"/>
                     </div>
                 </sheet>
             </form>

@@ -74,11 +74,14 @@ class TestAdvanceEligibleFromTimeOff(TransactionCase):
         super().setUpClass()
         if 'hr.leave' not in cls.env:
             return
-        Type = cls.env['hr.leave.type']
+        Type = cls.env['hr.work.entry.type']
+        # Odoo 20 merged the leave type into the work entry type, which needs
+        # a payroll code and counts as an absence for time off.
         common = {'requires_allocation': False, 'request_unit': 'day',
-                  'leave_validation_type': 'no_validation'}
-        cls.annual = Type.create(dict(common, name=ANNUAL))
-        cls.sick = Type.create(dict(common, name=SICK))
+                  'leave_validation_type': 'no_validation',
+                  'count_as': 'absence'}
+        cls.annual = Type.create(dict(common, name=ANNUAL, code='TESTANN'))
+        cls.sick = Type.create(dict(common, name=SICK, code='TESTSICK'))
         Employee = cls.env['hr.employee']
         cls.traveller = Employee.create({'name': 'Advance Test Traveller'})
         cls.sick_one = Employee.create({'name': 'Advance Test Sick'})
@@ -92,7 +95,7 @@ class TestAdvanceEligibleFromTimeOff(TransactionCase):
     def _leave(cls, employee, leave_type, start, end):
         leave = cls.env['hr.leave'].create({
             'employee_id': employee.id,
-            'holiday_status_id': leave_type.id,
+            'work_entry_type_id': leave_type.id,
             'request_date_from': start,
             'request_date_to': end,
         })

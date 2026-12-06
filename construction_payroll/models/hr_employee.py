@@ -202,7 +202,7 @@ class HrEmployee(models.Model):
             for leave in leaves:
                 start, end = Sheet._leave_span(leave)
                 if Sheet._withholds_advance(
-                        [(start, end, leave.holiday_status_id.name or '')],
+                        [(start, end, leave.work_entry_type_id.name or '')],
                         date_from, date_to):
                     withheld.add(leave.employee_id.id)
         return {

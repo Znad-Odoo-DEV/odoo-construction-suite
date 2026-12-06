@@ -4,6 +4,17 @@ from odoo import api, fields, models
 from .utils import MONTH_ABBR
 
 
+def _group_rows(model, domain, groupby, sums=()):
+    """Grouped rows as dicts keyed like the pre-20 read_group: sums by bare
+    field name, plus ``__count``; many2one values come as (id, name)."""
+    rows = model.formatted_read_group(
+        domain, groupby, [f'{f}:sum' for f in sums] + ['__count'])
+    for row in rows:
+        for f in sums:
+            row[f] = row.pop(f'{f}:sum')
+    return rows
+
+
 class ConstructionPayrollDashboard(models.TransientModel):
     _name = 'construction.payroll.dashboard'
     _description = "Payroll Dashboard"
@@ -100,7 +111,7 @@ class ConstructionPayrollDashboard(models.TransientModel):
 
     # ------------------------------------------------------------------
     # Analytics endpoint for the OWL dashboard.
-    # One read_group per axis keeps this cheap on large payslip sets.
+    # One grouped query per axis keeps this cheap on large payslip sets.
     # ------------------------------------------------------------------
     @api.model
     def get_dashboard_data(self, month=None, year=None):
@@ -126,26 +137,24 @@ class ConstructionPayrollDashboard(models.TransientModel):
                        ('payslip_id.year', '=', year),
                        ('payslip_id.company_id', 'in', company_ids)]
 
-        emp_rows = Payslip.read_group(
-            domain,
-            ['net_amount:sum', 'overtime_salary:sum', 'total_salary:sum',
-             'overtime_reg:sum', 'overtime_off:sum',
-             'overtime_reg_amount:sum', 'overtime_off_amount:sum'],
-            ['employee_id'], lazy=False)
+        emp_rows = _group_rows(
+            Payslip, domain, ['employee_id'],
+            ['net_amount', 'overtime_salary', 'total_salary',
+             'overtime_reg', 'overtime_off',
+             'overtime_reg_amount', 'overtime_off_amount'])
         emp_rows.sort(key=lambda r: r['net_amount'] or 0.0, reverse=True)
 
-        des_rows = Payslip.read_group(
-            domain, ['net_amount:sum'], ['designation'], lazy=False)
+        des_rows = _group_rows(
+            Payslip, domain, ['designation'], ['net_amount'])
         des_rows.sort(key=lambda r: r['net_amount'] or 0.0, reverse=True)
 
         # Staff/Engineer vs Labour split (payslip carries the staff flag).
-        cat_rows = Payslip.read_group(
-            domain, ['net_amount:sum'], ['is_staff'], lazy=False)
+        cat_rows = _group_rows(
+            Payslip, domain, ['is_staff'], ['net_amount'])
 
-        proj_rows = ProjectLine.read_group(
-            line_domain,
-            ['allocated_total_amount:sum', 'total_overtime_amount:sum'],
-            ['project_id'], lazy=False)
+        proj_rows = _group_rows(
+            ProjectLine, line_domain, ['project_id'],
+            ['allocated_total_amount', 'total_overtime_amount'])
 
         def _name(val, fallback):
             return val[1] if isinstance(val, (list, tuple)) else (val or fallback)
@@ -248,7 +257,7 @@ class ConstructionPayrollDashboard(models.TransientModel):
 
     @api.model
     def _dashboard_years(self, current):
-        rows = self.env['construction.payslip'].read_group([], ['year'], ['year'], lazy=False)
+        rows = _group_rows(self.env['construction.payslip'], [], ['year'])
         years = {r['year'] for r in rows if r.get('year')}
         years.add(current)
         return sorted(years, reverse=True)

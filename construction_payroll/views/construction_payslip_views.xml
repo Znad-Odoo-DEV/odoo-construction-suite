@@ -77,7 +77,7 @@
                             invisible="not summary_id or state == 'paid'"
                             groups="construction_payroll.group_labour_payroll_manager,construction_payroll.group_staff_payroll_manager"/>
                     <button name="%(action_construction_payslip_print_wizard)d" type="action"
-                            string="Print" icon="fa-print"/>
+                            string="Print" icon="print"/>
                     <field name="summary_id" invisible="1"/>
                     <field name="state" widget="statusbar"
                            statusbar_visible="new,checked,attached,paid"/>

@@ -61,14 +61,13 @@ class HrEmployee(models.Model):
     @api.model
     def _construction_sheet_switch(self, name, default):
         """A sheet switch, from System Parameters, as a bool."""
-        # get_param answers False, not None, for a key that is not there -
-        # and False read as "the switch is off" turned "No Check-Out Is
+        # A key that is not there must answer the caller's default, never
+        # "the switch is off": read as off, it turned "No Check-Out Is
         # Absence" off in the payslip while the sheet had it on. The
         # differential test caught it: the method paid a day the sheet did
-        # not.
-        value = self.env['ir.config_parameter'].sudo().get_param(
-            'construction_payroll.%s' % name, default=None)
-        if value in (None, False, ''):
+        # not. get_str answers '' for a missing or blank key.
+        value = self.env['ir.config_parameter'].sudo().get_str('construction_payroll.%s' % name)
+        if not value:
             return default
         return str(value).strip().lower() in ('1', 'true', 'yes', 'on')
 

@@ -1,6 +1,6 @@
 # Construction Payroll
 
-Attendance-driven payroll for construction companies, for Odoo 19 Enterprise.
+Attendance-driven payroll for construction companies, for Odoo 20 Enterprise.
 It sits on top of Odoo Payroll and the UAE payroll localisation and adds the
 monthly flow construction labour and staff need: attendance in, payslips and
 salary batches out.
@@ -35,12 +35,12 @@ salary batches out.
 
 ## Requirements
 
-- Odoo 19.0 Enterprise
+- Odoo 20.0 Enterprise
 - Modules: `hr_payroll`, `l10n_ae_hr_payroll`, `project`, `account`
 
 ## Installation
 
-1. Put this repository on your Odoo 19 addons path: every module it depends on here is in it.
+1. Put this repository on your Odoo 20 addons path: every module it depends on here is in it.
 2. Update the apps list and install **Construction Payroll**.
 3. On each company, set the payroll code, period start day and salary journal.
 4. Under *Configuration*, set the expense types' accounts per company.

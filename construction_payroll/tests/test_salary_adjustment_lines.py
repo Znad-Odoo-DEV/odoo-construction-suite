@@ -16,7 +16,7 @@ class TestSalaryAdjustmentLines(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.env['ir.config_parameter'].sudo().set_param(ADJUSTMENTS_FROM_PARAM, False)
+        cls.env['ir.config_parameter'].sudo().set_str(ADJUSTMENTS_FROM_PARAM, False)
         cls.company = cls.env.company
         cls.employee = cls.env['hr.employee'].create({
             'name': "Adjustment Test Employee", 'company_id': cls.company.id})
@@ -176,7 +176,7 @@ class TestSalaryAdjustmentLines(TransactionCase):
         self.assertFalse(self._month('DEC'))
 
     def test_nothing_before_the_start_month(self):
-        self.env['ir.config_parameter'].sudo().set_param(ADJUSTMENTS_FROM_PARAM, '2026-12')
+        self.env['ir.config_parameter'].sudo().set_str(ADJUSTMENTS_FROM_PARAM, '2026-12')
         self._adjustment()
         self.assertFalse(self._month('NOV'))
         self.assertEqual(len(self._month('DEC')), 1)

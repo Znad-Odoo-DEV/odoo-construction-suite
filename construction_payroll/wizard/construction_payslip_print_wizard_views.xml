@@ -13,7 +13,7 @@
                 </group>
                 <footer>
                     <button name="action_print" type="object" string="Print"
-                            class="btn-primary" icon="fa-print"/>
+                            class="btn-primary" icon="print"/>
                     <button string="Cancel" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>

@@ -8,7 +8,6 @@
         <field name="model">construction.payslip</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">construction_payroll.report_construction_payslip</field>
-        <field name="report_file">construction_payroll.report_construction_payslip</field>
         <field name="print_report_name">'Payslip - %s' % (object.name or '')</field>
         <field name="binding_model_id" eval="False"/>
         <field name="binding_type">report</field>
