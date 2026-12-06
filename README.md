@@ -1,13 +1,13 @@
-# Construction ERP for Odoo 19
+# Construction ERP for Odoo 20
 
-Odoo 19 modules for a construction contractor, in one repository. They take a job
+Odoo 20 modules for a construction contractor, in one repository. They take a job
 from the priced bill of quantities, through the programme and the measured progress
 on site, to the subcontracts let against it and the payment certificates claimed
 under them, and they cover the site requests, the site stores, attendance and payroll
 around it. A quantity is entered once and every total, percentage and earned-value
 figure is computed from it, so nothing is typed twice.
 
-- **Odoo 19**, branch `19.0`. 15 modules.
+- **Odoo 20**, branch `20.0`. 15 modules. The Odoo 19 version is on branch `19.0`.
 - **Community and Enterprise.** Only payroll and the two modules built on it need
   Enterprise (`hr_payroll`).
 - **License:** LGPL-3.
@@ -81,7 +81,7 @@ graph LR
 ## Install
 
 ```bash
-git clone -b 19.0 https://github.com/Znad-Odoo-DEV/odoo-construction-suite.git
+git clone -b 20.0 https://github.com/Znad-Odoo-DEV/odoo-construction-suite.git
 ```
 
 Add the cloned folder to your `addons_path`, update the apps list, then install what
@@ -93,6 +93,30 @@ you need:
 4. `construction_payroll`, then `construction_attendance` (Enterprise).
 
 Each module's own README covers its settings and groups.
+
+## Odoo 20
+
+The `20.0` branch is the `19.0` modules ported to Odoo 20: access rights as
+`ir.access` (Odoo 20 merges model access and record rules), the typed
+`ir.config_parameter` getters, `formatted_read_group`, OWL 3 templates, Material
+Symbols icons, and the renamed fields of stock, purchase, units of measure and
+time off.
+
+- **Tested on Odoo 20 Community:** the twelve modules that need no Enterprise
+  app install and their tests pass: `construction_project`, `construction_boq`,
+  `construction_planning`, `construction_progress`, `construction_progress_planning`,
+  `construction_subcontract`, `construction_subcontract_boq`,
+  `construction_subcontract_order`, `construction_requests`,
+  `construction_requests_subcontract`, `construction_requests_purchase` and
+  `construction_store`.
+- **Need Odoo 20 Enterprise, not tested here:** `construction_payroll`,
+  `construction_attendance` and `construction_requests_payroll`. Two parts of
+  them need a redesign on Odoo 20 before they are used there: the overtime
+  (Odoo 20 computes it with `hr.time.rule`) and the employee type (Odoo 20 has
+  `hr.employee.type`).
+- **From an Odoo 19 database:** bring these modules to the latest `19.0` first,
+  so the data steps of 19.0.1.2.0 below have run, then upgrade the database to
+  Odoo 20.
 
 ## Upgrading to 19.0.1.2.0
 
