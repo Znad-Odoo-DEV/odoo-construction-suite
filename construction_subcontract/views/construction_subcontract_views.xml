@@ -56,11 +56,11 @@
                             invisible="state != 'cancelled'"/>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_open_items" type="object"
-                                class="oe_stat_button" icon="fa-list-ul">
+                                class="oe_stat_button" icon="format_list_bulleted">
                             <field name="item_count" widget="statinfo" string="Items"/>
                         </button>
                         <button name="action_open_sectors" type="object"
-                                class="oe_stat_button" icon="fa-tasks"
+                                class="oe_stat_button" icon="checklist"
                                 invisible="contract_type == 'rate_only'">
                             <div class="o_stat_info">
                                 <!-- percent_certified holds 63.29 for 63.29 %: the
@@ -72,7 +72,7 @@
                             </div>
                         </button>
                         <button name="action_open_sectors" type="object"
-                                class="oe_stat_button" icon="fa-tasks"
+                                class="oe_stat_button" icon="checklist"
                                 invisible="contract_type != 'rate_only'">
                             <div class="o_stat_info">
                                 <field name="amount_certified" widget="monetary"

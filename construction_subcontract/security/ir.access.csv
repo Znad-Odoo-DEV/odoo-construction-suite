@@ -1,0 +1,13 @@
+id,name,model_id,group_id/id,operation,domain
+access_subcontract_user,construction.subcontract user,construction.subcontract,group_subcontract_user,r,
+access_subcontract_manager,construction.subcontract manager,construction.subcontract,group_subcontract_manager,crud,
+rule_construction_subcontract_company,Subcontract: own companies,construction.subcontract,,crud,"[('company_id', 'in', company_ids)]"
+access_subcontract_item_user,construction.subcontract.item user,construction.subcontract.item,group_subcontract_user,r,
+access_subcontract_item_manager,construction.subcontract.item manager,construction.subcontract.item,group_subcontract_manager,crud,
+rule_construction_subcontract_item_company,Subcontract Item: own companies,construction.subcontract.item,,crud,"[('company_id', 'in', company_ids)]"
+access_construction_subcontract_work_user,construction.subcontract.work user,construction.subcontract.work,group_subcontract_user,r,
+access_construction_subcontract_work_manager,construction.subcontract.work manager,construction.subcontract.work,group_subcontract_manager,crud,
+access_construction_subcontract_sector_user,construction.subcontract.sector user,construction.subcontract.sector,group_subcontract_user,r,
+access_construction_subcontract_sector_manager,construction.subcontract.sector manager,construction.subcontract.sector,group_subcontract_manager,crud,
+rule_construction_subcontract_sector_company,Subcontract Sector: own companies,construction.subcontract.sector,,crud,"[('company_id', 'in', company_ids)]"
+access_construction_subcontract_close_manager,construction.subcontract.close manager,construction.subcontract.close,group_subcontract_manager,crud,
