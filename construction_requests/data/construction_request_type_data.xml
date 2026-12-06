@@ -31,7 +31,7 @@
             <field name="needs_hr_review" eval="False"/>
             <field name="numbering">per_project</field>
             <field name="description">A subcontractor's certified work, for payment.</field>
-            <field name="image" type="base64" file="construction_requests/static/src/img/spc.png"/>
+            <field name="image" type="bytes" file="construction_requests/static/src/img/spc.png"/>
         </record>
 
         <!--
@@ -50,7 +50,7 @@
             <field name="needs_hr_review" eval="False"/>
             <field name="numbering">per_project</field>
             <field name="description">Work added to or omitted from the contract on the consultant's instruction: what it is, its value, and the instruction attached.</field>
-            <field name="image" type="base64" file="construction_requests/static/src/img/vo.png"/>
+            <field name="image" type="bytes" file="construction_requests/static/src/img/vo.png"/>
         </record>
 
         <!-- ============ about a person, numbered once for the company ===== -->
@@ -64,7 +64,7 @@
             <field name="needs_hr_review" eval="True"/>
             <field name="numbering">global</field>
             <field name="description">An advance against salary, repaid in installments.</field>
-            <field name="image" type="base64" file="construction_requests/static/src/img/asr.png"/>
+            <field name="image" type="bytes" file="construction_requests/static/src/img/asr.png"/>
         </record>
 
         <record id="request_type_res" model="construction.request.type">
@@ -75,7 +75,7 @@
             <field name="needs_hr_review" eval="True"/>
             <field name="numbering">global</field>
             <field name="description">A resignation. Approving it opens the final settlement.</field>
-            <field name="image" type="base64" file="construction_requests/static/src/img/res.png"/>
+            <field name="image" type="bytes" file="construction_requests/static/src/img/res.png"/>
         </record>
 
     </data>

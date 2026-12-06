@@ -458,7 +458,7 @@ class ConstructionRequest(models.Model):
                 continue
             attachment = self.env['ir.attachment'].create({
                 'name': filename,
-                'datas': data,
+                'raw': data,
                 'res_model': self._name,
                 'res_id': self.id,
             })

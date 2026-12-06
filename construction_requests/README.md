@@ -1,6 +1,6 @@
 # Construction Requests
 
-Odoo 19 module for site and employee requests in a construction company: site payment certificates, variation orders, salary advances and notices of resigning, in one model.
+Odoo 20 module for site and employee requests in a construction company: site payment certificates, variation orders, salary advances and notices of resigning, in one model.
 
 ## Features
 
@@ -16,12 +16,12 @@ Odoo 19 module for site and employee requests in a construction company: site pa
 
 ## Dependencies
 
-Odoo 19 modules: `base`, `mail`, `hr`, `project`, `stock`. Optional bridges, in this repository:
+Odoo 20 modules: `base`, `mail`, `hr`, `project`, `stock`. Optional bridges, in this repository:
 `construction_requests_payroll`, `construction_requests_purchase`, `construction_store`.
 
 ## Installation
 
-1. Put this repository on your Odoo 19 addons path: every module it depends on here is in it.
+1. Put this repository on your Odoo 20 addons path: every module it depends on here is in it.
 2. Update the apps list and install **Construction Requests**.
 3. Assign users to the groups under *Requests*, and set a request approver on the company and/or projects.
 

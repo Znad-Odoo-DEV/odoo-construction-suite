@@ -98,7 +98,7 @@
                             invisible="state != 'rejected'"/>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_open_related" type="object"
-                                class="oe_stat_button" icon="fa-list-ul"
+                                class="oe_stat_button" icon="format_list_bulleted"
                                 invisible="not project_id and not employee_id">
                             <div class="o_stat_info">
                                 <span class="o_stat_text">Related</span>
@@ -186,7 +186,7 @@
                                    readonly="state != 'draft'"/>
                             <button name="action_generate_installments" type="object"
                                     string="Build the repayment" class="btn-link"
-                                    icon="fa-refresh" invisible="state != 'draft'"/>
+                                    icon="refresh" invisible="state != 'draft'"/>
                         </group>
                     </group>
 
