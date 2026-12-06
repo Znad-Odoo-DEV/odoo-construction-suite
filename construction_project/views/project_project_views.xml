@@ -33,7 +33,6 @@
                     <group>
                         <group string="What it is">
                             <field name="is_construction"
-                                   readonly="not id"
                                    groups="construction_project.group_project_manager"/>
                             <field name="construction_code" placeholder="PRJ-2026-017"/>
                             <field name="construction_plot_no"/>
@@ -101,11 +100,11 @@
                                    invisible="not construction_date_closed"/>
                             <div colspan="2" class="mt-2"
                                  groups="construction_project.group_project_manager">
-                                <button name="action_construction_close" type="object"
+                                <button name="action_construction_close_button" type="object"
                                         string="Close Project" icon="fa-lock"
                                         class="btn-secondary"
                                         invisible="construction_date_closed or not id"
-                                        confirm="Close this project? It is refused while a measurement or a subcontract of the job is still open."/>
+                                        confirm="Close this project? When something is still open on the job you are asked for a reason first."/>
                                 <button name="action_construction_reopen" type="object"
                                         string="Reopen" icon="fa-unlock"
                                         class="btn-link"

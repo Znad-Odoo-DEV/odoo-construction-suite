@@ -14,15 +14,12 @@ And how it ends: practical completion, handover, the defects liability period
 the project manager for each half of the retention, and a Close button that
 refuses while measurements or subcontracts of the job are still open.
 """
-import logging
-
 from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Domain
-
-_logger = logging.getLogger(__name__)
+from odoo.tools.misc import format_date
 
 CLOSEOUT_STATES = [
     ('running', "Running"),
@@ -139,8 +136,8 @@ class ProjectProject(models.Model):
              "Over: handed over with no defects liability period left to run, "
              "waiting to be closed. Closed: closed with the Close button.",
     )
-    # So each reminder is given once per project, however often the dates
-    # are corrected or the scheduled action runs.
+    # For automation rules that remind about the retention: ticked once a
+    # project has been reminded, so it is reminded once.
     construction_handover_reminded = fields.Boolean(
         string="Retention Reminder Given (Handover)", copy=False)
     construction_dlp_end_reminded = fields.Boolean(
@@ -254,72 +251,14 @@ class ProjectProject(models.Model):
                                    for vals in vals_list):
             raise AccessError(self.env._(
                 "A project is closed with its Close button."))
-        projects = super().create(vals_list)
-        projects.filtered('construction_date_handover')._construction_remind_retention_first_half()
-        return projects
+        return super().create(vals_list)
 
     def write(self, vals):
         if 'construction_date_closed' in vals and not self.env.su:
             raise AccessError(self.env._(
                 "A project is closed and reopened with its Close and Reopen "
                 "buttons, which check what is still open on the job."))
-        result = super().write(vals)
-        if vals.get('construction_date_handover'):
-            self._construction_remind_retention_first_half()
-        return result
-
-    def _construction_closeout_user(self):
-        """Who a close-out reminder goes to: the project manager, else whoever
-        set the date, else whoever made the project."""
-        self.ensure_one()
-        if self.user_id:
-            return self.user_id
-        if not self.env.user._is_superuser():
-            return self.env.user
-        return self.create_uid
-
-    def _construction_schedule_closeout_todo(self, summary, date_deadline):
-        """One To-Do on the project, without an e-mail to the person it is
-        for: it is on their activities, which is where they look."""
-        for project in self:
-            project.with_context(
-                mail_activity_quick_update=True).activity_schedule(
-                'mail.mail_activity_data_todo',
-                date_deadline=date_deadline(project),
-                summary=summary,
-                user_id=project._construction_closeout_user().id,
-            )
-
-    def _construction_remind_retention_first_half(self):
-        projects = self.filtered(
-            lambda p: p.is_construction and p.construction_date_handover
-            and not p.construction_handover_reminded)
-        if not projects:
-            return
-        projects._construction_schedule_closeout_todo(
-            self.env._("Raise the retention release invoice (first half)"),
-            lambda project: project.construction_date_handover)
-        projects.write({'construction_handover_reminded': True})
-
-    @api.model
-    def _cron_construction_dlp_ended(self):
-        """Daily: a To-Do for every open job whose defects liability period
-        has ended, once per job."""
-        projects = self.search([
-            ('is_construction', '=', True),
-            ('construction_date_dlp_end', '<=', fields.Date.context_today(self)),
-            ('construction_date_closed', '=', False),
-            ('construction_dlp_end_reminded', '=', False),
-        ])
-        if not projects:
-            return
-        projects._construction_schedule_closeout_todo(
-            self.env._("DLP ended: release the second half of retention and "
-                       "close the project"),
-            lambda project: project.construction_date_dlp_end)
-        projects.write({'construction_dlp_end_reminded': True})
-        _logger.info("DLP ended reminders given for %s project(s)",
-                     len(projects))
+        return super().write(vals)
 
     def _construction_close_blockers(self):
         """What is still open on the job, one short reason each.
@@ -347,6 +286,11 @@ class ProjectProject(models.Model):
             if count:
                 reasons.append(self.env._(
                     "%s subcontract(s) not closed", count))
+        if (self.construction_date_dlp_end
+                and self.construction_date_dlp_end > fields.Date.context_today(self)):
+            reasons.append(self.env._(
+                "the defects liability period ends on %s",
+                format_date(self.env, self.construction_date_dlp_end)))
         return reasons
 
     def _construction_check_closeout_rights(self):
@@ -362,7 +306,9 @@ class ProjectProject(models.Model):
 
         Written as superuser after the checks above, because the closing
         right belongs to the Progress and Planning manager, who need not also
-        be an administrator of Odoo's Project app.
+        be an administrator of Odoo's Project app. A job with something still
+        open is refused here; the Close button goes through the wizard, which
+        closes it with a reason.
         """
         self._construction_check_closeout_rights()
         for project in self:
@@ -378,6 +324,23 @@ class ProjectProject(models.Model):
         self.sudo().write({
             'construction_date_closed': fields.Date.context_today(self)})
         return True
+
+    def action_construction_close_button(self):
+        """The Close button: closes at once when nothing is open, else asks
+        for the reason to close with what is still open."""
+        self.ensure_one()
+        self._construction_check_closeout_rights()
+        if self.construction_date_closed or not self._construction_close_blockers():
+            return self.action_construction_close()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': self.env._("Close %s", self.display_name),
+            'res_model': 'construction.project.close.wizard',
+            'view_mode': 'form',
+            'views': [(False, 'form')],
+            'target': 'new',
+            'context': {'default_project_id': self.id},
+        }
 
     def action_construction_reopen(self):
         self._construction_check_closeout_rights()

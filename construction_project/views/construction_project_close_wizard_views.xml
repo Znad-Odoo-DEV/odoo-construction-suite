@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_construction_project_close_wizard_form" model="ir.ui.view">
+        <field name="name">construction.project.close.wizard.form</field>
+        <field name="model">construction.project.close.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Close Project">
+                <group>
+                    <field name="project_id"/>
+                    <field name="blockers"/>
+                    <field name="reason" placeholder="Why close the project with these still open?"/>
+                </group>
+                <p class="text-muted">
+                    The project is closed with these still open, and your name,
+                    what was open and the reason are written in its chatter.
+                </p>
+                <footer>
+                    <button name="action_confirm" type="object"
+                            string="Close Project" class="btn-primary"
+                            data-hotkey="q"/>
+                    <button string="Discard" class="btn-secondary" special="cancel"
+                            data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

@@ -4,15 +4,13 @@ from datetime import date, timedelta
 from odoo import Command, fields
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import TransactionCase, tagged
-
-FIRST_HALF = "Raise the retention release invoice (first half)"
-DLP_ENDED = "DLP ended"
+from odoo.tools import html2plaintext
 
 
 @tagged('post_install', '-at_install')
 class TestProjectCloseout(TransactionCase):
-    """How a construction job ends: its dates, its status, its reminders and
-    the Close button."""
+    """How a construction job ends: its dates, its status and the Close
+    button."""
 
     @classmethod
     def setUpClass(cls):
@@ -54,7 +52,6 @@ class TestProjectCloseout(TransactionCase):
                       'construction_project.group_project_reader')
         cls.project = cls._job("Cedar Tower")
         cls.today = fields.Date.context_today(cls.project)
-        cls.todo = cls.env.ref('mail.mail_activity_data_todo')
 
     @classmethod
     def _job(cls, name, **vals):
@@ -62,11 +59,6 @@ class TestProjectCloseout(TransactionCase):
             'name': name, 'is_construction': True,
             'company_id': cls.company.id, 'user_id': cls.pm.id, **vals,
         })
-
-    def _todos(self, project, summary):
-        return project.activity_ids.filtered(
-            lambda a: a.activity_type_id == self.todo
-            and summary in (a.summary or ''))
 
     def _days(self, n):
         return self.today + timedelta(days=n)
@@ -135,73 +127,12 @@ class TestProjectCloseout(TransactionCase):
                 ('id', 'in', ids)]),
             weekly)
 
-    # --- reminders -------------------------------------------------------
-
-    def _notes_to_the_pm(self):
-        """The "assigned to you" notes on the project (Odoo sends one when the
-        project is made with a manager; a To-Do would add another)."""
-        return self.env['mail.message'].search([
-            ('model', '=', 'project.project'),
-            ('res_id', '=', self.project.id),
-            ('message_type', '=', 'user_notification'),
-        ])
-
-    def test_handover_gives_the_project_manager_one_silent_todo(self):
-        notes_before = self._notes_to_the_pm()
-        project = self.project.with_user(self.manager)
-        project.write({'construction_date_practical_completion': self.today,
-                       'construction_date_handover': self._days(5)})
-        todo = self._todos(self.project, FIRST_HALF)
-        self.assertEqual(len(todo), 1)
-        self.assertEqual(todo.user_id, self.pm)
-        self.assertEqual(todo.date_deadline, self._days(5))
-        # corrected, cleared and set again: still the one reminder
-        project.write({'construction_date_handover': self._days(7)})
-        project.write({'construction_date_handover': False})
-        project.write({'construction_date_handover': self._days(8)})
-        self.assertEqual(len(self._todos(self.project, FIRST_HALF)), 1)
-        # silent: the To-Do sends the project manager no "assigned to you"
-        self.assertEqual(self._notes_to_the_pm(), notes_before)
-        # which a To-Do scheduled the ordinary way would have sent
-        self.project.with_user(self.manager).activity_schedule(
-            'mail.mail_activity_data_todo', user_id=self.pm.id,
-            summary="Control")
-        self.assertGreater(len(self._notes_to_the_pm()), len(notes_before))
-
-    def test_a_job_made_handed_over_is_reminded_once_too(self):
-        project = self._job("Imported job", construction_date_handover=self._days(-3))
-        self.assertEqual(len(self._todos(project, FIRST_HALF)), 1)
-        project.construction_dlp_months = 24
-        self.assertEqual(len(self._todos(project, FIRST_HALF)), 1)
-
-    def test_a_project_that_is_not_construction_gets_no_reminder(self):
-        project = self.env['project.project'].create({
-            'name': "Office move", 'user_id': self.pm.id,
-            'construction_date_handover': self.today})
-        self.assertFalse(project.activity_ids)
-
-    def test_the_daily_action_reminds_once_when_the_dlp_has_ended(self):
-        ended = self._job("Old job", construction_date_handover=self._days(-400))
-        running = self._job("Young job", construction_date_handover=self._days(-30))
-        closed = self._job("Done job", construction_date_handover=self._days(-500))
-        closed.with_user(self.manager).action_construction_close()
-        cron = self.env.ref('construction_project.ir_cron_construction_dlp_ended')
-        cron.ir_actions_server_id.run()
-        cron.ir_actions_server_id.run()
-        todo = self._todos(ended, DLP_ENDED)
-        self.assertEqual(len(todo), 1)
-        self.assertIn("second half of retention", todo.summary)
-        self.assertEqual(todo.user_id, self.pm)
-        self.assertEqual(todo.date_deadline, ended.construction_date_dlp_end)
-        self.assertFalse(self._todos(running, DLP_ENDED))
-        self.assertFalse(self._todos(closed, DLP_ENDED))
-
     # --- closing ---------------------------------------------------------
 
     def test_close_writes_the_closing_date_and_nothing_else(self):
         project = self.project
-        project.write({'construction_date_practical_completion': self._days(-40),
-                       'construction_date_handover': self._days(-20),
+        project.write({'construction_date_practical_completion': self._days(-420),
+                       'construction_date_handover': self._days(-400),
                        'construction_final_account_amount': 1250000.0,
                        'construction_date_final_account': self._days(-5)})
         names = [name for name, field in project._fields.items()
@@ -217,7 +148,7 @@ class TestProjectCloseout(TransactionCase):
             project.with_user(self.manager).action_construction_close()
         project.with_user(self.manager).action_construction_reopen()
         self.assertFalse(project.construction_date_closed)
-        self.assertEqual(project.construction_closeout_state, 'in_dlp')
+        self.assertEqual(project.construction_closeout_state, 'handed_over')
 
     def test_who_may_close(self):
         project = self.project
@@ -272,3 +203,66 @@ class TestProjectCloseout(TransactionCase):
         subcontract.write({'state': 'closed'})
         self.project.with_user(self.manager).action_construction_close()
         self.assertTrue(self.project.construction_date_closed)
+
+    # --- closing with something still open ------------------------------
+
+    def _wizard(self, project, user, reason=False):
+        action = project.with_user(user).action_construction_close_button()
+        self.assertEqual(action['res_model'], 'construction.project.close.wizard')
+        return self.env[action['res_model']].with_user(user).with_context(
+            action['context']).create({'reason': reason})
+
+    def _with_dlp_open(self, name="Job in its DLP"):
+        return self._job(
+            name, construction_date_practical_completion=self._days(-10),
+            construction_date_handover=self._days(-5))
+
+    def test_the_defects_period_still_running_blocks_the_close(self):
+        project = self._with_dlp_open()
+        reasons = project._construction_close_blockers()
+        self.assertEqual(len(reasons), 1)
+        self.assertIn("defects liability period ends on", reasons[0])
+        with self.assertRaisesRegex(UserError, "defects liability"):
+            project.with_user(self.manager).action_construction_close()
+        project.construction_dlp_months = 0
+        self.assertFalse(project._construction_close_blockers())
+
+    def test_close_with_items_open_goes_through_the_wizard_with_a_reason(self):
+        project = self._with_dlp_open()
+        wizard = self._wizard(project, self.commercial, "Employer agreed")
+        self.assertIn("defects liability", wizard.blockers)
+        wizard.action_confirm()
+        self.assertEqual(project.construction_date_closed, self.today)
+        note = project.message_ids[0]
+        self.assertEqual(note.author_id, self.commercial.partner_id)
+        text = html2plaintext(note.body)
+        self.assertIn("Closed by Co Commercial with these still open", text)
+        self.assertIn("defects liability period ends on", text)
+        self.assertIn("Reason: Employer agreed", text)
+
+    def test_the_reason_is_required(self):
+        project = self._with_dlp_open()
+        wizard = self._wizard(project, self.manager, "   ")
+        with self.assertRaises(UserError):
+            wizard.action_confirm()
+        self.assertFalse(project.construction_date_closed)
+
+    def test_a_direct_close_with_items_open_still_raises(self):
+        project = self._with_dlp_open()
+        with self.assertRaises(UserError):
+            project.with_user(self.manager).action_construction_close()
+        self.assertFalse(project.construction_date_closed)
+
+    def test_the_wizard_is_for_the_manager_only(self):
+        project = self._with_dlp_open()
+        with self.assertRaises(AccessError):
+            project.with_user(self.engineer).action_construction_close_button()
+        with self.assertRaises(AccessError):
+            self.env['construction.project.close.wizard'].with_user(self.engineer).create({
+                'project_id': project.id, 'reason': "x"})
+        self.assertFalse(project.construction_date_closed)
+
+    def test_nothing_open_closes_at_once(self):
+        project = self._job("Clear job")
+        self.assertTrue(project.with_user(self.manager).action_construction_close_button())
+        self.assertEqual(project.construction_date_closed, self.today)
