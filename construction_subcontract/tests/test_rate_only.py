@@ -25,7 +25,7 @@ class TestRateOnlyContract(TransactionCase):
             'partner_id': self.partner.id,
             'project_id': self.project.id,
             'contract_type': contract_type,
-            'item_ids': [Command.create({
+            'item_ids': [Command.create({'outside_boq': True,
                 'name': "Item %s" % n,
                 'quantity': quantity,
                 'unit_price': unit_price,

@@ -8,7 +8,7 @@ it is arithmetic and arithmetic does not need to be remembered.
 from markupsafe import Markup
 
 from odoo import Command, _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 
 
 class ConstructionSubcontract(models.Model):
@@ -16,7 +16,7 @@ class ConstructionSubcontract(models.Model):
     _description = "Subcontract"
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'date_agreement desc, id desc'
-    _rec_names_search = ['name', 'reference', 'partner_id.name']
+    _rec_names_search = ['name', 'description', 'quotation_ref', 'partner_id.name']
 
     # ------------------------------------------------------------------
     # what it is
@@ -115,9 +115,16 @@ class ConstructionSubcontract(models.Model):
     )
 
     on_progressive = fields.Boolean(string="Paid on Progress")
-    progressive_percent = fields.Float(string="Progress %")
+    progressive_percent = fields.Float(
+        string="Progress %",
+        help="A fraction of 1, shown as a percentage: 80% is stored as 0.8.")
 
     penalty_amount = fields.Monetary(string="Penalty")
+    ceiling_amount = fields.Monetary(
+        string="Agreed Ceiling", tracking=True,
+        help="The most this rate-only contract may be certified in total. "
+             "Empty means no limit.",
+    )
 
     # ------------------------------------------------------------------
     # what has happened - added up, because it is arithmetic
@@ -231,6 +238,32 @@ class ConstructionSubcontract(models.Model):
                     vals['name'] = self.env['ir.sequence'].with_company(
                         company.id).next_by_code('construction.subcontract') or _("New")
         return super().create(vals_list)
+
+    @api.constrains('progressive_percent')
+    def _check_progressive_percent(self):
+        for contract in self:
+            if not 0.0 <= contract.progressive_percent <= 1.0:
+                raise ValidationError(self.env._(
+                    "%(contract)s: Progress %% has to be between 0%% and "
+                    "100%%.", contract=contract.display_name))
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_certificates_or_order(self):
+        """A contract with payment certificates or a purchase order is
+        cancelled or closed, never deleted."""
+        Request = self.env.get('construction.request')
+        for contract in self:
+            has_certificates = (
+                Request is not None and 'contract_id' in Request._fields
+                and Request.sudo().with_context(active_test=False)
+                .search_count([('contract_id', '=', contract.id)]))
+            has_order = ('purchase_order_id' in contract._fields
+                         and contract.purchase_order_id)
+            if has_certificates or has_order:
+                raise UserError(self.env._(
+                    "%s has payment certificates or a purchase order, so it "
+                    "cannot be deleted. Cancel or close it instead.",
+                    contract.display_name))
 
     # ------------------------------------------------------------------
     # buttons

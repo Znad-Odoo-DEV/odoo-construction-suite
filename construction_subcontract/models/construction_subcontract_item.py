@@ -76,6 +76,11 @@ class ConstructionSubcontractItem(models.Model):
         digits='Product Unit of Measure',
     )
 
+    outside_boq = fields.Boolean(
+        string="Outside BOQ", copy=True,
+        help="The item is not in the bill of quantities (preliminaries, "
+             "temporary works...), so it needs no BOQ item.",
+    )
     active = fields.Boolean(string="Active", default=True)
 
     @api.depends('sector_ids.quantity', 'sector_ids.quantity_certified')

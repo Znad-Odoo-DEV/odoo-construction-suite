@@ -163,6 +163,7 @@
                                 <group string="Progress">
                                     <field name="on_progressive"/>
                                     <field name="progressive_percent"
+                                           widget="percentage"
                                            invisible="not on_progressive"/>
                                 </group>
                                 <group string="Tax and penalties">
@@ -170,6 +171,8 @@
                                     <field name="vat_percent"
                                            invisible="not vat_applicable"/>
                                     <field name="penalty_amount" widget="monetary"/>
+                                    <field name="ceiling_amount" widget="monetary"
+                                           invisible="contract_type != 'rate_only'"/>
                                 </group>
                             </group>
                         </page>

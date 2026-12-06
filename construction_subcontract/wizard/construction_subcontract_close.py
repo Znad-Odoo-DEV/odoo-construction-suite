@@ -3,7 +3,7 @@
 from odoo import fields, models
 
 
-class SscSubcontractClose(models.TransientModel):
+class ConstructionSubcontractClose(models.TransientModel):
     _name = 'construction.subcontract.close'
     _description = "Close a Subcontract with Work or Money Open"
 
