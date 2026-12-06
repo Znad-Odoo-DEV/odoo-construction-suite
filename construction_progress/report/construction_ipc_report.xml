@@ -16,7 +16,6 @@
         <field name="model">construction.progress.period</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">construction_progress.report_ipc</field>
-        <field name="report_file">construction_progress.report_ipc</field>
         <field name="print_report_name">'IPC %s - %s' % (object.sequence_no, (object.name or '').replace('/', '-'))</field>
         <field name="binding_model_id" ref="model_construction_progress_period"/>
         <field name="binding_type">report</field>

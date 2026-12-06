@@ -42,8 +42,9 @@ class ConstructionProgressCommon(TransactionCase):
     def _make_job(cls, company, name, lead):
         """100 m2 of paint at 10, split 60 / 40 over zones A and B (zone C is
         not on the take-off); 50 m2 of tiles at 20, not split. 2,000 in all."""
-        # set-up data, made above any one user's rights
-        project = cls.env['project.project'].sudo().with_company(company).create({
+        # set-up data, made above any one user's rights, with only this
+        # company enabled (Odoo 20's with_company() also keeps the admin's)
+        project =cls.env['project.project'].sudo().with_context(allowed_company_ids=company.ids).create({
             'name': name,
             'is_construction': True,
             'company_id': company.id,
@@ -52,7 +53,7 @@ class ConstructionProgressCommon(TransactionCase):
                              for zone in ("Zone A", "Zone B", "Zone C")],
         })
         zone_a, zone_b, _zone_c = project.construction_zone_ids.sorted('name')
-        boq = cls.env['construction.boq'].sudo().with_company(company).create({
+        boq = cls.env['construction.boq'].sudo().with_context(allowed_company_ids=company.ids).create({
             'project_id': project.id,
             'company_id': company.id,
             'currency_id': company.currency_id.id,

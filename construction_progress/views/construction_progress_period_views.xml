@@ -85,20 +85,20 @@
                     </div>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_open_lines" type="object"
-                                class="oe_stat_button" icon="fa-list-ol">
+                                class="oe_stat_button" icon="format_list_numbered">
                             <field name="line_count" widget="statinfo"
                                    string="Lines"/>
                         </button>
                         <button name="action_open_client_invoices"
                                 type="object" class="oe_stat_button"
-                                icon="fa-pencil-square-o"
+                                icon="edit_square"
                                 invisible="not invoice_count"
                                 groups="account.group_account_invoice,account.group_account_readonly">
                             <field name="invoice_count" widget="statinfo"
                                    string="Client Invoices"/>
                         </button>
                         <button name="action_open_lines" type="object"
-                                class="oe_stat_button" icon="fa-percent">
+                                class="oe_stat_button" icon="percent">
                             <div class="o_stat_info">
                                 <span class="o_stat_value"><field name="percent_complete"
                                        widget="float" options="{'digits': [16, 1]}"/>%</span>

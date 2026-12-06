@@ -62,12 +62,13 @@ class ConstructionProgressCurve(models.Model):
     }
 
     @property
-    def _table_query(self):
+    def _table_sql(self):
         # Planned: one row per working activity and calendar month it spans,
         # worth the days of that month it covers over all of its days. Summary
         # activities are left out because their children already carry the
         # money. Earned: one row per approved measurement line.
-        return SQL("""
+        # Odoo 20 reads this as a table expression, so the query is bracketed.
+        return SQL("""(
             SELECT row_number() OVER (
                        ORDER BY curve.date, curve.kind, curve.project_id
                    ) AS id,
@@ -124,4 +125,4 @@ class ConstructionProgressCurve(models.Model):
                        AND span.start IS NOT NULL
                        AND span.finish >= span.start
                    ) curve
-        """)
+        )""")

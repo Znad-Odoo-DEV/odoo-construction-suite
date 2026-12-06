@@ -4,16 +4,49 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0\n"
+"Project-Id-Version: Odoo Server 20.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 11:16+0000\n"
-"PO-Revision-Date: 2026-12-06 11:16+0000\n"
+"POT-Creation-Date: 2026-12-06 11:31+0000\n"
+"PO-Revision-Date: 2026-12-06 11:31+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: construction_progress
+#: model:ir.module.module,description:base.module_construction_progress
+msgid ""
+"\n"
+"Construction Progress\n"
+"=====================\n"
+"\n"
+"A quantity, measured against a priced item, in a named zone, between two dates.\n"
+"\n"
+"* Nobody types a percentage: it is the quantity over what the bill allows.\n"
+"* What was measured before is computed, never stored.\n"
+"* Over-measurement is checked on each zone and on the item as a whole, shown\n"
+"  item by item, and only the project manager can submit such a sheet. An\n"
+"  approved sheet is locked and approval goes in date order.\n"
+"* Earned value and schedule variance flow up to activities, programmes and\n"
+"  projects, with an S-curve of planned against earned on the project.\n"
+"* The measured rate is the rate claimed: a line keeps its item's rate once the\n"
+"  sheet is submitted.\n"
+"* Client invoicing: an approved measurement raises its draft interim payment\n"
+"  invoice, less the retention and the advance recovery; the contract advance\n"
+"  and the retention releases are invoiced from the project, which shows what\n"
+"  is left of each.\n"
+"* The Interim Payment Certificate prints from a submitted or approved\n"
+"  measurement on the company's letterhead, in English or Arabic.\n"
+"* Month-end revenue accrual (IFRS 15): work done against work billed, per job,\n"
+"  as a draft entry and its reversal.\n"
+"* The opening measurement: a job billed outside Odoo before its client\n"
+"  invoicing started here begins with one Opening Measurement, the quantities\n"
+"  done up to a cut-off date and the work billed outside Odoo up to that date.\n"
+"  It counts as earned and previous work but is never invoiced, and the\n"
+"  month-end accrual counts its amount as billed.\n"
+msgstr ""
 
 #. module: construction_progress
 #. odoo-python
@@ -475,6 +508,11 @@ msgid "Activity Exception Decoration"
 msgstr ""
 
 #. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__activity_plans_ids
+msgid "Activity Plans"
+msgstr ""
+
+#. module: construction_progress
 #: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__activity_state
 msgid "Activity State"
 msgstr ""
@@ -722,10 +760,6 @@ msgstr ""
 
 #. module: construction_progress
 #: model:ir.model,name:construction_progress.model_res_company
-msgid "Companies"
-msgstr ""
-
-#. module: construction_progress
 #: model:ir.model.fields,field_description:construction_progress.field_construction_progress_curve__company_id
 #: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__company_id
 #: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__company_id
@@ -750,6 +784,11 @@ msgstr ""
 #. module: construction_progress
 #: model:ir.model,name:construction_progress.model_res_config_settings
 msgid "Config Settings"
+msgstr ""
+
+#. module: construction_progress
+#: model:ir.module.module,shortdesc:base.module_construction_progress
+msgid "Construction Progress"
 msgstr ""
 
 #. module: construction_progress
@@ -1014,11 +1053,6 @@ msgid "Followers (Partners)"
 msgstr ""
 
 #. module: construction_progress
-#: model:ir.model.fields,help:construction_progress.field_construction_progress_period__activity_type_icon
-msgid "Font awesome icon e.g. fa-tasks"
-msgstr ""
-
-#. module: construction_progress
 #: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__date_from
 msgid "From"
 msgstr ""
@@ -1161,6 +1195,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_form
 #: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_list
 msgid "Lines"
+msgstr ""
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_progress_period__activity_type_icon
+msgid "Material Symbols icon e.g. checklist"
 msgstr ""
 
 #. module: construction_progress
@@ -2240,16 +2279,6 @@ msgid "Waiting for Approval"
 msgstr ""
 
 #. module: construction_progress
-#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__website_message_ids
-msgid "Website Messages"
-msgstr ""
-
-#. module: construction_progress
-#: model:ir.model.fields,help:construction_progress.field_construction_progress_period__website_message_ids
-msgid "Website communication history"
-msgstr ""
-
-#. module: construction_progress
 #: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_programme_activity_form_progress
 msgid "What has been built"
 msgstr ""
@@ -2325,6 +2354,11 @@ msgstr ""
 #. module: construction_progress
 #: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_form
 msgid "What was agreed on site, and what is still in dispute."
+msgstr ""
+
+#. module: construction_progress
+#: model:ir.module.module,summary:base.module_construction_progress
+msgid "What was built, measured against what was priced and programmed"
 msgstr ""
 
 #. module: construction_progress

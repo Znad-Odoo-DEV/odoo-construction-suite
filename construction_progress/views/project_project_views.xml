@@ -8,7 +8,7 @@
         <field name="arch" type="xml">
             <xpath expr="//button[@name='action_open_zones']" position="after">
                 <button name="action_open_progress" type="object"
-                        class="oe_stat_button" icon="fa-percent"
+                        class="oe_stat_button" icon="percent"
                         invisible="not is_construction"
                         groups="construction_project.group_project_reader">
                     <div class="o_stat_info">
@@ -18,12 +18,12 @@
                     </div>
                 </button>
                 <button name="action_open_s_curve" type="object"
-                        class="oe_stat_button" icon="fa-line-chart"
+                        class="oe_stat_button" icon="show_chart"
                         string="S-Curve"
                         invisible="not is_construction"
                         groups="construction_project.group_project_reader"/>
                 <button name="action_open_construction_client_invoices" type="object"
-                        class="oe_stat_button" icon="fa-pencil-square-o"
+                        class="oe_stat_button" icon="edit_square"
                         invisible="not construction_client_invoice_count"
                         groups="account.group_account_invoice,account.group_account_readonly">
                     <field name="construction_client_invoice_count" widget="statinfo"

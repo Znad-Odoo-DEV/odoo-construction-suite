@@ -1,0 +1,14 @@
+id,name,model_id,group_id/id,operation,domain
+access_construction_progress_period_reader,construction.progress.period reader,construction.progress.period,construction_project.group_project_reader,r,
+access_construction_progress_period_engineer,construction.progress.period engineer,construction.progress.period,construction_project.group_project_engineer,cru,
+access_construction_progress_period_manager,construction.progress.period manager,construction.progress.period,construction_project.group_project_manager,crud,
+rule_construction_progress_period_company,Progress Measurement: own companies,construction.progress.period,,crud,"[('company_id', 'in', company_ids)]"
+access_construction_progress_line_reader,construction.progress.line reader,construction.progress.line,construction_project.group_project_reader,r,
+access_construction_progress_line_engineer,construction.progress.line engineer,construction.progress.line,construction_project.group_project_engineer,crud,
+access_construction_progress_line_manager,construction.progress.line manager,construction.progress.line,construction_project.group_project_manager,crud,
+rule_construction_progress_line_company,Progress Line: own companies,construction.progress.line,,crud,"[('company_id', 'in', company_ids)]"
+access_construction_progress_curve_reader,construction.progress.curve reader,construction.progress.curve,construction_project.group_project_reader,r,
+rule_construction_progress_curve_company,S-Curve: own companies,construction.progress.curve,,crud,"[('company_id', 'in', company_ids)]"
+access_construction_retention_release_invoice,construction.retention.release invoicing,construction.retention.release,account.group_account_invoice,crud,
+access_construction_revenue_accrual_accountant,construction.revenue.accrual accountant,construction.revenue.accrual,account.group_account_user,crud,
+access_construction_revenue_accrual_administrator,construction.revenue.accrual administrator,construction.revenue.accrual,account.group_account_manager,crud,

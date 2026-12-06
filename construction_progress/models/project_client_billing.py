@@ -108,7 +108,7 @@ class ProjectProject(models.Model):
             return figures
         companies = {project.id: project._construction_billing_company()
                      for project in projects}
-        company_set = self.env['res.company'].union(*companies.values())
+        company_set = self.env['res.company'].union(companies.values())
         accounts = (company_set.construction_advance_account_id
                     | company_set.construction_retention_account_id)
         if not accounts:

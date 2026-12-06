@@ -10,7 +10,7 @@
         <field name="arch" type="xml">
             <xpath expr="//div[@name='button_box']" position="inside">
                 <button name="action_open_activities" type="object"
-                        class="oe_stat_button" icon="fa-percent"
+                        class="oe_stat_button" icon="percent"
                         invisible="state != 'baseline'">
                     <div class="o_stat_info">
                         <span class="o_stat_value"><field name="percent_complete"
