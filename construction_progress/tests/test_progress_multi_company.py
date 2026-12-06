@@ -3,11 +3,11 @@ from odoo import Command
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
-from .common import SscProgressCommon
+from .common import ConstructionProgressCommon
 
 
 @tagged('post_install', '-at_install')
-class TestProgressMultiCompany(SscProgressCommon):
+class TestProgressMultiCompany(ConstructionProgressCommon):
 
     @classmethod
     def setUpClass(cls):

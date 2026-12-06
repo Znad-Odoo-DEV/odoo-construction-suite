@@ -3,7 +3,7 @@
 from odoo import api, fields, models
 
 
-class SscRetentionRelease(models.TransientModel):
+class ConstructionRetentionRelease(models.TransientModel):
     _name = 'construction.retention.release'
     _description = "Client Retention Release"
 

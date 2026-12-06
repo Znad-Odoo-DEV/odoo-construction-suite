@@ -57,7 +57,7 @@
                                 </td>
                             </tr>
                             <tr>
-                                <td class="text-start fw-bold">Employer</td>
+                                <td class="text-start fw-bold">Customer</td>
                                 <td class="text-start"
                                     t-out="(project.construction_client_id or project.partner_id).display_name"/>
                             </tr>

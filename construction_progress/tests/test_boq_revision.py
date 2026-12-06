@@ -2,11 +2,11 @@
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
-from .common import SscProgressCommon
+from .common import ConstructionProgressCommon
 
 
 @tagged('post_install', '-at_install')
-class TestBoqRevisionAfterMeasurement(SscProgressCommon):
+class TestBoqRevisionAfterMeasurement(ConstructionProgressCommon):
 
     def test_revision_allowed_while_nothing_is_approved(self):
         self._sheet(self._d(1, 1), self._d(1, 31), [(self.paint, 10.0, self.zone_a)])

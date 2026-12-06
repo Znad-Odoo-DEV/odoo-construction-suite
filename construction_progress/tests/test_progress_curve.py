@@ -2,11 +2,11 @@
 from odoo import Command
 from odoo.tests import tagged
 
-from .common import SscProgressCommon
+from .common import ConstructionProgressCommon
 
 
 @tagged('post_install', '-at_install')
-class TestProgressCurve(SscProgressCommon):
+class TestProgressCurve(ConstructionProgressCommon):
 
     @classmethod
     def setUpClass(cls):
@@ -59,7 +59,7 @@ class TestProgressCurve(SscProgressCommon):
         self._approved(d(2, 1), d(2, 28), [(self.tiles, 10.0, None)])
         # neither a draft nor a submitted sheet has earned anything
         self._sheet(d(3, 1), d(3, 31), [(self.paint, 5.0, self.zone_a)])
-        self._sheet(d(3, 1), d(3, 30), [(self.tiles, 5.0, None)]).action_submit()
+        self._sheet(d(4, 1), d(4, 30), [(self.tiles, 5.0, None)]).action_submit()
         earned = self._curve().filtered(lambda r: r.kind == 'earned')
         self.assertEqual(sorted(earned.mapped('date')), [d(1, 31), d(2, 28)])
         self.assertEqual(sum(earned.mapped('amount')), 400.0)

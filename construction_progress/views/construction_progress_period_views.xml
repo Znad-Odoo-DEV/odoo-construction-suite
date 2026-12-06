@@ -21,6 +21,8 @@
                 <field name="currency_id" column_invisible="True"/>
                 <field name="company_id" groups="base.group_multi_company"
                        optional="hide"/>
+                <field name="is_opening" widget="boolean" string="Opening"
+                       optional="show"/>
                 <field name="state" widget="badge"
                        decoration-success="state == 'approved'"
                        decoration-info="state == 'draft'"
@@ -60,7 +62,7 @@
                             groups="construction_project.group_project_manager"/>
                     <button name="action_create_client_invoice" type="object"
                             string="Create Client Invoice" class="btn-primary"
-                            invisible="state != 'approved' or is_invoiced"
+                            invisible="state != 'approved' or is_invoiced or is_opening"
                             groups="account.group_account_invoice"
                             help="A draft client invoice of this period's work, less the project's retention and advance recovery."/>
                     <field name="state" widget="statusbar"
@@ -123,6 +125,10 @@
                         <group string="The period">
                             <field name="date_from" readonly="state != 'draft'"/>
                             <field name="date_to" readonly="state != 'draft'"/>
+                            <field name="is_opening" readonly="state != 'draft'"/>
+                            <field name="opening_billed_amount"
+                                   readonly="state != 'draft'"
+                                   invisible="not is_opening"/>
                             <field name="approved_by"
                                    invisible="state != 'approved'"/>
                             <field name="approved_on"
@@ -216,6 +222,9 @@
                         domain="[('state', '=', 'submitted')]"/>
                 <filter name="draft" string="Draft"
                         domain="[('state', '=', 'draft')]"/>
+                <separator/>
+                <filter name="opening" string="Opening Measurement"
+                        domain="[('is_opening', '=', True)]"/>
                 <separator/>
                 <filter name="this_period" string="Ends This Month"
                         date="date_to" default_period="month"/>

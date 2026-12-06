@@ -16,7 +16,7 @@ from collections import defaultdict
 from markupsafe import Markup
 
 from odoo import api, fields, models
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import format_date, formatLang
 
 # A status is changed by the buttons, which check who may press them, and by
@@ -26,6 +26,8 @@ from odoo.tools import format_date, formatLang
 _ACTION_KEY = 'construction_progress_period_action'
 _ACTION_TOKEN = secrets.token_hex(16)
 _STATE_FIELDS = frozenset({'state', 'approved_by', 'approved_on'})
+# the opening measurement's own figures, changed on a draft only
+_OPENING_FIELDS = frozenset({'is_opening', 'opening_billed_amount'})
 
 class ConstructionProgressPeriod(models.Model):
     _name = 'construction.progress.period'
@@ -86,6 +88,21 @@ class ConstructionProgressPeriod(models.Model):
         default=lambda self: self.env.company.currency_id,
     )
     note = fields.Html(string="Notes")
+    is_opening = fields.Boolean(
+        string="Opening Measurement", copy=False, tracking=True,
+        help="The work done before client billing started in Odoo, up to the "
+             "end date of this measurement, and billed outside Odoo. It counts "
+             "as earned work, so later certificates show it as previous work, "
+             "but it is never invoiced. A project has one, and it comes "
+             "before every other measurement.",
+    )
+    opening_billed_amount = fields.Monetary(
+        string="Billed Before Odoo", copy=False, tracking=True,
+        currency_field='currency_id',
+        help="The work, before tax, that was billed outside Odoo up to the end "
+             "date of the opening measurement. The month-end revenue accrual "
+             "counts it as billed.",
+    )
 
     line_ids = fields.One2many(
         'construction.progress.line', 'period_id', string="Measured Work", copy=True,
@@ -128,6 +145,77 @@ class ConstructionProgressPeriod(models.Model):
         'CHECK(date_to >= date_from)',
         "A measurement cannot end before it starts.",
     )
+
+    @api.constrains('project_id', 'boq_id', 'date_from', 'date_to', 'state')
+    def _check_no_overlap(self):
+        """Two sheets of one bill never cover the same day: the Previously
+        column and the month-end accrual would count that work twice. A
+        rejected sheet claims nothing, so it is left out."""
+        for period in self:
+            if (period.state == 'rejected' or not period.date_from
+                    or not period.date_to):
+                continue
+            other = self.sudo().search([
+                ('id', '!=', period.id),
+                ('project_id', '=', period.project_id.id),
+                ('boq_id', '=', period.boq_id.id),
+                ('state', '!=', 'rejected'),
+                ('date_from', '<=', period.date_to),
+                ('date_to', '>=', period.date_from),
+            ], order='date_from', limit=1)
+            if other:
+                raise ValidationError(self.env._(
+                    "%(period)s (%(start)s to %(end)s) overlaps %(other)s "
+                    "(%(other_start)s to %(other_end)s) of the same job. "
+                    "Measurements must not share a day.",
+                    period=period.name,
+                    start=format_date(self.env, period.date_from),
+                    end=format_date(self.env, period.date_to),
+                    other=other.name,
+                    other_start=format_date(self.env, other.date_from),
+                    other_end=format_date(self.env, other.date_to)))
+
+    @api.constrains('is_opening', 'project_id', 'date_from', 'date_to', 'state')
+    def _check_opening(self):
+        """One opening measurement per job, and the first of its sheets. A
+        rejected sheet claims nothing, so it is left out."""
+        for period in self:
+            if (period.state == 'rejected' or not period.project_id
+                    or not period.date_from or not period.date_to):
+                continue
+            others = self.sudo().search([
+                ('id', '!=', period.id),
+                ('project_id', '=', period.project_id.id),
+                ('state', '!=', 'rejected'),
+            ])
+            if period.is_opening:
+                second = others.filtered('is_opening')[:1]
+                if second:
+                    raise ValidationError(self.env._(
+                        "%(period)s cannot be the opening measurement: "
+                        "%(other)s of the same job already is. A job has one.",
+                        period=period.name, other=second.name))
+                later = others.filtered(
+                    lambda other: other.date_from <= period.date_to)[:1]
+                if later:
+                    raise ValidationError(self.env._(
+                        "The opening measurement %(period)s must end before "
+                        "every other measurement of the job starts, but "
+                        "%(other)s starts on %(start)s.",
+                        period=period.name, other=later.name,
+                        start=format_date(self.env, later.date_from)))
+            else:
+                opening = others.filtered(
+                    lambda other: other.is_opening
+                    and other.date_to >= period.date_from)[:1]
+                if opening:
+                    raise ValidationError(self.env._(
+                        "%(period)s starts on %(start)s, before the opening "
+                        "measurement %(other)s ends. The opening measurement "
+                        "comes first.",
+                        period=period.name,
+                        start=format_date(self.env, period.date_from),
+                        other=opening.name))
 
     @api.depends('project_id')
     def _compute_company_id(self):
@@ -283,6 +371,13 @@ class ConstructionProgressPeriod(models.Model):
 
     def write(self, vals):
         self._check_state_write([vals])
+        if _OPENING_FIELDS & set(vals):
+            closed = self.filtered(lambda period: period.state != 'draft')
+            if closed:
+                raise UserError(self.env._(
+                    "%s is no longer a draft. Reset it to draft before "
+                    "changing its opening measurement figures.",
+                    ", ".join(closed.mapped('display_name'))))
         if self._LOCKED_FIELDS & set(vals):
             closed = self.filtered(lambda period: period.state != 'draft')
             if closed:

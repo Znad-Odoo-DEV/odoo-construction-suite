@@ -334,6 +334,13 @@ class ProjectProject(models.Model):
                 "the Invoicing settings before releasing the retention of "
                 "%(project)s.",
                 company=company.name, project=self.display_name))
+        completion = self.construction_date_practical_completion
+        if (not completion
+                or completion > fields.Date.context_today(self)):
+            raise UserError(self.env._(
+                "Retention is released from practical completion on: set "
+                "the practical completion date first, and release it on or "
+                "after that day."))
         values = self._construction_client_billing_figures()[self.id]
         left = currency.round(
             values['retention_held'] - values['retention_released'])
@@ -353,6 +360,47 @@ class ProjectProject(models.Model):
                 "Release of retention held on %(project)s: %(amount)s",
                 project=self.display_name,
                 amount=format_amount(self.env, amount, currency)))
+
+    def _construction_close_blockers(self):
+        """What the client side of the job still has open: retention to
+        release, advance to recover, draft client invoices and draft revenue
+        accrual entries. Counted as superuser, as the close-out checks are."""
+        reasons = super()._construction_close_blockers()
+        project = self.sudo()
+        currency = project._construction_billing_company().currency_id
+        values = project._construction_client_billing_figures()[project.id]
+        retention = currency.round(
+            values['retention_held'] - values['retention_released'])
+        if currency.compare_amounts(retention, 0.0) > 0:
+            reasons.append(self.env._(
+                "retention of %s left to release",
+                format_amount(self.env, retention, currency)))
+        advance = currency.round(
+            values['advance_invoiced'] - values['advance_recovered'])
+        if currency.compare_amounts(advance, 0.0) > 0:
+            reasons.append(self.env._(
+                "advance of %s left to recover",
+                format_amount(self.env, advance, currency)))
+        Move = self.env['account.move'].sudo()
+        count = Move.search_count([
+            ('construction_project_id', '=', self.id),
+            ('move_type', '=', 'out_invoice'),
+            ('state', '=', 'draft'),
+        ])
+        if count:
+            reasons.append(self.env._(
+                "%s draft client invoice(s)", count))
+        if project.account_id:
+            lines = self.env['account.move.line'].sudo().search([
+                ('move_id.construction_accrual_role', 'in', ('accrual', 'reversal')),
+                ('move_id.state', '=', 'draft'),
+                ('analytic_distribution', 'in', project.account_id.ids),
+            ])
+            count = len(lines.move_id)
+            if count:
+                reasons.append(self.env._(
+                    "%s draft revenue accrual entry(ies)", count))
+        return reasons
 
     # --- the documents ------------------------------------------------------
 

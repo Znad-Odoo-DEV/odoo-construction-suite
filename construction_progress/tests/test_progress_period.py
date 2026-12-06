@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
 from odoo import Command
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import tagged
 
-from .common import SscProgressCommon
+from .common import ConstructionProgressCommon
 
 
 @tagged('post_install', '-at_install')
-class TestProgressPeriod(SscProgressCommon):
+class TestProgressPeriod(ConstructionProgressCommon):
 
     # --- what was measured before -------------------------------------------
 
@@ -15,10 +15,10 @@ class TestProgressPeriod(SscProgressCommon):
         d = self._d
         self._approved(d(1, 1), d(1, 31), [
             (self.paint, 20.0, self.zone_a), (self.tiles, 10.0, None)])
-        self._approved(d(2, 1), d(2, 28), [
+        self._approved(d(2, 1), d(2, 14), [
             (self.paint, 15.0, self.zone_a), (self.paint, 10.0, self.zone_b)])
         # a draft in between claims nothing
-        self._sheet(d(2, 1), d(2, 20), [(self.paint, 30.0, self.zone_a)])
+        self._sheet(d(2, 15), d(2, 20), [(self.paint, 30.0, self.zone_a)])
         march = self._sheet(d(3, 1), d(3, 31), [(self.paint, 5.0, self.zone_a)])
 
         line = march.line_ids
@@ -87,7 +87,7 @@ class TestProgressPeriod(SscProgressCommon):
         d = self._d
         self._approved(d(1, 1), d(1, 31), [(self.paint, 60.0, self.zone_a)])
         # the project's own manager, though only an engineer by group
-        sheet = self._sheet(d(2, 1), d(2, 28), [(self.paint, 10.0, self.zone_a)],
+        sheet = self._sheet(d(2, 1), d(2, 10), [(self.paint, 10.0, self.zone_a)],
                             user=self.lead)
         self.assertTrue(sheet.is_over_measured)
         sheet.action_submit()
@@ -97,12 +97,12 @@ class TestProgressPeriod(SscProgressCommon):
         self.assertTrue(trace, "the submission past the bill is on the record")
         self.assertIn("Zone A", trace.body)
         # a project / commercial manager too
-        other = self._sheet(d(2, 1), d(2, 27), [(self.paint, 1.0, self.zone_a)],
+        other = self._sheet(d(2, 11), d(2, 20), [(self.paint, 1.0, self.zone_a)],
                             user=self.manager)
         other.action_submit()
         self.assertEqual(other.state, 'submitted')
         # a site engineer still cannot
-        third = self._sheet(d(2, 1), d(2, 26), [(self.paint, 1.0, self.zone_a)])
+        third = self._sheet(d(2, 21), d(2, 26), [(self.paint, 1.0, self.zone_a)])
         with self.assertRaises(UserError):
             third.action_submit()
 
@@ -239,3 +239,53 @@ class TestProgressPeriod(SscProgressCommon):
              (self.tiles, self.env['construction.project.zone'])})
         sheet.action_generate_lines()
         self.assertEqual(len(sheet.line_ids), 3, "items already there are left alone")
+
+    # --- sheets never share a day -------------------------------------------
+
+    def test_overlapping_sheet_is_refused_on_create(self):
+        d = self._d
+        first = self._sheet(d(5, 1), d(5, 31), [(self.paint, 1.0, self.zone_a)])
+        for start, end in ((d(5, 31), d(6, 15)), (d(4, 20), d(5, 1)),
+                           (d(5, 10), d(5, 20)), (d(4, 1), d(6, 30))):
+            with self.assertRaises(ValidationError) as caught:
+                self._sheet(start, end, [(self.paint, 1.0, self.zone_a)])
+            self.assertIn(first.name, str(caught.exception))
+            self.assertIn("overlaps", str(caught.exception))
+
+    def test_overlapping_sheet_is_refused_on_write(self):
+        d = self._d
+        self._sheet(d(5, 1), d(5, 31), [(self.paint, 1.0, self.zone_a)])
+        june = self._sheet(d(6, 1), d(6, 30), [(self.paint, 1.0, self.zone_a)])
+        with self.assertRaises(ValidationError):
+            june.write({'date_from': d(5, 31)})
+        with self.assertRaises(ValidationError):
+            june.write({'date_from': d(4, 1), 'date_to': d(6, 5)})
+        june.write({'date_from': d(6, 2)})
+        self.assertEqual(june.date_from, d(6, 2))
+
+    def test_sheets_that_only_touch_are_allowed(self):
+        d = self._d
+        self._sheet(d(5, 1), d(5, 31), [(self.paint, 1.0, self.zone_a)])
+        june = self._sheet(d(6, 1), d(6, 30), [(self.paint, 1.0, self.zone_a)])
+        self._sheet(d(4, 1), d(4, 30), [(self.paint, 1.0, self.zone_a)])
+        self.assertTrue(june.id)
+
+    def test_overlap_with_a_rejected_sheet_is_allowed(self):
+        d = self._d
+        old = self._sheet(d(5, 1), d(5, 31), [(self.paint, 1.0, self.zone_a)])
+        old.action_submit()
+        old.with_user(self.manager).action_reject()
+        self.assertEqual(old.state, 'rejected')
+        again = self._sheet(d(5, 10), d(5, 20), [(self.paint, 1.0, self.zone_a)])
+        self.assertTrue(again.id)
+        # a sheet that comes back to a draft is checked again
+        with self.assertRaises(ValidationError):
+            old.with_user(self.manager).action_reset_to_draft()
+
+    def test_overlap_in_another_project_is_allowed(self):
+        d = self._d
+        self._sheet(d(5, 1), d(5, 31), [(self.paint, 1.0, self.zone_a)])
+        other, _boq = self._make_job(self.company, "Harbour Depot", self.lead)
+        sheet = self.env['construction.progress.period'].with_user(self.engineer).create({
+            'project_id': other.id, 'date_from': d(5, 10), 'date_to': d(5, 20)})
+        self.assertTrue(sheet.id)

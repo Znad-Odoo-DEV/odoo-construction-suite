@@ -9,7 +9,7 @@ from odoo import api, models
 from odoo.exceptions import UserError
 
 
-class ReportSscProgressIpc(models.AbstractModel):
+class ReportConstructionProgressIpc(models.AbstractModel):
     _name = 'report.construction_progress.report_ipc'
     _description = "Interim Payment Certificate"
 

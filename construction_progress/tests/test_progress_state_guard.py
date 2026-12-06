@@ -2,11 +2,11 @@
 from odoo.exceptions import AccessError
 from odoo.tests import tagged
 
-from .common import SscProgressCommon
+from .common import ConstructionProgressCommon
 
 
 @tagged('post_install', '-at_install')
-class TestProgressStateGuard(SscProgressCommon):
+class TestProgressStateGuard(ConstructionProgressCommon):
     """The status is moved by the buttons, whoever has write on the sheet."""
 
     def _draft(self):

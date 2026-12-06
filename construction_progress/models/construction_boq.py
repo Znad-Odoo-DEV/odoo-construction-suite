@@ -2,7 +2,7 @@
 from odoo import models
 
 
-class SscBoq(models.Model):
+class ConstructionBoq(models.Model):
     _inherit = 'construction.boq'
 
     def _construction_revision_blockers(self):

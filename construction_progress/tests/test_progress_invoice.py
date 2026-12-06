@@ -2,11 +2,11 @@
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import tagged
 
-from .common import SscInvoiceCommon
+from .common import ConstructionInvoiceCommon
 
 
 @tagged('post_install', '-at_install')
-class TestProgressInvoice(SscInvoiceCommon):
+class TestProgressInvoice(ConstructionInvoiceCommon):
     """The client invoice of an approved measurement: 400 of work, 10 %
     retention, 5 % advance recovery of a 200 advance invoiced and posted."""
 
@@ -208,8 +208,9 @@ class TestProgressInvoice(SscInvoiceCommon):
         submitted = self._sheet(self._d(3, 1), self._d(3, 31),
                                 [(self.paint, 5.0, self.zone_b)])
         submitted.action_submit()
-        # the commercial manager raises the selling rate of the paint
-        self.paint.with_user(self.manager).write({'unit_price': 12.0})
+        # the selling rate of the paint is raised by a data fix (an approved
+        # bill is not re-priced by hand any more)
+        self.paint.with_context(install_mode=True).write({'unit_price': 12.0})
         # the approved and the submitted sheets keep the rate they claimed
         paint_line = january.line_ids.filtered(lambda l: l.boq_line_id == self.paint)
         self.assertAlmostEqual(paint_line.unit_price, 10.0)

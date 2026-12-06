@@ -30,8 +30,6 @@
                        placeholder="The construction projects to accrue"/>
                 <separator string="Work Done Against Work Billed"/>
                 <field name="summary_html" nolabel="1" readonly="1"/>
-                <separator string="Expected Loss"/>
-                <field name="loss_html" nolabel="1" readonly="1"/>
                 <footer>
                     <button name="action_create_entries" type="object"
                             string="Create Draft Entries" class="btn-primary"

@@ -27,7 +27,7 @@ from odoo import models
 from odoo.tools import format_date, formatLang
 
 
-class SscProgressPeriod(models.Model):
+class ConstructionProgressPeriod(models.Model):
     _inherit = 'construction.progress.period'
 
     def _construction_ipc_totals(self, amounts, taxes, partner):

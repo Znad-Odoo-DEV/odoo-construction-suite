@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 09:11+0000\n"
-"PO-Revision-Date: 2026-11-29 09:11+0000\n"
+"POT-Creation-Date: 2026-12-06 11:16+0000\n"
+"PO-Revision-Date: 2026-12-06 11:16+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -57,6 +57,30 @@ msgstr ""
 #. odoo-python
 #: code:addons/construction_progress/models/construction_progress_period.py:0
 msgid "%(name)s (No. %(number)s to %(date)s)"
+msgstr ""
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_period.py:0
+msgid ""
+"%(period)s (%(start)s to %(end)s) overlaps %(other)s (%(other_start)s to "
+"%(other_end)s) of the same job. Measurements must not share a day."
+msgstr ""
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_period.py:0
+msgid ""
+"%(period)s cannot be the opening measurement: %(other)s of the same job "
+"already is. A job has one."
+msgstr ""
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_period.py:0
+msgid ""
+"%(period)s starts on %(start)s, before the opening measurement %(other)s "
+"ends. The opening measurement comes first."
 msgstr ""
 
 #. module: construction_progress
@@ -139,6 +163,18 @@ msgstr ""
 
 #. module: construction_progress
 #. odoo-python
+#: code:addons/construction_progress/models/project_client_billing.py:0
+msgid "%s draft client invoice(s)"
+msgstr ""
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/project_client_billing.py:0
+msgid "%s draft revenue accrual entry(ies)"
+msgstr ""
+
+#. module: construction_progress
+#. odoo-python
 #: code:addons/construction_progress/models/construction_progress_invoice.py:0
 msgid ""
 "%s has a client invoice. Cancel the invoice, or reverse it with a credit "
@@ -196,6 +232,14 @@ msgstr ""
 #. module: construction_progress
 #. odoo-python
 #: code:addons/construction_progress/models/construction_progress_period.py:0
+msgid ""
+"%s is no longer a draft. Reset it to draft before changing its opening "
+"measurement figures."
+msgstr ""
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_period.py:0
 msgid "%s is not a draft."
 msgstr ""
 
@@ -204,6 +248,14 @@ msgstr ""
 #: code:addons/construction_progress/models/construction_progress_invoice.py:0
 msgid ""
 "%s is not approved. Only an approved measurement is invoiced to the client."
+msgstr ""
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_invoice.py:0
+msgid ""
+"%s is the opening measurement: its work was billed outside Odoo and is never"
+" invoiced here."
 msgstr ""
 
 #. module: construction_progress
@@ -588,17 +640,14 @@ msgid "Bill of Quantities"
 msgstr ""
 
 #. module: construction_progress
-#: model:ir.model.fields,field_description:construction_progress.field_account_bank_statement_line__construction_project_id
-#: model:ir.model.fields,field_description:construction_progress.field_account_move__construction_project_id
-msgid "Billed Project"
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__opening_billed_amount
+msgid "Billed Before Odoo"
 msgstr ""
 
 #. module: construction_progress
-#. odoo-python
-#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
-msgid ""
-"Book a provision for foreseeable losses (IAS 37) for each project below: the"
-" whole expected loss, at once. It is not posted here."
+#: model:ir.model.fields,field_description:construction_progress.field_account_bank_statement_line__construction_project_id
+#: model:ir.model.fields,field_description:construction_progress.field_account_move__construction_project_id
+msgid "Billed Project"
 msgstr ""
 
 #. module: construction_progress
@@ -742,12 +791,6 @@ msgid "Contract Qty"
 msgstr ""
 
 #. module: construction_progress
-#. odoo-python
-#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
-msgid "Contract Value"
-msgstr ""
-
-#. module: construction_progress
 #: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
 msgid "Contract Value (Bill of Quantities)"
 msgstr ""
@@ -832,6 +875,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:construction_progress.field_construction_progress_curve__kind
 #: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_curve_search
 msgid "Curve"
+msgstr ""
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
+msgid "Customer"
 msgstr ""
 
 #. module: construction_progress
@@ -931,19 +979,8 @@ msgid "Earned to Date"
 msgstr ""
 
 #. module: construction_progress
-#: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
-msgid "Employer"
-msgstr ""
-
-#. module: construction_progress
 #: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_search
 msgid "Ends This Month"
-msgstr ""
-
-#. module: construction_progress
-#. odoo-python
-#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
-msgid "Estimate at Completion"
 msgstr ""
 
 #. module: construction_progress
@@ -951,14 +988,6 @@ msgstr ""
 msgid ""
 "Everything claimed of the bill item to date, every zone together, this "
 "measurement included."
-msgstr ""
-
-#. module: construction_progress
-#. odoo-python
-#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
-#: model:ir.model.fields,field_description:construction_progress.field_construction_revenue_accrual__loss_html
-#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_revenue_accrual_form
-msgid "Expected Loss"
 msgstr ""
 
 #. module: construction_progress
@@ -1273,20 +1302,6 @@ msgid "Next Activity Type"
 msgstr ""
 
 #. module: construction_progress
-#. odoo-python
-#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
-msgid ""
-"No estimate at completion yet (no cost performance index, or no budget you "
-"can read): %s."
-msgstr ""
-
-#. module: construction_progress
-#. odoo-python
-#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
-msgid "No project chosen is expected to cost more than its contract value."
-msgstr ""
-
-#. module: construction_progress
 #: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_list
 msgid "No."
 msgstr ""
@@ -1410,6 +1425,17 @@ msgstr ""
 #: code:addons/construction_progress/models/project_client_billing.py:0
 msgid ""
 "Only an invoicing user who can read the job raises its client invoices."
+msgstr ""
+
+#. module: construction_progress
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_list
+msgid "Opening"
+msgstr ""
+
+#. module: construction_progress
+#: model:ir.model.fields,field_description:construction_progress.field_construction_progress_period__is_opening
+#: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_search
+msgid "Opening Measurement"
 msgstr ""
 
 #. module: construction_progress
@@ -1637,6 +1663,14 @@ msgid ""
 msgstr ""
 
 #. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/project_client_billing.py:0
+msgid ""
+"Retention is released from practical completion on: set the practical "
+"completion date first, and release it on or after that day."
+msgstr ""
+
+#. module: construction_progress
 #: model:ir.model.fields.selection,name:construction_progress.selection__account_move__construction_accrual_role__accrual
 msgid "Revenue Accrual"
 msgstr ""
@@ -1796,14 +1830,6 @@ msgstr ""
 #. module: construction_progress
 #: model_terms:ir.ui.view,arch_db:construction_progress.report_ipc_document
 msgid "Tax Invoice"
-msgstr ""
-
-#. module: construction_progress
-#. odoo-python
-#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
-msgid ""
-"The Progress and Planning dashboard is not installed: there is no estimate "
-"at completion to check."
 msgstr ""
 
 #. module: construction_progress
@@ -1977,6 +2003,14 @@ msgid ""
 msgstr ""
 
 #. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/construction_progress_period.py:0
+msgid ""
+"The opening measurement %(period)s must end before every other measurement "
+"of the job starts, but %(other)s starts on %(start)s."
+msgstr ""
+
+#. module: construction_progress
 #: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_period_form
 msgid "The period"
 msgstr ""
@@ -2067,6 +2101,22 @@ msgstr ""
 msgid ""
 "The status of a measurement is changed with its buttons, not by writing on "
 "it."
+msgstr ""
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_progress_period__is_opening
+msgid ""
+"The work done before client billing started in Odoo, up to the end date of "
+"this measurement, and billed outside Odoo. It counts as earned work, so "
+"later certificates show it as previous work, but it is never invoiced. A "
+"project has one, and it comes before every other measurement."
+msgstr ""
+
+#. module: construction_progress
+#: model:ir.model.fields,help:construction_progress.field_construction_progress_period__opening_billed_amount
+msgid ""
+"The work, before tax, that was billed outside Odoo up to the end date of the"
+" opening measurement. The month-end revenue accrual counts it as billed."
 msgstr ""
 
 #. module: construction_progress
@@ -2339,14 +2389,6 @@ msgid "You cannot accrue the revenue of %s."
 msgstr ""
 
 #. module: construction_progress
-#. odoo-python
-#: code:addons/construction_progress/wizard/construction_revenue_accrual.py:0
-msgid ""
-"You cannot read the Progress and Planning dashboard, so the estimate at "
-"completion of the projects cannot be checked here."
-msgstr ""
-
-#. module: construction_progress
 #: model:ir.model.fields,field_description:construction_progress.field_construction_progress_line__zone_id
 #: model_terms:ir.ui.view,arch_db:construction_progress.view_construction_progress_line_search
 msgid "Zone"
@@ -2354,8 +2396,20 @@ msgstr ""
 
 #. module: construction_progress
 #. odoo-python
+#: code:addons/construction_progress/models/project_client_billing.py:0
+msgid "advance of %s left to recover"
+msgstr ""
+
+#. module: construction_progress
+#. odoo-python
 #: code:addons/construction_progress/models/construction_boq.py:0
 msgid "its project has approved measurements"
+msgstr ""
+
+#. module: construction_progress
+#. odoo-python
+#: code:addons/construction_progress/models/project_client_billing.py:0
+msgid "retention of %s left to release"
 msgstr ""
 
 #. module: construction_progress

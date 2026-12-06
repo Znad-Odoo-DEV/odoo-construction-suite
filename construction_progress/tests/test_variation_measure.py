@@ -2,11 +2,11 @@
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
-from .common import SscProgressCommon
+from .common import ConstructionProgressCommon
 
 
 @tagged('post_install', '-at_install')
-class TestVariationMeasuredOnceApproved(SscProgressCommon):
+class TestVariationMeasuredOnceApproved(ConstructionProgressCommon):
     """Owner's rule: a Variation item is measured only once its Variation
     Order is approved."""
 

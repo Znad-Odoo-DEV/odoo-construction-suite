@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-from datetime import date
+from datetime import date, timedelta
 
-from odoo import Command
+from odoo import Command, fields
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.tests.common import TransactionCase
 
 
-class SscProgressCommon(TransactionCase):
+class ConstructionProgressCommon(TransactionCase):
     """One construction job: a bill of two items, one of them split over two
     zones, and the people who measure, lead and approve it."""
 
@@ -106,7 +106,7 @@ class SscProgressCommon(TransactionCase):
         return date(year, month, day)
 
 
-class SscInvoiceCommon(SscProgressCommon, AccountTestInvoicingCommon):
+class ConstructionInvoiceCommon(ConstructionProgressCommon, AccountTestInvoicingCommon):
     """The job billed to its employer: 10 % retention, 5 % advance recovery
     and a contract advance of 10 % of its 2,000 bill, invoiced by an
     accountant who can read the job."""
@@ -135,6 +135,9 @@ class SscInvoiceCommon(SscProgressCommon, AccountTestInvoicingCommon):
             'construction_retention_percent': 10.0,
             'construction_advance_recovery_percent': 5.0,
             'construction_advance_percent': 10.0,
+            # retention is released from practical completion
+            'construction_date_practical_completion': (
+                fields.Date.context_today(cls.project) - timedelta(days=30)),
         })
         cls.accountant = cls._user(
             'prog_accountant', 'construction_project.group_project_reader',

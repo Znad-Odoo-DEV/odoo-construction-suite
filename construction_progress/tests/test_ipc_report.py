@@ -3,14 +3,14 @@ from odoo import Command
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
-from .common import SscInvoiceCommon
+from .common import ConstructionInvoiceCommon
 
 REPORT = 'construction_progress.action_report_ipc'
 SUMMARY = ('work', 'retention', 'recovery', 'net')
 
 
 @tagged('post_install', '-at_install')
-class TestIpcReport(SscInvoiceCommon):
+class TestIpcReport(ConstructionInvoiceCommon):
     """The printed Interim Payment Certificate: 400 of work in January, 10 %
     retention, 5 % advance recovery of a 200 advance invoiced and posted."""
 
@@ -62,6 +62,9 @@ class TestIpcReport(SscInvoiceCommon):
         html = self._html(period)
         self.assertIn(period.name, html)
         self.assertIn(self.employer.name, html)
+        # the party billed is printed as Odoo calls it: the Customer
+        self.assertIn('Customer', html)
+        self.assertNotIn('Employer', html)
         self.assertIn('Interim Payment Certificate', html)
         self.assertIn('{:,.2f}'.format(move.amount_total), html)
         self.assertIn(move.name, html)
@@ -205,3 +208,5 @@ class TestIpcReport(SscInvoiceCommon):
         self.assertIn('dir="rtl"', html)
         self.assertIn('مستخلص الدفعة المرحلية', html)
         self.assertIn('أعدّه', html)
+        self.assertIn('العميل', html)
+        self.assertNotIn('صاحب العمل', html)

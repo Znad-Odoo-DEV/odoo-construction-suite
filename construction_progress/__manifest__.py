@@ -24,12 +24,17 @@ A quantity, measured against a priced item, in a named zone, between two dates.
 * The Interim Payment Certificate prints from a submitted or approved
   measurement on the company's letterhead, in English or Arabic.
 * Month-end revenue accrual (IFRS 15): work done against work billed, per job,
-  as a draft entry and its reversal, with the jobs heading for a loss (IAS 37).
+  as a draft entry and its reversal.
+* The opening measurement: a job billed outside Odoo before its client
+  invoicing started here begins with one Opening Measurement, the quantities
+  done up to a cut-off date and the work billed outside Odoo up to that date.
+  It counts as earned and previous work but is never invoiced, and the
+  month-end accrual counts its amount as billed.
 """,
     'author': 'Znad-Odoo-DEV',
     'website': 'https://github.com/Znad-Odoo-DEV/odoo-construction-suite',
     'category': 'Services/Project',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'license': 'LGPL-3',
     'depends': ['construction_planning', 'account', 'mail'],
     'data': [

@@ -9,7 +9,9 @@ when a certificate is raised and posted. At a month end the two seldom agree:
                             date, at the rates each of them froze
     work billed to date     the work lines (income) of the job's posted
                             interim certificates dated on or before the date,
-                            less the posted credit notes that reverse them
+                            less the posted credit notes that reverse them,
+                            plus what the job's approved opening measurement
+                            says was billed outside Odoo
 
     done more than billed   a contract asset:     Dr Contract Asset, Cr Revenue
     billed more than done   a contract liability: Dr Revenue, Cr Contract
@@ -26,13 +28,13 @@ its end from the whole job, so nothing is carried forward by hand. Nothing is
 posted here; the accountant reviews both and posts them. One live accrual per
 company and month end: a second is refused until the first is cancelled.
 
+The opening measurement is the work done before client billing started in
+Odoo. It counts as work done like any approved measurement, and the figure
+typed on it, Billed Before Odoo, counts as billed from its end date, so the
+contract asset or liability is only the real difference.
+
 Billed is read on the entries' accounting date, the date the revenue stands in
 the ledger at, which is the invoice date unless a lock date moved it.
-
-Beside it, read-only, the expected loss: where the Progress and Planning
-dashboard is installed, a job whose estimate at completion exceeds its contract
-value is onerous, and the whole loss is provided for at once (IAS 37). The
-accountant books that provision himself; nothing of it is posted here.
 """
 from datetime import timedelta
 
@@ -47,7 +49,7 @@ ACCRUAL_GROUPS = ('account.group_account_user', 'account.group_account_manager')
 INCOME_TYPES = ('income', 'income_other')
 
 
-class SscRevenueAccrual(models.TransientModel):
+class ConstructionRevenueAccrual(models.TransientModel):
     _name = 'construction.revenue.accrual'
     _description = "Month-end Revenue Accrual"
     _check_company_auto = True
@@ -90,9 +92,6 @@ class SscRevenueAccrual(models.TransientModel):
     summary_html = fields.Html(
         string="Work Done Against Work Billed", sanitize=False,
         compute='_compute_summary_html',
-    )
-    loss_html = fields.Html(
-        string="Expected Loss", sanitize=False, compute='_compute_loss_html',
     )
 
     # --- who and which jobs --------------------------------------------------
@@ -173,6 +172,20 @@ class SscRevenueAccrual(models.TransientModel):
                  ('date', '<=', day)],
                 ['move_id.construction_project_id'], ['balance:sum']):
             figures[project.id]['billed'] -= balance
+        # what was billed outside Odoo before the certificates began: the
+        # opening measurement's figure, once its date has come
+        for project, sheet_currency, amount in self.env[
+                'construction.progress.period'].sudo()._read_group(
+                [('project_id', 'in', projects.ids),
+                 ('company_id', '=', company.id),
+                 ('state', '=', 'approved'),
+                 ('is_opening', '=', True),
+                 ('date_to', '<=', day)],
+                ['project_id', 'currency_id'],
+                ['opening_billed_amount:sum']):
+            if sheet_currency != currency:
+                amount = sheet_currency._convert(amount, currency, company, day)
+            figures[project.id]['billed'] += amount
         for values in figures.values():
             values['earned'] = currency.round(values['earned'])
             values['billed'] = currency.round(values['billed'])
@@ -221,94 +234,6 @@ class SscRevenueAccrual(models.TransientModel):
                 '<table class="table table-sm o_construction_accrual_summary">'
                 '<thead><tr>%s</tr></thead><tbody>%s</tbody></table>') % (
                 head, body)
-
-    # --- the expected loss, read only -------------------------------------------
-
-    def _construction_expected_losses(self):
-        """The jobs of the run expected to cost more than their contract.
-
-        Returns (losses, unknown): a dict for each loss-making job (its
-        estimate at completion, its contract value, the loss) and the jobs
-        with no estimate yet; None when no dashboard is installed, False when
-        the user may not read it. The dashboard is not a dependency, so it is
-        asked only when it is there.
-        """
-        self.ensure_one()
-        if 'construction.project.dashboard' not in self.env:
-            return None
-        dashboard = self.env['construction.project.dashboard']
-        currency = self.currency_id
-        losses, unknown = [], self.env['project.project']
-        for project in self.project_ids._origin:
-            try:
-                kpis = dashboard.get_dashboard_data(
-                    project_ids=project.ids, date_to=self.date)['kpis']
-            except AccessError:
-                return False
-            eac = kpis.get('eac')
-            contract = project.construction_boq_amount or project.construction_contract_value
-            if eac is None or not contract:
-                unknown |= project
-                continue
-            loss = currency.round(eac - contract)
-            if currency.compare_amounts(loss, 0.0) > 0:
-                losses.append({'project': project, 'eac': eac,
-                               'contract': contract, 'loss': loss})
-        return losses, unknown
-
-    @api.depends('date', 'project_ids')
-    def _compute_loss_html(self):
-        for wizard in self:
-            wizard.loss_html = wizard._construction_expected_loss_html()
-
-    def _construction_expected_loss_html(self):
-        self.ensure_one()
-        _ = self.env._
-        if not self.project_ids:
-            return Markup('')
-        note = Markup('<p class="text-muted mb-0">%s</p>')
-        result = self._construction_expected_losses()
-        if result is None:
-            return note % _(
-                "The Progress and Planning dashboard is not installed: there "
-                "is no estimate at completion to check.")
-        if result is False:
-            return note % _(
-                "You cannot read the Progress and Planning dashboard, so the "
-                "estimate at completion of the projects cannot be checked "
-                "here.")
-        losses, unknown = result
-        html = Markup('')
-        if losses:
-            rows = Markup('').join(
-                Markup('<tr><td class="text-start">%s</td>'
-                       '<td class="text-end">%s</td><td class="text-end">%s</td>'
-                       '<td class="text-end fw-bold">%s</td></tr>') % (
-                    loss['project'].display_name, self._construction_money(loss['eac']),
-                    self._construction_money(loss['contract']),
-                    self._construction_money(loss['loss']))
-                for loss in losses)
-            html += Markup(
-                '<div class="alert alert-warning mb-2" role="alert">%s</div>'
-                '<table class="table table-sm o_construction_expected_loss"><thead><tr>'
-                '<th class="text-start">%s</th><th class="text-end">%s</th>'
-                '<th class="text-end">%s</th><th class="text-end">%s</th>'
-                '</tr></thead><tbody>%s</tbody></table>') % (
-                _("Book a provision for foreseeable losses (IAS 37) for each "
-                  "project below: the whole expected loss, at once. It is not "
-                  "posted here."),
-                _("Project"), _("Estimate at Completion"), _("Contract Value"),
-                _("Expected Loss"), rows)
-        elif not unknown:
-            html += note % _(
-                "No project chosen is expected to cost more than its contract "
-                "value.")
-        if unknown:
-            html += note % _(
-                "No estimate at completion yet (no cost performance index, or "
-                "no budget you can read): %s.",
-                ", ".join(unknown.mapped('display_name')))
-        return html
 
     # --- the entries ----------------------------------------------------------
 

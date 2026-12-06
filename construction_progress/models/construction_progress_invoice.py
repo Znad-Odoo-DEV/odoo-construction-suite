@@ -42,7 +42,7 @@ def _percent(value):
     return '%g' % value
 
 
-class SscProgressPeriod(models.Model):
+class ConstructionProgressPeriod(models.Model):
     _inherit = 'construction.progress.period'
 
     invoice_ids = fields.One2many(
@@ -229,6 +229,11 @@ class SscProgressPeriod(models.Model):
                        "from a measurement."))
         moves = self.env['account.move']
         for period in self:
+            if period.is_opening:
+                raise UserError(self.env._(
+                    "%s is the opening measurement: its work was billed "
+                    "outside Odoo and is never invoiced here.",
+                    period.display_name))
             if period.state != 'approved':
                 raise UserError(self.env._(
                     "%s is not approved. Only an approved measurement is "

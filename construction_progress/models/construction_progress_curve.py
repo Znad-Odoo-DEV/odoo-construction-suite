@@ -22,7 +22,7 @@ from odoo import fields, models
 from odoo.tools import SQL
 
 
-class SscProgressCurve(models.Model):
+class ConstructionProgressCurve(models.Model):
     _name = 'construction.progress.curve'
     _description = "S-Curve"
     _auto = False

@@ -1,16 +1,15 @@
 # -*- coding: utf-8 -*-
 from datetime import date, timedelta
-from unittest.mock import patch
 
 from odoo import Command, fields
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import Form, tagged
 
-from .common import SscInvoiceCommon
+from .common import ConstructionInvoiceCommon
 
 
 @tagged('post_install', '-at_install')
-class TestRevenueAccrual(SscInvoiceCommon):
+class TestRevenueAccrual(ConstructionInvoiceCommon):
     """The month-end revenue accrual of the job: 400 of work approved in
     January, against what its certificates billed and posted."""
 
@@ -251,29 +250,3 @@ class TestRevenueAccrual(SscInvoiceCommon):
         wizard.date = self._d(1, 31)
         wizard.project_ids.add(self.project)
         self.assertIn('Contract asset', wizard.summary_html)
-
-    # --- the expected loss, shown and never posted ----------------------------
-
-    def test_the_expected_loss_is_shown_not_posted(self):
-        if 'construction.project.dashboard' not in self.env:
-            self.skipTest("the Progress and Planning dashboard is not installed")
-        self._period()
-        moves = self.env['account.move'].search_count([])
-        Dashboard = type(self.env['construction.project.dashboard'])
-
-        def forecast(eac):
-            return lambda self, project_ids=False, date_from=False, date_to=False: {
-                'kpis': {'eac': eac}}
-
-        with patch.object(Dashboard, 'get_dashboard_data', forecast(2500.0)):
-            html = self._wizard().loss_html
-        self.assertIn('IAS 37', html)
-        self.assertIn('500.00', html)
-        with patch.object(Dashboard, 'get_dashboard_data', forecast(1800.0)):
-            html = self._wizard().loss_html
-        self.assertNotIn('IAS 37', html)
-        with patch.object(Dashboard, 'get_dashboard_data', forecast(None)):
-            self.assertIn(self.project.name, self._wizard().loss_html)
-        # the bookkeeper may not read the dashboard itself: it says so
-        self.assertIn('cannot read', self._wizard().loss_html)
-        self.assertEqual(self.env['account.move'].search_count([]), moves)

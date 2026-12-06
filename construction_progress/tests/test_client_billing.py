@@ -3,11 +3,11 @@ from odoo import Command
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import tagged
 
-from .common import SscInvoiceCommon
+from .common import ConstructionInvoiceCommon
 
 
 @tagged('post_install', '-at_install')
-class TestClientBilling(SscInvoiceCommon):
+class TestClientBilling(ConstructionInvoiceCommon):
     """The advance invoice, its recovery capped by what was invoiced, credit
     notes that clear a certificate, and the release of the retention."""
 
