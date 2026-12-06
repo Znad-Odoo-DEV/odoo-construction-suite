@@ -30,7 +30,7 @@
                             invisible="active"/>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_open_children" type="object"
-                                class="oe_stat_button" icon="fa-sitemap"
+                                class="oe_stat_button" icon="account_tree"
                                 invisible="child_count == 0">
                             <field name="child_count" widget="statinfo" string="Inside"/>
                         </button>

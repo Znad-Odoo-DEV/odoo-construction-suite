@@ -1,0 +1,10 @@
+id,name,model_id,group_id/id,operation,domain
+access_construction_project_zone_reader,construction.project.zone reader,construction.project.zone,group_project_reader,r,
+access_construction_project_zone_engineer,construction.project.zone engineer,construction.project.zone,group_project_engineer,cru,
+access_construction_project_zone_manager,construction.project.zone manager,construction.project.zone,group_project_manager,crud,
+rule_construction_project_zone_company,Project Zone: own companies,construction.project.zone,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_construction_project_close_wizard_manager,construction.project.close.wizard manager,construction.project.close.wizard,group_project_manager,crud,
+access_construction_work_type_reader,construction.work.type reader,construction.work.type,group_project_reader,r,
+access_construction_work_type_engineer,construction.work.type engineer,construction.work.type,group_project_engineer,r,
+access_construction_work_type_manager,construction.work.type manager,construction.work.type,group_project_manager,crud,
+access_construction_work_type_all,construction.work.type read for all,construction.work.type,base.group_user,r,

@@ -16,7 +16,7 @@
 
             <xpath expr="//div[@name='button_box']" position="inside">
                 <button name="action_open_zones" type="object"
-                        class="oe_stat_button" icon="fa-building-o"
+                        class="oe_stat_button" icon="business"
                         invisible="not is_construction"
                         groups="construction_project.group_project_reader">
                     <field name="construction_zone_count" widget="statinfo" string="Zones"/>
@@ -101,12 +101,12 @@
                             <div colspan="2" class="mt-2"
                                  groups="construction_project.group_project_manager">
                                 <button name="action_construction_close_button" type="object"
-                                        string="Close Project" icon="fa-lock"
+                                        string="Close Project" icon="lock"
                                         class="btn-secondary"
                                         invisible="construction_date_closed or not id"
                                         confirm="Close this project? When something is still open on the job you are asked for a reason first."/>
                                 <button name="action_construction_reopen" type="object"
-                                        string="Reopen" icon="fa-unlock"
+                                        string="Reopen" icon="lock_open"
                                         class="btn-link"
                                         invisible="not construction_date_closed"/>
                             </div>
