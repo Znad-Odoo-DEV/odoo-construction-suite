@@ -11,11 +11,11 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests import Form, new_test_user, tagged
 from odoo.tools.safe_eval import safe_eval
 
-from .common import SscStoreCase
+from .common import ConstructionStoreCase
 
 
 @tagged('post_install', '-at_install', 'construction_store')
-class TestConsumptionApproval(SscStoreCase):
+class TestConsumptionApproval(ConstructionStoreCase):
 
     @classmethod
     def setUpClass(cls):

@@ -142,7 +142,7 @@
                                     <header class="o_construction_panel_head">
                                         <div>
                                             <h2 class="o_construction_panel_title">S-Curve</h2>
-                                            <div class="o_construction_panel_sub">Planned value, earned value and actual cost, cumulative, last 12 months. Labour is the payroll booked on the project, draft or posted; months with no payroll entry yet are estimated from timesheets.</div>
+                                            <div class="o_construction_panel_sub">Planned value, earned value and actual cost, cumulative, last 12 months. Labour is what the timesheets cost.</div>
                                         </div>
                                     </header>
                                     <DashboardChart t-if="hasSCurve"
@@ -198,10 +198,6 @@
                                                     height="300"
                                                     label.translate="Monthly cost"/>
                                     <t t-else="" t-call="construction_store.ProjectDashboard.NoData"/>
-                                    <div t-if="hasMonthlyCost and hasEstimatedLabour" class="o_construction_panel_note">
-                                        <span class="o_construction_hatch_swatch" aria-hidden="true"/>
-                                        Hatched labour: estimated from timesheets, no payroll entry yet
-                                    </div>
                                 </section>
                             </div>
                             <div class="col-12 col-xl-4">
@@ -267,6 +263,13 @@
                                 <t t-call="construction_store.ProjectDashboard.OverBudget"/>
                             </div>
                         </div>
+
+                        <div t-if="data.subcontracts.length" class="row g-3 o_construction_row">
+                            <div class="col-12">
+                                <t t-call="construction_store.ProjectDashboard.Subcontracts"/>
+                            </div>
+                        </div>
+
                     </t>
                 </div>
             </Layout>
@@ -387,6 +390,50 @@
             <div t-else="" class="o_construction_alerts_clear">
                 <i class="fa fa-check-circle" aria-hidden="true"/>
                 <span>No BOQ item is over its budget</span>
+            </div>
+        </section>
+    </t>
+
+    <t t-name="construction_store.ProjectDashboard.Subcontracts">
+        <section class="o_construction_panel o_construction_subcontracts">
+            <header class="o_construction_panel_head">
+                <div>
+                    <h2 class="o_construction_panel_title">Subcontracts</h2>
+                    <div class="o_construction_panel_sub">What each subcontract committed, certified, billed and paid, to date</div>
+                </div>
+            </header>
+            <div class="table-responsive">
+                <table class="table table-sm o_construction_table mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Contract</th>
+                            <th scope="col" class="text-end">Committed</th>
+                            <th scope="col" class="text-end">Certified Net</th>
+                            <th scope="col" class="text-end">Billed</th>
+                            <th scope="col" class="text-end">Paid</th>
+                            <th scope="col" class="text-end">To Pay</th>
+                            <th scope="col" class="text-end d-none d-lg-table-cell">Retention to Release</th>
+                            <th scope="col" class="text-end d-none d-lg-table-cell">Advance to Recover</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="data.subcontracts" t-as="row" t-key="row.id or 'total'"
+                            t-att-class="row.is_total ? 'fw-bold' : 'o_construction_row_link'"
+                            t-on-click="() => this.openRecord('construction.subcontract', row.id)">
+                            <td class="o_construction_name">
+                                <span t-out="row.name" t-att-title="row.name"/>
+                                <span t-if="row.partner" class="o_construction_muted"> - <t t-out="row.partner"/></span>
+                            </td>
+                            <td class="text-end o_construction_num" t-att-data-tooltip="money(row.amount_committed)" t-out="moneyCompact(row.amount_committed)"/>
+                            <td class="text-end o_construction_num" t-att-data-tooltip="money(row.amount_certified_net)" t-out="moneyCompact(row.amount_certified_net)"/>
+                            <td class="text-end o_construction_num" t-att-data-tooltip="money(row.amount_billed)" t-out="moneyCompact(row.amount_billed)"/>
+                            <td class="text-end o_construction_num" t-att-data-tooltip="money(row.amount_paid)" t-out="moneyCompact(row.amount_paid)"/>
+                            <td class="text-end o_construction_num" t-att-data-tooltip="money(row.amount_to_pay)" t-out="moneyCompact(row.amount_to_pay)"/>
+                            <td class="text-end o_construction_num d-none d-lg-table-cell" t-att-data-tooltip="money(row.retention_balance)" t-out="moneyCompact(row.retention_balance)"/>
+                            <td class="text-end o_construction_num d-none d-lg-table-cell" t-att-data-tooltip="money(row.advance_balance)" t-out="moneyCompact(row.advance_balance)"/>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
         </section>
     </t>

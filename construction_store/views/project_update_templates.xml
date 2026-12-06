@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="project_update_default_description_construction"
+              inherit_id="project.project_update_default_description"
+              name="Project Update Description (construction figures)">
+        <xpath expr="//div[@name='summary']" position="after">
+<div name="construction_figures" t-if="construction_figures">
+<h3 style="font-weight: bolder"><u>Progress and Planning</u></h3>
+<table class="table table-sm">
+<tbody>
+<tr><td>Progress (earned)</td><td class="text-end" t-out="construction_pct(construction_figures['progress'])"/></tr>
+<tr><td>Schedule index (SPI)</td><td class="text-end" t-out="construction_index(construction_figures['spi'])"/></tr>
+<t t-if="construction_figures['costs']">
+<tr><td>Budgeted cost</td><td class="text-end" t-out="construction_money(construction_figures['costs']['budget_cost'])"/></tr>
+<tr><td>Actual cost</td><td class="text-end" t-out="construction_money(construction_figures['costs']['actual_cost'])"/></tr>
+<tr><td>Cost index (CPI)</td><td class="text-end" t-out="construction_index(construction_figures['costs']['cpi'])"/></tr>
+<tr><td>Estimate at completion (EAC)</td><td class="text-end" t-out="construction_money(construction_figures['costs']['eac'])"/></tr>
+<tr><td>Margin</td><td class="text-end" t-out="construction_pct(construction_figures['costs']['margin_pct'])"/></tr>
+</t>
+</tbody>
+</table>
+</div>
+        </xpath>
+    </template>
+</odoo>

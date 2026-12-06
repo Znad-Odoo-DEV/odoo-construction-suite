@@ -10,11 +10,11 @@ from odoo import Command, fields
 from odoo.exceptions import AccessError
 from odoo.tests import new_test_user, tagged
 
-from .common import SscStoreCase
+from .common import ConstructionStoreCase
 
 
 @tagged('post_install', '-at_install', 'construction_store')
-class TestProjectDashboard(SscStoreCase):
+class TestProjectDashboard(ConstructionStoreCase):
 
     @classmethod
     def setUpClass(cls):
@@ -86,7 +86,7 @@ class TestProjectDashboard(SscStoreCase):
     @classmethod
     def _consumption_of(cls, quantity, item, product):
         # _consumption only reads class-level fixtures, so the class serves.
-        return SscStoreCase._consumption(
+        return ConstructionStoreCase._consumption(
             cls, quantity=quantity, item=item, project=cls.dash_project,
             product=product)
 
@@ -120,6 +120,30 @@ class TestProjectDashboard(SscStoreCase):
         self.assertEqual(kpis['items_over_budget'], 1)
         self.assertEqual(data['currency']['digits'],
                          self.company.currency_id.decimal_places)
+
+    def test_a_pending_variation_is_not_in_the_boq_value(self):
+        boq = self.dash_project.construction_boq_ids.filtered(
+            lambda b: b.state == 'approved')
+        request = self.env['construction.request'].create({
+            'request_type_id': self.env.ref('construction_requests.request_type_vo').id,
+            'project_id': self.dash_project.id,
+            'company_id': self.company.id,
+            'description': "VO-01 extra works", 'amount': 1000.0})
+        request.action_submit()
+        action = boq.action_add_variation_items()
+        self.env['construction.boq.line'].with_context(action['context']).create({
+            'name': "Extra works", 'code': 'VO1.01', 'quantity': 10.0,
+            'unit_price': 100.0, 'cost_unit': 80.0,
+            'vo_request_id': request.id})
+        self.env.flush_all()
+        kpis = self._data(self.manager)['kpis']
+        self.assertEqual(kpis['boq_value'], 6200.0)
+        self.assertEqual(kpis['budget_cost'], 4800.0)
+        request.write({'state': 'approved'})
+        self.env.flush_all()
+        kpis = self._data(self.manager)['kpis']
+        self.assertEqual(kpis['boq_value'], 7200.0)
+        self.assertEqual(kpis['budget_cost'], 5600.0)
 
     def test_blocks(self):
         data = self._data(self.manager)
@@ -156,7 +180,7 @@ class TestProjectDashboard(SscStoreCase):
             'items_no_material'})
         self.assertEqual(
             [a['level'] for a in data['alerts']],
-            ['danger', 'warning', 'info', 'info'])
+            ['danger', 'warning', 'warning', 'info'])
         self.assertEqual(alerts['consumptions_waiting']['count'], 1)
         self.assertEqual(alerts['items_no_material']['count'], 2)
         for alert in data['alerts']:

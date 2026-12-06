@@ -9,11 +9,11 @@ store of its own, each project with its analytic account.
 from odoo import Command, fields
 from odoo.tests import tagged
 
-from .common import SscStoreCase
+from .common import ConstructionStoreCase
 
 
 @tagged('post_install', '-at_install', 'construction_store')
-class TestPeriodicAnalytic(SscStoreCase):
+class TestPeriodicAnalytic(ConstructionStoreCase):
 
     @classmethod
     def setUpClass(cls):

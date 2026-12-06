@@ -4,11 +4,11 @@ to when the material is listed on the project's approved bill."""
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import tagged
 
-from .common import SscStoreCase
+from .common import ConstructionStoreCase
 
 
 @tagged('post_install', '-at_install', 'construction_store')
-class TestBoqConsumption(SscStoreCase):
+class TestBoqConsumption(ConstructionStoreCase):
 
     @classmethod
     def setUpClass(cls):

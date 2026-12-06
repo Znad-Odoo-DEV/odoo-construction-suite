@@ -34,6 +34,9 @@
             <div class="o_construction_kpi_caption" t-att-class="props.card.meter ? 'o_construction_text_' + props.card.meter.tone : ''">
                 <t t-out="props.card.caption"/>
             </div>
+            <div t-if="props.card.note" class="o_construction_kpi_caption o_construction_kpi_note">
+                <t t-out="props.card.note"/>
+            </div>
         </div>
     </t>
 

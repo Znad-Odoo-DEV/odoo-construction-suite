@@ -60,6 +60,7 @@ function normalize(payload) {
         s_curve: data.s_curve || [],
         top_materials: data.top_materials || [],
         over_budget_items: data.over_budget_items || [],
+        subcontracts: data.subcontracts || [],
         alerts: data.alerts || [],
         drill: data.drill || {},
     };
@@ -97,7 +98,7 @@ function boqSlices(rows) {
  * and opens the records behind a figure with the action the server sent for
  * it. The project and date filters call the server again; the last call wins.
  */
-export class SscProjectDashboard extends Component {
+export class ConstructionProjectDashboard extends Component {
     static template = "construction_store.ProjectDashboard";
     static components = { DashboardChart, DateTimeInput, Dropdown, DropdownItem, KpiCard, Layout };
     static props = { ...standardActionServiceProps };
@@ -109,7 +110,7 @@ export class SscProjectDashboard extends Component {
         this.isRtl = localization.direction === "rtl";
         this.display = { controlPanel: {} };
 
-        const saved = this.props.state?.sscDashboard || {};
+        const saved = this.props.state?.constructionDashboard || {};
         this.state = useState({
             data: null,
             loading: true,
@@ -125,7 +126,7 @@ export class SscProjectDashboard extends Component {
         // coming back from a list opened here keeps the filters
         useSetupAction({
             getLocalState: () => ({
-                sscDashboard: {
+                constructionDashboard: {
                     projectIds: [...this.state.projectIds],
                     dateFrom: this.state.dateFrom,
                     dateTo: this.state.dateTo,
@@ -399,9 +400,15 @@ export class SscProjectDashboard extends Component {
             },
             {
                 ...this.moneyCard("actual_cost", _t("Actual Cost"), "fa-money"),
-                help: _t(
-                    "Materials issued, direct purchases and subcontract work certified to the BOQ items since the job began. Labour is not included."
-                ),
+                // The server adds labour only for a user who may read what it costs.
+                help:
+                    k.labour_state === "ok"
+                        ? _t(
+                              "Materials issued, direct purchases and subcontract work certified to the BOQ items since the job began, and labour: what the timesheets of the job cost, their hours at the employee's hourly cost, overtime at its factor."
+                          )
+                        : _t(
+                              "Materials issued, direct purchases and subcontract work certified to the BOQ items since the job began. Labour is not included."
+                          ),
                 caption: isMissing(actualPct)
                     ? _t("No budget to compare with")
                     : _t("%s of the budget", this.percent(actualPct)),
@@ -468,8 +475,16 @@ export class SscProjectDashboard extends Component {
         }
         const cpi = k.cpi;
         const spi = k.spi;
+        const withheld = Boolean(k.cost_withheld);
+        const coverageNote = isMissing(k.budget_coverage_pct)
+            ? undefined
+            : _t("Budgeted: %(pct)s of the bill (%(done)s of %(all)s items)", {
+                  pct: this.percent(k.budget_coverage_pct),
+                  done: k.budget_items,
+                  all: k.items_total,
+              });
         const labourHelp = {
-            ok: _t("The cost is materials issued, direct purchases, subcontract work certified and labour: the payroll booked on the project, draft or posted; months with no payroll entry yet are estimated from timesheets."),
+            ok: _t("The cost is materials issued, direct purchases, subcontract work certified and labour: what the timesheets cost."),
             absent: _t("The cost is materials issued, direct purchases and subcontract work certified. Labour is not counted: there are no timesheets."),
             denied: _t("The cost needs labour, and you may not read hourly costs."),
         }[k.labour_state];
@@ -508,10 +523,13 @@ export class SscProjectDashboard extends Component {
                 label: _t("CPI"),
                 icon: "fa-money",
                 display: formatIndex(cpi),
+                note: coverageNote,
                 caption: isMissing(cpi)
                     ? k.labour_state === "denied"
                         ? _t("Needs the right to read labour costs")
-                        : isMissing(k.bac)
+                        : withheld
+                          ? _t("Fill the budget rates of the remaining items")
+                          : isMissing(k.bac)
                           ? _t("No budget to compare with")
                           : _t("No cost recorded yet")
                     : cpi >= 1
@@ -544,7 +562,9 @@ export class SscProjectDashboard extends Component {
                 display: this.moneyCompact(k.eac),
                 tooltip: isMissing(k.eac) ? undefined : this.money(k.eac),
                 caption: isMissing(k.eac)
-                    ? _t("No cost index yet")
+                    ? withheld
+                        ? _t("Fill the budget rates of the remaining items")
+                        : _t("No cost index yet")
                     : _t("Expected result: %s", this.moneyCompact(k.boq_value - k.eac)),
                 tone: !isMissing(k.eac) && k.eac > k.boq_value ? "danger" : undefined,
                 help: _t(
@@ -660,11 +680,6 @@ export class SscProjectDashboard extends Component {
         );
     }
 
-    /** A month of the chart whose labour is estimated from timesheets: no payroll entry yet. */
-    get hasEstimatedLabour() {
-        return this.data.monthly.some((month) => month.labour_estimated && month.labour);
-    }
-
     get hasTopMaterials() {
         return this.data.top_materials.some(
             (row) => row.budget || row.issued
@@ -696,4 +711,4 @@ export class SscProjectDashboard extends Component {
     }
 }
 
-registry.category("actions").add("construction_project_dashboard", SscProjectDashboard);
+registry.category("actions").add("construction_project_dashboard", ConstructionProjectDashboard);

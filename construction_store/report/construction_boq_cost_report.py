@@ -28,7 +28,7 @@ from odoo.tools.sql import drop_view_if_exists
 _logger = logging.getLogger(__name__)
 
 
-class SscBoqCostReport(models.Model):
+class ConstructionBoqCostReport(models.Model):
     _name = 'construction.boq.cost.report'
     _description = "BOQ Cost Control"
     _auto = False

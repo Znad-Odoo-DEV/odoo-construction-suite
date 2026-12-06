@@ -26,15 +26,20 @@ project and a storekeeper on the location, and a project on the transfer.
   work certified against it, the total, what is left and the share used.
 * Dashboard: Progress and Planning opens on the projects' key figures - BOQ
   value, budgeted and actual cost, materials, subcontract work and retention,
-  consumptions waiting for an engineer, charts, items over budget and alerts.
-  With approved measurements it adds earned value, CPI, SPI, EAC and an
-  S-curve; labour is the payroll booked on the project, or estimated from the
-  timesheets. In English and Arabic, light and dark, and on a phone.
+  consumptions waiting for an engineer, charts, items over budget, the
+  subcontracts with what each committed, certified, billed and paid, and
+  alerts. With approved measurements it adds earned value, CPI, SPI, EAC and
+  an S-curve; labour is what the project's timesheets cost (hours at the
+  employee's hourly cost, overtime at its factor), the same figure on every
+  card and chart. In English and Arabic, light and dark, and on a phone.
+* Weekly project update: every week the manager of each running construction
+  project gets a To-Do to write the project's update (Odoo's own Project
+  Update), none while the last one is still open.
 """,
     'author': "Znad-Odoo-DEV",
     'website': "https://github.com/Znad-Odoo-DEV/odoo-construction-suite",
     'category': 'Inventory',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'license': 'LGPL-3',
     'depends': [
         'stock', 'project', 'hr', 'construction_boq', 'stock_account', 'purchase_stock',
@@ -55,6 +60,9 @@ project and a storekeeper on the location, and a project on the transfer.
         'views/res_users_views.xml',
         'views/hr_employee_views.xml',
         'views/construction_project_dashboard_views.xml',
+        'views/project_update_templates.xml',
+        'data/construction_store_data.xml',
+        'data/ir_cron_data.xml',
     ],
     'assets': {
         'web.assets_backend': [

@@ -16,6 +16,7 @@ export class KpiCard extends Component {
                 display: String,
                 tooltip: { type: String, optional: true },
                 caption: { type: String, optional: true },
+                note: { type: String, optional: true },
                 tone: { type: String, optional: true },
                 meter: { type: Object, optional: true },
                 help: { type: String, optional: true },

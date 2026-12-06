@@ -11,3 +11,4 @@ from . import test_project_dashboard
 from . import test_dashboard_evm
 from . import test_dashboard_advance
 from . import test_dashboard_payroll
+from . import test_weekly_update

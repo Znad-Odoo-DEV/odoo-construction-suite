@@ -8,11 +8,11 @@ nothing, one that mixes work and an advance counts its work.
 from odoo import Command
 from odoo.tests import new_test_user, tagged
 
-from .common import SscStoreCase
+from .common import ConstructionStoreCase
 
 
 @tagged('post_install', '-at_install', 'construction_store')
-class TestDashboardAdvance(SscStoreCase):
+class TestDashboardAdvance(ConstructionStoreCase):
 
     def _approved(self, contract, item, lines):
         """An approved certificate of (quantity, is advance) lines."""

@@ -9,11 +9,11 @@ from odoo import Command, fields
 from odoo.exceptions import AccessError
 from odoo.tests import new_test_user, tagged
 
-from .common import SscStoreCase
+from .common import ConstructionStoreCase
 
 
 @tagged('post_install', '-at_install', 'construction_store')
-class TestEngineerTodo(SscStoreCase):
+class TestEngineerTodo(ConstructionStoreCase):
 
     @classmethod
     def setUpClass(cls):

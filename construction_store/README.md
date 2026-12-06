@@ -20,8 +20,13 @@ and charges what the site consumes to the bill of quantities.
 - BOQ Cost Control report: estimated cost, materials issued, direct purchases,
   subcontract work certified, total, left and share used, per BOQ item.
 - Progress and Planning dashboard: BOQ value, budget and actual cost, earned value
-  (CPI, SPI, EAC), S-curve, labour from the payroll booked on the project or the
-  timesheets, items over budget and alerts. English and Arabic, light and dark mode.
+  (CPI, SPI, EAC; the cost index waits until enough of the bill has budget rates),
+  S-curve, labour from what the project's timesheets cost, the project's
+  subcontracts with what each committed, certified, billed and paid, items over
+  budget and alerts. English and Arabic, light and dark mode.
+- Weekly project update: a new Project Update of a construction project opens with
+  the dashboard figures, and a weekly scheduled action gives the manager of each
+  running job a To-Do to write it.
 
 ## Dependencies
 

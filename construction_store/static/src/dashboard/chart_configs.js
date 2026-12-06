@@ -303,42 +303,9 @@ export function boqDoughnutConfig(data, theme) {
 }
 
 /**
- * The fill of an estimated bar: the series colour in diagonal stripes over a
- * light tint of itself, so the month reads as the same series but not as a
- * booked figure. The plain colour where the canvas cannot make a pattern.
- *
- * @param {string} color
- */
-export function hatchedFill(color) {
-    try {
-        const tile = document.createElement("canvas");
-        tile.width = 8;
-        tile.height = 8;
-        const ctx = tile.getContext("2d");
-        ctx.fillStyle = color;
-        ctx.globalAlpha = 0.3;
-        ctx.fillRect(0, 0, 8, 8);
-        ctx.globalAlpha = 1;
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        for (const [x0, y0, x1, y1] of [[-2, 10, 10, -2], [-2, 2, 2, -2], [6, 10, 10, 6]]) {
-            ctx.moveTo(x0, y0);
-            ctx.lineTo(x1, y1);
-        }
-        ctx.stroke();
-        return ctx.createPattern(tile, "repeat") || color;
-    } catch {
-        return color;
-    }
-}
-
-/**
  * Monthly cost: stacked bars of materials, purchases, subcontract and, when
- * the server sends it (the right to read labour costs), labour: the payroll
- * booked on the projects, draft or posted. A month with no payroll entry yet
- * has its labour estimated from the timesheets: that bar is hatched and its
- * tooltip says so.
+ * the server sends it (the right to read labour costs), labour: what the
+ * timesheets cost.
  */
 export function monthlyCostConfig(data, theme) {
     const months = data.monthly;
@@ -346,12 +313,7 @@ export function monthlyCostConfig(data, theme) {
     const { palette } = theme;
     const scales = barScales(theme, { horizontal: false, stacked: true });
     const options = barOptions(theme, scales, {
-        label: (ctx) => {
-            const line = ` ${ctx.dataset.label}: ${formatMoney(ctx.raw, currency)}`;
-            return ctx.dataset.sscEstimated?.[ctx.dataIndex]
-                ? [line, `   ${_t("estimated from timesheets — no payroll entry yet")}`]
-                : line;
-        },
+        label: (ctx) => ` ${ctx.dataset.label}: ${formatMoney(ctx.raw, currency)}`,
         footer: (items) => {
             const total = items.reduce((sum, item) => sum + (item.raw || 0), 0);
             return _t("Total: %s", formatMoney(total, currency));
@@ -364,16 +326,8 @@ export function monthlyCostConfig(data, theme) {
         [_t("Purchases"), "purchases", palette.teal],
         [_t("Subcontract"), "subcontract", palette.purple],
     ];
-    const extras = {};
     if (months.some((month) => !isMissing(month.labour))) {
-        const estimated = months.map((month) => Boolean(month.labour_estimated));
-        let color = palette.gold;
-        if (estimated.some(Boolean)) {
-            const hatch = hatchedFill(palette.gold);
-            color = estimated.map((flag) => (flag ? hatch : palette.gold));
-            extras.labour = { sscEstimated: estimated };
-        }
-        series.push([_t("Labour"), "labour", color]);
+        series.push([_t("Labour"), "labour", palette.gold]);
     }
     return {
         type: "bar",
@@ -383,7 +337,6 @@ export function monthlyCostConfig(data, theme) {
                 bar(label, months.map((month) => month[key] || 0), color, {
                     // the top segment of the stack has the rounded corners
                     ...(index === series.length - 1 ? { ...segment, borderRadius: 4 } : segment),
-                    ...extras[key],
                 })
             ),
         },

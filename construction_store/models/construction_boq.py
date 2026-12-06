@@ -3,7 +3,7 @@
 from odoo import models
 
 
-class SscBoq(models.Model):
+class ConstructionBoq(models.Model):
     _inherit = 'construction.boq'
 
     def action_open_cost_control(self):

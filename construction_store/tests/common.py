@@ -4,13 +4,13 @@ site, and a project with an approved bill of quantities.
 
 The company is made here with the generic chart, so the accounts the
 valuation and the bills need are there whatever the test database holds.
-Material is valued at average cost in real time, as on the live database.
+Material is valued at average cost in real time.
 """
 from odoo import Command, fields
 from odoo.tests import Form, TransactionCase
 
 
-class SscStoreCase(TransactionCase):
+class ConstructionStoreCase(TransactionCase):
 
     @classmethod
     def setUpClass(cls):

@@ -76,6 +76,11 @@ msgid "%s projects"
 msgstr "%s مشاريع"
 
 #. module: construction_store
+#: model_terms:ir.ui.view,arch_db:construction_store.project_update_default_description_construction
+msgid "<u>Progress and Planning</u>"
+msgstr "<u>التقدم والتخطيط</u>"
+
+#. module: construction_store
 #: model:ir.model.fields,help:construction_store.field_stock_picking__construction_engineer_approval_needed
 msgid ""
 "A consumption that issues a material of the project's approved bill of "
@@ -118,6 +123,7 @@ msgstr "التكلفة الفعلية"
 #. module: construction_store
 #. odoo-javascript
 #: code:addons/construction_store/static/src/dashboard/chart_configs.js:0
+#: model_terms:ir.ui.view,arch_db:construction_store.project_update_default_description_construction
 msgid "Actual cost"
 msgstr "التكلفة الفعلية"
 
@@ -125,6 +131,12 @@ msgstr "التكلفة الفعلية"
 #: model:ir.model.fields,help:construction_store.field_construction_boq_cost_report__used_percent
 msgid "Actual cost as a share of the estimated cost."
 msgstr "التكلفة الفعلية كنسبة من التكلفة التقديرية."
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Advance to Recover"
+msgstr "دفعة مقدمة للاسترداد"
 
 #. module: construction_store
 #. odoo-javascript
@@ -272,6 +284,12 @@ msgid "Bill of Quantities"
 msgstr "جدول الكميات"
 
 #. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Billed"
+msgstr "مفوتر"
+
+#. module: construction_store
 #. odoo-python
 #: code:addons/construction_store/models/construction_project_dashboard.py:0
 msgid ""
@@ -323,6 +341,7 @@ msgstr "الهامش المقدَّر"
 #. module: construction_store
 #. odoo-javascript
 #: code:addons/construction_store/static/src/dashboard/chart_configs.js:0
+#: model_terms:ir.ui.view,arch_db:construction_store.project_update_default_description_construction
 msgid "Budgeted cost"
 msgstr "التكلفة المقدّرة"
 
@@ -335,6 +354,12 @@ msgstr "التكلفة المقدّرة لبنود جدول الكميات ال�
 #. module: construction_store
 #. odoo-javascript
 #: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "Budgeted: %(pct)s of the bill (%(done)s of %(all)s items)"
+msgstr "مُدرَج في الميزانية: %(pct)s من الجدول (%(done)s من %(all)s بند)"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
 msgid "CPI"
 msgstr "مؤشر أداء التكلفة"
 
@@ -342,6 +367,12 @@ msgstr "مؤشر أداء التكلفة"
 #: model:ir.model.fields,field_description:construction_store.field_stock_picking__construction_can_approve
 msgid "Can Approve"
 msgstr "يمكنه الاعتماد"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Certified Net"
+msgstr "صافي المعتمد"
 
 #. module: construction_store
 #: model:ir.model.fields,field_description:construction_store.field_stock_picking__construction_boq_applies
@@ -367,6 +398,12 @@ msgid "Code"
 msgstr "الرمز"
 
 #. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Committed"
+msgstr "ملتزم به"
+
+#. module: construction_store
 #: model:ir.model.fields,field_description:construction_store.field_construction_boq_cost_report__company_id
 msgid "Company"
 msgstr "الشركة"
@@ -376,6 +413,11 @@ msgstr "الشركة"
 #: model:ir.model.fields,field_description:construction_store.field_stock_picking__construction_project_id
 msgid "Construction Project"
 msgstr "مشروع الإنشاء"
+
+#. module: construction_store
+#: model:ir.actions.server,name:construction_store.ir_cron_remind_weekly_update_ir_actions_server
+msgid "Construction: remind the project managers of the weekly update"
+msgstr "Construction: تذكير مديري المشاريع بالتحديث الأسبوعي"
 
 #. module: construction_store
 #. odoo-javascript
@@ -406,6 +448,12 @@ msgid "Consumptions waiting for an engineer"
 msgstr "صرف بانتظار موافقة المهندس"
 
 #. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Contract"
+msgstr "العقد"
+
+#. module: construction_store
 #: model_terms:ir.ui.view,arch_db:construction_store.view_construction_boq_form_construction_store
 msgid "Cost Control"
 msgstr "مراقبة التكاليف"
@@ -426,6 +474,11 @@ msgid ""
 msgstr ""
 "مؤشر أداء التكلفة: القيمة المكتسبة (تكلفة الميزانية للعمل المنجز) مقسومة على"
 " ما كلفه العمل حتى تاريخ النهاية. 1 أو أكثر يعني ضمن الميزانية."
+
+#. module: construction_store
+#: model_terms:ir.ui.view,arch_db:construction_store.project_update_default_description_construction
+msgid "Cost index (CPI)"
+msgstr "مؤشر التكلفة (CPI)"
 
 #. module: construction_store
 #. odoo-javascript
@@ -492,7 +545,8 @@ msgstr "التخصص"
 #: model:ir.model.fields,field_description:construction_store.field_construction_boq_cost_report__display_name
 #: model:ir.model.fields,field_description:construction_store.field_construction_project_dashboard__display_name
 #: model:ir.model.fields,field_description:construction_store.field_hr_employee__display_name
-#: model:ir.model.fields,field_description:construction_store.field_product_template__display_name
+#: model:ir.model.fields,field_description:construction_store.field_project_project__display_name
+#: model:ir.model.fields,field_description:construction_store.field_project_update__display_name
 #: model:ir.model.fields,field_description:construction_store.field_purchase_order_line__display_name
 #: model:ir.model.fields,field_description:construction_store.field_res_users__display_name
 #: model:ir.model.fields,field_description:construction_store.field_stock_location__display_name
@@ -540,6 +594,11 @@ msgid "Engineer's To-Do"
 msgstr "مهمة المهندس"
 
 #. module: construction_store
+#: model_terms:ir.ui.view,arch_db:construction_store.project_update_default_description_construction
+msgid "Estimate at completion (EAC)"
+msgstr "التقدير عند الإنجاز (EAC)"
+
+#. module: construction_store
 #. odoo-javascript
 #: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
 msgid ""
@@ -584,6 +643,12 @@ msgstr "النتيجة المتوقعة: %s"
 
 #. module: construction_store
 #. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "Fill the budget rates of the remaining items"
+msgstr "أدخل أسعار الميزانية للبنود المتبقية"
+
+#. module: construction_store
+#. odoo-javascript
 #: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
 #: model_terms:ir.ui.view,arch_db:construction_store.view_construction_consumption_approval_list
 msgid "From"
@@ -603,20 +668,13 @@ msgid "Hand Over Tools"
 msgstr "تسليم عدد"
 
 #. module: construction_store
-#. odoo-javascript
-#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
-msgid "Hatched labour: estimated from timesheets, no payroll entry yet"
-msgstr ""
-"العمالة المظلّلة بخطوط مائلة: مقدّرة من الجداول الزمنية، ولا يوجد قيد رواتب "
-"بعد"
-
-#. module: construction_store
 #: model:ir.model.fields,field_description:construction_store.field_account_move_line__id
 #: model:ir.model.fields,field_description:construction_store.field_construction_boq__id
 #: model:ir.model.fields,field_description:construction_store.field_construction_boq_cost_report__id
 #: model:ir.model.fields,field_description:construction_store.field_construction_project_dashboard__id
 #: model:ir.model.fields,field_description:construction_store.field_hr_employee__id
-#: model:ir.model.fields,field_description:construction_store.field_product_template__id
+#: model:ir.model.fields,field_description:construction_store.field_project_project__id
+#: model:ir.model.fields,field_description:construction_store.field_project_update__id
 #: model:ir.model.fields,field_description:construction_store.field_purchase_order_line__id
 #: model:ir.model.fields,field_description:construction_store.field_res_users__id
 #: model:ir.model.fields,field_description:construction_store.field_stock_location__id
@@ -726,6 +784,11 @@ msgid "Last 3 months"
 msgstr "آخر 3 أشهر"
 
 #. module: construction_store
+#: model_terms:ir.ui.view,arch_db:construction_store.project_update_default_description_construction
+msgid "Margin"
+msgstr "الهامش"
+
+#. module: construction_store
 #. odoo-javascript
 #: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
 msgid "Margin to Date"
@@ -745,6 +808,18 @@ msgstr "المواد"
 #: model:ir.model.fields,field_description:construction_store.field_construction_boq_cost_report__amount_materials
 msgid "Materials Issued"
 msgstr "المواد المصروفة"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid ""
+"Materials issued, direct purchases and subcontract work certified to the BOQ"
+" items since the job began, and labour: what the timesheets of the job cost,"
+" their hours at the employee's hourly cost, overtime at its factor."
+msgstr ""
+"المواد المصروفة والمشتريات المباشرة وأعمال مقاولي الباطن المعتمدة على بنود "
+"جدول الكميات منذ بدء المشروع، والعمالة: تكلفة الجداول الزمنية للمشروع، أي "
+"ساعاتها بتكلفة ساعة الموظف، والعمل الإضافي بمعامله."
 
 #. module: construction_store
 #. odoo-javascript
@@ -925,6 +1000,12 @@ msgstr "تجاوز الميزانية"
 #. module: construction_store
 #. odoo-javascript
 #: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Paid"
+msgstr "مدفوع"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
 msgid "Period"
 msgstr "الفترة"
 
@@ -941,12 +1022,10 @@ msgstr "القيمة المخططة"
 #: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
 msgid ""
 "Planned value, earned value and actual cost, cumulative, last 12 months. "
-"Labour is the payroll booked on the project, draft or posted; months with no"
-" payroll entry yet are estimated from timesheets."
+"Labour is what the timesheets cost."
 msgstr ""
 "القيمة المخططة والقيمة المكتسبة والتكلفة الفعلية، تراكمية، آخر 12 شهرًا. "
-"العمالة هي الرواتب المقيّدة على المشروع، مسودةً أو مرحّلةً؛ أما الأشهر التي "
-"لا يوجد لها قيد رواتب بعد فتُقدَّر من الجداول الزمنية."
+"العمالة هي تكلفة الجداول الزمنية."
 
 #. module: construction_store
 #: model:ir.model.fields,help:construction_store.field_construction_boq_cost_report__amount_purchases
@@ -958,14 +1037,14 @@ msgstr ""
 "الضريبة، مطروحًا منها المرتجعات."
 
 #. module: construction_store
-#: model:ir.model,name:construction_store.model_product_template
-msgid "Product"
-msgstr "المنتج"
-
-#. module: construction_store
 #: model:ir.model,name:construction_store.model_stock_move_line
 msgid "Product Moves (Stock Move Line)"
 msgstr "تحركات المنتج (بند حركة المخزون)"
+
+#. module: construction_store
+#: model_terms:ir.ui.view,arch_db:construction_store.project_update_default_description_construction
+msgid "Progress (earned)"
+msgstr "نسبة الإنجاز (المكتسبة)"
 
 #. module: construction_store
 #: model:ir.model,name:construction_store.model_construction_project_dashboard
@@ -975,6 +1054,7 @@ msgstr "لوحة معلومات التقدم والتخطيط"
 #. module: construction_store
 #. odoo-javascript
 #: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+#: model:ir.model,name:construction_store.model_project_project
 #: model:ir.model.fields,field_description:construction_store.field_construction_boq_cost_report__project_id
 #: model_terms:ir.ui.view,arch_db:construction_store.view_construction_boq_cost_report_search
 #: model_terms:ir.ui.view,arch_db:construction_store.view_construction_consumption_approval_list
@@ -982,6 +1062,11 @@ msgstr "لوحة معلومات التقدم والتخطيط"
 #: model_terms:ir.ui.view,arch_db:construction_store.view_stock_picking_search_construction
 msgid "Project"
 msgstr "المشروع"
+
+#. module: construction_store
+#: model:ir.model,name:construction_store.model_project_update
+msgid "Project Update"
+msgstr "تحديث المشروع"
 
 #. module: construction_store
 #: model:ir.model,name:construction_store.model_purchase_order_line
@@ -1016,6 +1101,12 @@ msgstr "المتبقي"
 #: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
 msgid "Retention Held"
 msgstr "المحتجز"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Retention to Release"
+msgstr "محتجزات للإفراج"
 
 #. module: construction_store
 #: model:ir.model,name:construction_store.model_stock_return_picking_line
@@ -1058,6 +1149,11 @@ msgstr ""
 "مؤشر أداء الجدول الزمني: القيمة المكتسبة مقسومة على القيمة التي خطّطها "
 "البرنامج الأساسي حتى تاريخ النهاية، كلاهما على الأساس نفسه. 1 أو أكثر يعني "
 "في الموعد."
+
+#. module: construction_store
+#: model_terms:ir.ui.view,arch_db:construction_store.project_update_default_description_construction
+msgid "Schedule index (SPI)"
+msgstr "مؤشر الجدول الزمني (SPI)"
 
 #. module: construction_store
 #. odoo-javascript
@@ -1151,6 +1247,12 @@ msgid "Subcontract Certified"
 msgstr "المعتمد لمقاولي الباطن"
 
 #. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Subcontracts"
+msgstr "عقود الباطن"
+
+#. module: construction_store
 #: model_terms:ir.ui.view,arch_db:construction_store.view_construction_boq_cost_report_search
 msgid "Superseded Bills"
 msgstr "الجداول المستبدلة"
@@ -1196,12 +1298,10 @@ msgstr ""
 #: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
 msgid ""
 "The cost is materials issued, direct purchases, subcontract work certified "
-"and labour: the payroll booked on the project, draft or posted; months with "
-"no payroll entry yet are estimated from timesheets."
+"and labour: what the timesheets cost."
 msgstr ""
 "التكلفة هي المواد المصروفة والمشتريات المباشرة وأعمال مقاولي الباطن المعتمدة"
-" والعمالة: الرواتب المقيّدة على المشروع، مسودةً أو مرحّلةً؛ أما الأشهر التي "
-"لا يوجد لها قيد رواتب بعد فتُقدَّر من الجداول الزمنية."
+" والعمالة: تكلفة الجداول الزمنية."
 
 #. module: construction_store
 #. odoo-javascript
@@ -1374,6 +1474,12 @@ msgstr "إلى"
 
 #. module: construction_store
 #. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "To Pay"
+msgstr "المتبقي للدفع"
+
+#. module: construction_store
+#. odoo-javascript
 #: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
 msgid "To check"
 msgstr "للمراجعة"
@@ -1392,6 +1498,8 @@ msgstr "أهم المواد: الميزانية والمصروف"
 
 #. module: construction_store
 #. odoo-javascript
+#. odoo-python
+#: code:addons/construction_store/models/construction_project_dashboard.py:0
 #: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
 #: model_terms:ir.ui.view,arch_db:construction_store.view_construction_boq_cost_report_list
 msgid "Total"
@@ -1466,6 +1574,17 @@ msgstr "بانتظار المهندس"
 #: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
 msgid "Waiting for an engineer's approval"
 msgstr "بانتظار موافقة المهندس"
+
+#. module: construction_store
+#: model:mail.activity.type,name:construction_store.mail_activity_type_weekly_update
+msgid "Weekly Project Update"
+msgstr "تحديث المشروع الأسبوعي"
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "What each subcontract committed, certified, billed and paid, to date"
+msgstr "ما التزم به كل عقد باطن وما اعتُمد وفُوتر ودُفع حتى اليوم"
 
 #. module: construction_store
 #: model:ir.model.fields,help:construction_store.field_stock_move__construction_transfer_analytic_line_ids
@@ -1576,10 +1695,10 @@ msgid ""
 msgstr "يعمل في مخازن المواقع المحددة له ولا يرى أي مخزن آخر."
 
 #. module: construction_store
-#. odoo-javascript
-#: code:addons/construction_store/static/src/dashboard/chart_configs.js:0
-msgid "estimated from timesheets — no payroll entry yet"
-msgstr "مقدّرة من الجداول الزمنية — لا يوجد قيد رواتب بعد"
+#. odoo-python
+#: code:addons/construction_store/models/project_project.py:0
+msgid "Write the weekly project update"
+msgstr "اكتب تحديث المشروع الأسبوعي"
 
 #. module: construction_store
 #. odoo-javascript

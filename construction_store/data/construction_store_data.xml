@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="mail_activity_type_weekly_update" model="mail.activity.type">
+        <field name="name">Weekly Project Update</field>
+        <field name="icon">fa-pencil-square-o</field>
+        <field name="res_model">project.project</field>
+        <field name="delay_count">0</field>
+        <field name="sequence">50</field>
+    </record>
+</odoo>

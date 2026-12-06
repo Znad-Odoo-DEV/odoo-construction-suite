@@ -4,11 +4,11 @@ from odoo import Command
 from odoo.exceptions import AccessError
 from odoo.tests import new_test_user, tagged
 
-from .common import SscStoreCase
+from .common import ConstructionStoreCase
 
 
 @tagged('post_install', '-at_install', 'construction_store')
-class TestBoqCostReport(SscStoreCase):
+class TestBoqCostReport(ConstructionStoreCase):
 
     @classmethod
     def setUpClass(cls):

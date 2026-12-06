@@ -54,7 +54,7 @@ function dashboardData() {
         currency: { symbol: "AED", position: "after", digits: 2 },
         filters: { project_ids: false, date_from: false, date_to: false },
         projects: [
-            { id: 14, name: "Al Khan G + 15 - 211" },
+            { id: 14, name: "Cedar Tower G + 15 - 21" },
             { id: 15, name: "Harbour Villas - 12" },
         ],
         kpis: {
@@ -94,7 +94,7 @@ function dashboardData() {
             { product_id: 4, name: "Emulsion Paint", uom: "Drum", budget: 880, issued: 412 },
         ],
         over_budget_items: [
-            { id: 71, code: "4.2", name: "Block Work 20cm", project: "Al Khan G + 15 - 211", budget: 820000.0, actual: 1012500.0, used_pct: 123.5 },
+            { id: 71, code: "4.2", name: "Block Work 20cm", project: "Cedar Tower G + 15 - 21", budget: 820000.0, actual: 1012500.0, used_pct: 123.5 },
             { id: 88, code: "7.1", name: "Gypsum Ceiling", project: "Harbour Villas - 12", budget: 150000.0, actual: 163200.0, used_pct: 108.8 },
         ],
         alerts: [
@@ -492,6 +492,29 @@ test("earned value, CPI and SPI are cards with a tone and a help text", async ()
     );
 });
 
+test("the CPI card says how much of the bill is budgeted, and waits when too little is", async () => {
+    addEarnedValue({
+        budget_coverage_pct: 62.5,
+        budget_items: 5,
+        items_total: 8,
+        cost_withheld: true,
+        cpi: null,
+        eac: null,
+        bac: null,
+    });
+    await openDashboard();
+    expect(".o_construction_kpi[data-key=cpi] .o_construction_kpi_note").toHaveText(
+        "Budgeted: 62.5% of the bill (5 of 8 items)"
+    );
+    expect(".o_construction_kpi[data-key=cpi] .o_construction_kpi_caption:not(.o_construction_kpi_note)").toHaveText(
+        "Fill the budget rates of the remaining items"
+    );
+    expect(".o_construction_kpi[data-key=eac] .o_construction_kpi_caption").toHaveText(
+        "Fill the budget rates of the remaining items"
+    );
+    expect(".o_construction_kpi[data-key=spi] .o_construction_kpi_value").toHaveText("0.90");
+});
+
 test("a CPI under 0.9 is red, and an index that cannot be worked out is a dash", async () => {
     addEarnedValue({ cpi: 0.62, spi: null });
     await openDashboard();
@@ -619,65 +642,35 @@ test("labour alone is enough to draw the monthly chart", async () => {
     expect(".o_construction_panel_monthly .o_construction_nodata").toHaveCount(0);
 });
 
-test("a month with no payroll entry has its labour bar hatched and says so", async () => {
+test("the labour bars are one plain colour: every month is what the timesheets cost", async () => {
     serverData.monthly.forEach((month, index) => {
         month.labour = 10000 * (index + 1);
-        // the month being worked: it has no payroll entry yet
-        month.labour_estimated = index === 11;
-    });
-    await openDashboard();
-    const chart = window.Chart.getChart(queryOne(".o_construction_panel_monthly canvas"));
-    const labour = chart.data.datasets[3];
-    expect(labour.label).toBe("Labour");
-    // a paid month in the series colour, the estimated one hatched
-    expect(labour.backgroundColor).toHaveLength(12);
-    expect(typeof labour.backgroundColor[0]).toBe("string");
-    expect(labour.backgroundColor[10]).toBe(labour.backgroundColor[0]);
-    expect(labour.backgroundColor[11] instanceof CanvasPattern).toBe(true);
-    expect(labour.hoverBackgroundColor[11]).toBe(labour.backgroundColor[11]);
-    // the tooltip of the estimated month says where its figure comes from
-    const label = chart.options.plugins.tooltip.callbacks.label;
-    const estimated = label({ dataset: labour, dataIndex: 11, raw: 120000 });
-    expect(estimated).toHaveLength(2);
-    expect(estimated[0]).toMatch(/Labour: 120,000\.00/);
-    expect(estimated[1]).toMatch(/estimated from timesheets — no payroll entry yet/);
-    expect(label({ dataset: labour, dataIndex: 10, raw: 110000 })).not.toMatch(/estimated/);
-    expect(label({ dataset: chart.data.datasets[0], dataIndex: 11, raw: 5 })).not.toMatch(
-        /estimated/
-    );
-    // and the panel says what a hatched bar is
-    expect(".o_construction_panel_monthly .o_construction_panel_note").toHaveText(
-        "Hatched labour: estimated from timesheets, no payroll entry yet"
-    );
-});
-
-test("without an estimated month the labour bars are plain and there is no note", async () => {
-    serverData.monthly.forEach((month, index) => {
-        month.labour = 10000 * (index + 1);
-        month.labour_estimated = false;
     });
     await openDashboard();
     const chart = window.Chart.getChart(queryOne(".o_construction_panel_monthly canvas"));
     expect(typeof chart.data.datasets[3].backgroundColor).toBe("string");
-    expect(".o_construction_panel_monthly .o_construction_panel_note").toHaveCount(0);
+    const label = chart.options.plugins.tooltip.callbacks.label;
+    expect(label({ dataset: chart.data.datasets[3], dataIndex: 11, raw: 120000 })).toMatch(
+        /Labour: 120,000\.00/
+    );
 });
 
 test("the cards say what each cost includes", async () => {
     addEarnedValue({ labour_state: "ok" });
     await openDashboard();
+    // labour is what the timesheets cost, on every card
     expect(".o_construction_kpi[data-key=actual_cost] .o_construction_kpi_help").toHaveAttribute(
         "data-tooltip",
-        /Labour is not included/
+        /and labour: what the timesheets of the job cost/
     );
-    // labour is the payroll booked, draft or posted; the months without one estimated
     for (const key of ["cpi", "eac", "margin_to_date"]) {
         expect(`.o_construction_kpi[data-key=${key}] .o_construction_kpi_help`).toHaveAttribute(
             "data-tooltip",
-            /and labour: the payroll booked on the project, draft or posted; months with no payroll entry yet are estimated from timesheets/
+            /and labour: what the timesheets cost\./
         );
     }
     expect(".o_construction_panel_scurve .o_construction_panel_sub").toHaveText(
-        /Labour is the payroll booked on the project, draft or posted; months with no payroll entry yet are estimated from timesheets/
+        /Labour is what the timesheets cost\./
     );
 });
 
@@ -696,6 +689,11 @@ test("a user who may not read hourly costs gets no CPI and is told why", async (
     expect(".o_construction_kpi[data-key=cpi] .o_construction_kpi_value").toHaveText("—");
     expect(".o_construction_kpi[data-key=cpi] .o_construction_kpi_caption").toHaveText(
         "Needs the right to read labour costs"
+    );
+    // and the actual cost card says labour is not in it
+    expect(".o_construction_kpi[data-key=actual_cost] .o_construction_kpi_help").toHaveAttribute(
+        "data-tooltip",
+        /Labour is not included/
     );
 });
 

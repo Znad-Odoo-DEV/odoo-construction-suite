@@ -12,11 +12,13 @@ import unittest
 from datetime import datetime
 from unittest.mock import patch
 
-from odoo import Command
+from dateutil.relativedelta import relativedelta
+
+from odoo import Command, fields
 from odoo.exceptions import AccessError
 from odoo.tests import new_test_user, tagged
 
-from .common import SscStoreCase
+from .common import ConstructionStoreCase
 from ..models import construction_project_dashboard as dashboard
 
 TOTAL = 69000.0
@@ -31,7 +33,7 @@ EARNED_FEB = 11000.0
 
 
 @tagged('post_install', '-at_install', 'construction_store')
-class TestDashboardEvm(SscStoreCase):
+class TestDashboardEvm(ConstructionStoreCase):
 
     @classmethod
     def setUpClass(cls):
@@ -92,7 +94,7 @@ class TestDashboardEvm(SscStoreCase):
             'categ_id': cls.category.id, 'uom_id': cls.units.id,
             'standard_price': 10.0})
         cls._put_in_stock(cls.sand, 100.0)
-        picking = SscStoreCase._consumption(
+        picking = ConstructionStoreCase._consumption(
             cls, quantity=50.0, item=cls.a1, product=cls.sand)
         picking.button_validate()
         picking.move_ids.write({'date': datetime(2026, 2, 10, 9, 0)})
@@ -122,13 +124,13 @@ class TestDashboardEvm(SscStoreCase):
     def test_expected_loss_alert_when_the_eac_exceeds_the_contract(self):
         data = self._data(date_to='2026-02-28')
         self.assertNotIn('expected_loss', {a['key'] for a in data['alerts']})
-        original = dashboard.SscProjectDashboard._construction_cost_by_month
+        original = dashboard.ConstructionProjectDashboard._construction_cost_by_month
 
         def costly(model, *args, **kwargs):
-            cost, estimated = original(model, *args, **kwargs)
-            return {k: v * 1000.0 for k, v in cost.items()}, estimated
+            cost = original(model, *args, **kwargs)
+            return {k: v * 1000.0 for k, v in cost.items()}
 
-        with patch.object(dashboard.SscProjectDashboard, '_construction_cost_by_month',
+        with patch.object(dashboard.ConstructionProjectDashboard, '_construction_cost_by_month',
                           costly):
             data = self._data(date_to='2026-02-28')
             reader = self._data(self.reader, date_to='2026-02-28')
@@ -160,6 +162,30 @@ class TestDashboardEvm(SscStoreCase):
         # still shows the 500 of the whole job.
         self.assertIsNone(kpis['cpi'])
         self.assertEqual(kpis['actual_cost'], 500.0)
+
+    def test_without_an_end_date_every_approved_measurement_counts(self):
+        """An approved measurement is work done by the day it was approved,
+        whatever day its period ends: with no end date the dashboard reads
+        what the project form reads; an end date still cuts at it."""
+        today = fields.Date.today()
+        period = self.env['construction.progress.period'].with_user(self.manager).create({
+            'project_id': self.project.id, 'boq_id': self.boq.id,
+            'date_from': today, 'date_to': today + relativedelta(days=30),
+            'line_ids': [Command.create({
+                'boq_line_id': self.a2.id, 'quantity': 50.0})],
+        })
+        period.action_submit()
+        period.action_approve()
+        # 6000 + 9000 before, and 50 of 3.02 at 30 (1500), its period not over
+        kpis = self._data()['kpis']
+        self.assertEqual(kpis['earned_value_selling'], 16500.0)
+        self.assertEqual(kpis['earned_value'], EARNED_FEB + 50 * 20.0)
+        self.project.invalidate_recordset()
+        self.assertEqual(self.project.construction_amount_earned, 16500.0)
+        self.assertEqual(kpis['progress_pct'],
+                         round(self.project.construction_percent_complete, 1))
+        cut = self._data(date_to=fields.Date.to_string(today))['kpis']
+        self.assertEqual(cut['earned_value_selling'], 15000.0)
 
     def test_s_curve(self):
         curve = self._data(date_to='2026-02-28')['s_curve']
@@ -238,6 +264,58 @@ class TestDashboardEvm(SscStoreCase):
             self.assertIsNone(kpis[key], key)
         self.assertEqual(kpis['margin_to_date'], 14500.0)
 
+    def _unbudget(self, item):
+        self.env.cr.execute(
+            "UPDATE construction_boq_line SET cost_unit = 0, amount_cost = 0 "
+            "WHERE id = %s", [item.id])
+        self.env.invalidate_all()
+
+    def test_budget_coverage_is_the_share_of_the_bill_that_has_rates(self):
+        kpis = self._data(date_to='2026-02-28')['kpis']
+        self.assertEqual(kpis['budget_coverage_pct'], 100.0)
+        self.assertEqual((kpis['budget_items'], kpis['items_total']), (2, 2))
+        self.assertFalse(kpis['cost_withheld'])
+        # 3.02 (15000 of 69000) loses its rate: 54000 / 69000 is covered.
+        self._unbudget(self.a2)
+        kpis = self._data(date_to='2026-02-28')['kpis']
+        self.assertEqual(kpis['budget_coverage_pct'],
+                         round(54000.0 * 100 / TOTAL, 1))
+        self.assertEqual((kpis['budget_items'], kpis['items_total']), (1, 2))
+
+    def test_cpi_and_eac_wait_for_enough_of_the_bill_to_be_budgeted(self):
+        self._unbudget(self.a2)  # 78.3% covered, under the default 80
+        kpis = self._data(date_to='2026-02-28')['kpis']
+        self.assertTrue(kpis['cost_withheld'])
+        self.assertEqual(kpis['evm_basis'], 'selling')
+        for key in ('cpi', 'eac', 'bac'):
+            self.assertIsNone(kpis[key], key)
+        # SPI and the earned value stay, on the selling rates.
+        self.assertEqual(kpis['earned_value'], 15000.0)
+        planned = 0.4 * TOTAL + 0.6 * TOTAL * 28 / 59
+        self.assertEqual(kpis['spi'], round(15000.0 / planned, 2))
+        # A lower threshold shows them again.
+        self.env['ir.config_parameter'].sudo().set_param(
+            'construction_store.cpi_min_budget_coverage', '70')
+        kpis = self._data(date_to='2026-02-28')['kpis']
+        self.assertFalse(kpis['cost_withheld'])
+        self.assertEqual(kpis['evm_basis'], 'cost')
+        self.assertIsNotNone(kpis['cpi'])
+        self.assertIsNotNone(kpis['eac'])
+        # A threshold above the coverage hides them; a bad value means 80.
+        self.env['ir.config_parameter'].sudo().set_param(
+            'construction_store.cpi_min_budget_coverage', '90')
+        self.assertIsNone(self._data(date_to='2026-02-28')['kpis']['cpi'])
+        self.env['ir.config_parameter'].sudo().set_param(
+            'construction_store.cpi_min_budget_coverage', 'abc')
+        self.assertIsNone(self._data(date_to='2026-02-28')['kpis']['cpi'])
+
+    def test_a_reader_gets_no_budget_coverage(self):
+        kpis = self._data(self.reader, date_to='2026-02-28')['kpis']
+        for key in ('budget_coverage_pct', 'budget_items', 'items_total',
+                    'cpi_min_coverage'):
+            self.assertIsNone(kpis[key], key)
+        self.assertFalse(kpis['cost_withheld'])
+
     def test_a_zero_cost_gives_no_index_and_no_estimate(self):
         kpis = self._data(date_to='2025-12-31')['kpis']
         # Before the first measurement and before any cost.
@@ -266,22 +344,28 @@ class TestDashboardEvm(SscStoreCase):
     # --- labour: timesheet hours at the employee's hourly cost ----------------
 
     def _timesheets(self, hourly_cost=10.0):
-        """January: 10 h. February: 8 h on the 5th, 2 h of overtime on the 6th."""
+        """January: 10 h. February: 8 h on the 5th, 2 h of overtime on the 6th.
+        Each line carries its cost as its analytic amount, the hours at the
+        hourly cost and overtime at 1.25, written here as Construction Attendance
+        prices it so the figures do not hang on that module."""
         Line = self.env['account.analytic.line']
         if 'employee_id' not in Line._fields:
             self.skipTest("Timesheets are not installed.")
         employee = self.env['hr.employee'].create({
             'name': "Mason (evm test)", 'hourly_cost': hourly_cost,
             'company_id': self.company.id})
-        for day, hours, name in (
-                ('2026-01-20', 10.0, "[BIO] day"),
-                ('2026-02-05', 8.0, "[BIO] day"),
-                ('2026-02-06', 2.0, "[BIO] night - Overtime")):
-            Line.create({'name': name, 'project_id': self.project.id,
-                         'employee_id': employee.id, 'unit_amount': hours,
-                         'date': day})
+        lines = Line
+        for day, hours, name, factor in (
+                ('2026-01-20', 10.0, "[BIO] day", 1.0),
+                ('2026-02-05', 8.0, "[BIO] day", 1.0),
+                ('2026-02-06', 2.0, "[BIO] night - Overtime", 1.25)):
+            line = Line.create({'name': name, 'project_id': self.project.id,
+                                'employee_id': employee.id, 'unit_amount': hours,
+                                'date': day})
+            line.write({'amount': -hours * hourly_cost * factor})
+            lines |= line
         self.env.flush_all()
-        return employee
+        return lines
 
     def _hr_user(self):
         return new_test_user(
@@ -305,6 +389,12 @@ class TestDashboardEvm(SscStoreCase):
         # 15000 earned over 500 of material and 205 of labour.
         self.assertEqual(data['kpis']['cpi'], round(EARNED_FEB / 705.0, 2))
         self.assertEqual(data['kpis']['labour_state'], 'ok')
+        # The Actual Cost card: the 500 of the cost report and the 205 the
+        # timesheets of the job cost.
+        self.assertEqual(data['kpis']['actual_labour'], 205.0)
+        self.assertEqual(data['kpis']['actual_cost'], 705.0)
+        # 705 of the 50500 budgeted.
+        self.assertEqual(data['kpis']['actual_pct_of_budget'], 1.4)
 
     def test_labour_is_cut_at_the_end_date(self):
         self._timesheets()
@@ -314,12 +404,19 @@ class TestDashboardEvm(SscStoreCase):
         self.assertEqual(data['kpis']['cpi'], round(EARNED_JAN / 180.0, 2))
         self.assertEqual(data['s_curve'][-1]['actual'], 180.0)
 
-    def test_overtime_costs_its_factor(self):
-        self._timesheets()
-        self.env['ir.config_parameter'].set_param('construction.overtime_factor', '2')
+    def test_labour_is_what_the_timesheets_carry(self):
+        # One cost of labour: the analytic amount on the lines, which Project
+        # Profitability reads too. Priced at a factor of 2, the overtime line
+        # costs 40, and February with it.
+        overtime = self._timesheets().filtered(
+            lambda line: line.name.endswith(" - Overtime"))
+        overtime.write({'amount': -40.0})
+        # The old overtime factor system parameter prices nothing here.
+        self.env['ir.config_parameter'].set_param('construction.overtime_factor', '3')
         data = self._data(self._hr_user(), date_to='2026-02-28')
         months = {m['month']: m for m in data['monthly']}
         self.assertEqual(months['2026-02']['labour'], 80.0 + 40.0)
+        self.assertEqual(data['kpis']['actual_labour'], 220.0)
 
     def test_a_zero_hourly_cost_adds_no_labour(self):
         self._timesheets(hourly_cost=0.0)
@@ -360,6 +457,9 @@ class TestDashboardEvm(SscStoreCase):
             self.assertTrue(all(m['labour'] is None for m in data['monthly']))
             # the other costs are still there
             self.assertEqual(data['s_curve'][-1]['actual'], 500.0)
+            self.assertIsNone(data['kpis']['actual_labour'])
+            if user == engineer:
+                self.assertEqual(data['kpis']['actual_cost'], 500.0)
 
     def test_without_timesheets_the_cost_is_the_material_one(self):
         with patch.object(type(self.env['construction.project.dashboard']),

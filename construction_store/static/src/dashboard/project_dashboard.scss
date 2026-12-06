@@ -339,28 +339,6 @@ $construction-gap: 16px;
         color: $o-gray-600;
     }
 
-    // under the monthly chart: what a hatched labour bar means
-    .o_construction_panel_note {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        margin-top: 8px;
-        font-size: 0.75rem;
-        color: $o-gray-600;
-    }
-
-    .o_construction_hatch_swatch {
-        flex: 0 0 auto;
-        width: 12px;
-        height: 12px;
-        border-radius: 2px;
-        background: repeating-linear-gradient(
-            -45deg,
-            var(--construction-c-gold) 0 2px,
-            rgba(176, 127, 18, 0.3) 2px 5px
-        );
-    }
-
     .o_construction_panel_link {
         flex: 0 0 auto;
         padding: 0;

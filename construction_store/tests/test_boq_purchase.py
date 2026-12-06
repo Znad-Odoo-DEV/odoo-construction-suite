@@ -4,11 +4,11 @@ from odoo import Command
 from odoo.exceptions import ValidationError
 from odoo.tests import tagged
 
-from .common import SscStoreCase
+from .common import ConstructionStoreCase
 
 
 @tagged('post_install', '-at_install', 'construction_store')
-class TestBoqPurchase(SscStoreCase):
+class TestBoqPurchase(ConstructionStoreCase):
 
     @classmethod
     def setUpClass(cls):

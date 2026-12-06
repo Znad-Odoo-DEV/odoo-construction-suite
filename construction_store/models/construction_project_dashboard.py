@@ -14,16 +14,17 @@ The SPC / subcontract data, Approvals, the measurements (construction_progress) 
 programme (construction_planning) are not dependencies of this module: they are read
 only when their models and fields are there.
 
-Labour is what the payroll booked on the project, draft or posted (Construction
-Payroll's salary batch entry, or Odoo's own payslips, read softly too: neither
-is a dependency); a month with no payroll entry yet is estimated from the
-timesheets, and the payload says which months are.
+Labour is what the projects' timesheets cost: the analytic amount they
+carry (Odoo prices a timesheet at the employee's hourly cost, Construction Attendance
+adds the overtime factor). It is one figure everywhere: the Actual Cost card,
+the monthly chart, the S-curve and the cost index, and the tasks. The salary
+entry charges no project (Construction Payroll), so it is not read here.
 """
 from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError
-from odoo.tools import float_compare, float_round, format_date
+from odoo.tools import float_round, format_date
 from odoo.tools.misc import formatLang
 
 GROUP_READER = 'construction_project.group_project_reader'
@@ -38,7 +39,7 @@ PROGRAMME_FIELDS = frozenset((
     'date_start_baseline', 'date_finish_baseline'))
 
 
-class SscProjectDashboard(models.AbstractModel):
+class ConstructionProjectDashboard(models.AbstractModel):
     _name = 'construction.project.dashboard'
     _description = "Progress and Planning Dashboard"
 
@@ -52,6 +53,17 @@ class SscProjectDashboard(models.AbstractModel):
     def _construction_pct(self, part, whole):
         """A share between 0 and 100 (one decimal), or None without a whole."""
         return float_round(part * 100.0 / whole, precision_digits=1) if whole else None
+
+    @api.model
+    def _construction_min_budget_coverage(self):
+        """The share (0 to 100) of the bill that must have budget rates before
+        the cost index and the estimate at completion are given."""
+        value = self.env['ir.config_parameter'].sudo().get_param(
+            'construction_store.cpi_min_budget_coverage')
+        try:
+            return float(value) if value not in (None, False, '') else 80.0
+        except ValueError:
+            return 80.0
 
     @api.model
     def _construction_index(self, part, whole):
@@ -174,6 +186,39 @@ class SscProjectDashboard(models.AbstractModel):
                 months[key] = months.get(key, 0.0) + amounts.get(request.id, 0.0)
         return months
 
+    @api.model
+    def _construction_can_budget(self):
+        """Whether the user may see the budget rates, so the budgeted cost,
+        the margin and the indexes built on them: engineers and above. The
+        dashboard and the project update both ask this one question."""
+        return self.env.user.has_group(GROUP_ENGINEER)
+
+    @api.model
+    def construction_update_figures(self, project):
+        """The figures a new Project Update of a construction job opens with,
+        read as the current user: what he may see on the dashboard is what is
+        written. Progress and the schedule index for every reader; the costs
+        only where `_construction_can_budget` says so. None when the project is not a
+        construction one, is not readable on the dashboard, or has no bill."""
+        project.ensure_one()
+        if (not project.is_construction
+                or not self.env.user.has_group(GROUP_READER)):
+            return None
+        data = self.get_dashboard_data(project_ids=project.ids)
+        kpis = data['kpis']
+        if data['filters']['project_ids'] != project.ids or not kpis['boq_value']:
+            return None
+        figures = {
+            'progress': kpis['progress_pct'],
+            'spi': kpis['spi'],
+            'costs': None,
+        }
+        if self._construction_can_budget():
+            figures['costs'] = {
+                key: kpis[key] for key in (
+                    'budget_cost', 'actual_cost', 'cpi', 'eac', 'margin_pct')}
+        return figures
+
     # --- the call -----------------------------------------------------------
 
     @api.model
@@ -191,7 +236,7 @@ class SscProjectDashboard(models.AbstractModel):
                      if date_from else False)
         date_to = (fields.Date.to_string(fields.Date.to_date(date_to))
                    if date_to else False)
-        can_budget = self.env.user.has_group(GROUP_ENGINEER)
+        can_budget = self._construction_can_budget()
         can_cost_report = self.env['construction.boq.cost.report'].has_access('read')
         can_progress = ('construction.progress.line' in self.env and self.env[
             'construction.progress.line'].has_access('read'))
@@ -215,6 +260,9 @@ class SscProjectDashboard(models.AbstractModel):
                         'date_to': date_to},
             'projects': [{'id': p.id, 'name': p.name} for p in available],
         }
+        can_subcontracts = (
+            'construction.subcontract' in self.env
+            and self.env['construction.subcontract'].has_access('read'))
         # From here on, only the projects the user may read are touched.
         labour_state = self._construction_labour_state()
         with_labour = labour_state == 'ok'
@@ -222,8 +270,11 @@ class SscProjectDashboard(models.AbstractModel):
         _ = self.env._
         Line = self.env['construction.boq.line']
         Report = self.env['construction.boq.cost.report']
+        # a Variation Order's item is money only once the order is approved
         line_domain = [('project_id', 'in', pids), ('state', '=', 'approved'),
-                       ('display_type', '=', False)]
+                       ('display_type', '=', False),
+                       '|', ('is_variation', '=', False),
+                       ('vo_request_id.state', '=', 'approved')]
         report_domain = [('project_id', 'in', pids),
                          ('boq_state', '=', 'approved')]
 
@@ -249,8 +300,13 @@ class SscProjectDashboard(models.AbstractModel):
         budget_cost = sum(r['budget_cost'] for r in by_work_type)
         # Item actuals are the cost control of the whole job: the date range
         # limits the money that moves (issues, purchases, certificates), not
-        # what each item has cost since it started.
-        actual_cost = sum(r['actual_cost'] for r in by_work_type)
+        # what each item has cost since it started. Labour has no item: what
+        # the job's timesheets cost is added to the card, for a user who may
+        # read what labour costs.
+        labour_cost = (sum(self._construction_labour_by_month(pids, False, False).values())
+                       if with_labour else None)
+        actual_cost = (sum(r['actual_cost'] for r in by_work_type)
+                       + (labour_cost or 0.0))
         for row in by_work_type:
             for key in ('boq_value', 'budget_cost', 'actual_cost'):
                 row[key] = self._construction_round(row[key])
@@ -293,9 +349,24 @@ class SscProjectDashboard(models.AbstractModel):
         # Without budget rates to read (a reader, or a bill with none) the
         # measurements and the programme are valued at the selling rates, as
         # an index of progress only: no cost index then, and no cost leaves.
+        # An approved measurement is work done by the day it was approved,
+        # whatever day its period ends: without an end date every approved
+        # measurement counts, as on the project form; an end date cuts at it.
         status_date = self._construction_months(date_to)[0]
-        cost_basis = bool(can_budget and budget_cost > 0)
-        earned_by_month = self._construction_earned_by_month(pids, status_date, cost_basis)
+        earned_until = status_date if date_to else None
+        # The budget is read only as far as it covers the bill: with a few
+        # items budgeted the cost index and the estimate at completion would
+        # compare the cost of the whole job with the budget of a part of it.
+        [(covered_value, items_budgeted)] = Line._read_group(
+            line_domain + [('cost_unit', '>', 0.0)], [],
+            ['amount:sum', '__count'])
+        items_total = Line.search_count(line_domain)
+        coverage = (self._construction_pct(covered_value, boq_value)
+                    if can_budget else None)
+        min_coverage = self._construction_min_budget_coverage()
+        enough_budget = bool(coverage is not None and coverage >= min_coverage)
+        cost_basis = bool(can_budget and budget_cost > 0 and enough_budget)
+        earned_by_month = self._construction_earned_by_month(pids, earned_until, cost_basis)
         earned_sell = (sum(earned_by_month['selling'].values())
                        if earned_by_month is not None else None)
         basis = 'cost' if cost_basis else 'selling'
@@ -308,7 +379,7 @@ class SscProjectDashboard(models.AbstractModel):
                    if activities else None)
         # The cost index compares like with like: what the work had cost by
         # the same status date, not what the items cost since the job began.
-        cost_by_month, labour_estimated = self._construction_cost_by_month(
+        cost_by_month = self._construction_cost_by_month(
             pids, status_date, with_labour)
         cost_to_date = sum(cost_by_month.values())
 
@@ -326,6 +397,9 @@ class SscProjectDashboard(models.AbstractModel):
             'margin_amount': (self._construction_round(priced_value - priced_cost)
                               if can_budget and priced_value else None),
             'actual_cost': self._construction_round(actual_cost),
+            # The labour in the actual cost: None when it is not in it.
+            'actual_labour': (self._construction_round(labour_cost)
+                              if labour_cost is not None else None),
             'actual_pct_of_budget': (self._construction_pct(actual_cost, budget_cost)
                                      if can_budget else None),
             'materials_issued': self._construction_round(issued),
@@ -345,6 +419,15 @@ class SscProjectDashboard(models.AbstractModel):
                               if planned is not None else None),
             'evm_basis': basis,
             'bac': self._construction_round(budget_cost) if cost_basis else None,
+            # How much of the bill the budget rates cover, and whether that
+            # is too little for the cost index and the estimate (None for a
+            # reader, who gets no budget figures).
+            'budget_coverage_pct': coverage,
+            'budget_items': items_budgeted if can_budget else None,
+            'items_total': items_total if can_budget else None,
+            'cpi_min_coverage': min_coverage if can_budget else None,
+            'cost_withheld': bool(can_budget and budget_cost > 0
+                                  and not enough_budget),
             # What the client sees: what the measurements bill, of the bill.
             'progress_pct': (self._construction_pct(earned_sell, boq_value)
                              if earned_sell is not None else None),
@@ -353,10 +436,6 @@ class SscProjectDashboard(models.AbstractModel):
             'cpi': (self._construction_index(earned, cost_to_date)
                     if cost_basis and labour_state != 'denied' else None),
             'labour_state': labour_state,
-            # The months whose labour, in the cost to date, is estimated from
-            # the timesheets: they have no payroll entry yet.
-            'labour_estimated_months': (sorted(labour_estimated)
-                                        if with_labour else None),
             'spi': self._construction_index(earned, planned),
         }
         cpi = data['kpis']['cpi']
@@ -376,6 +455,8 @@ class SscProjectDashboard(models.AbstractModel):
             pids, date_from, date_to, can_budget)
         data['over_budget_items'] = (
             self._construction_over_budget(over_domain) if can_budget else [])
+        data['subcontracts'] = (
+            self._construction_subcontracts(pids) if can_subcontracts else [])
 
         # Drill-down actions: the records behind a figure.
         move_domain = (self._construction_consumption_domain(pids)
@@ -414,7 +495,8 @@ class SscProjectDashboard(models.AbstractModel):
             drill['earned_value'] = self._construction_action(
                 _("Earned Value"), 'construction.progress.line',
                 self._construction_earned_domain(pids)
-                + [('date_to', '<=', status_date.isoformat())])
+                + ([('date_to', '<=', earned_until.isoformat())]
+                   if earned_until else []))
         if activities and can_programme:
             drill['planned_value'] = self._construction_action(
                 _("Planned Value"), 'construction.programme.activity',
@@ -448,7 +530,7 @@ class SscProjectDashboard(models.AbstractModel):
               _("Consumptions waiting for an engineer"),
               n_waiting, 'warning', 'stock.picking', waiting_domain)
         alert('items_no_rate', _("Items without a budget rate"),
-              n_no_rate, 'info', 'construction.boq.line', no_rate_domain)
+              n_no_rate, 'warning', 'construction.boq.line', no_rate_domain)
         alert('items_no_material', _("Items without a material"),
               n_no_material, 'info', 'construction.boq.line', no_material_domain)
         order = {'danger': 0, 'warning': 1, 'info': 2}
@@ -470,10 +552,8 @@ class SscProjectDashboard(models.AbstractModel):
     def _construction_money_by_month(self, pids, date_from, date_to, labour=False):
         """The money that moved between the dates, per month ('YYYY-MM'):
         materials issued less returned, direct purchases, subcontract
-        certified and, when `labour`, what labour cost (the payroll booked on
-        the projects, estimated from the timesheets in a month with no payroll
-        entry yet), each {month: amount}; and the months whose labour is
-        estimated."""
+        certified and, when `labour`, what the timesheets cost, each
+        {month: amount}."""
         def by_month(groups, into, sign=1.0):
             for key, total in groups:
                 if key:
@@ -502,22 +582,19 @@ class SscProjectDashboard(models.AbstractModel):
                 subcontract[key] = subcontract.get(key, 0.0) - drawn
         money = {'materials': materials, 'purchases': purchases,
                  'subcontract': subcontract}
-        estimated = set()
         if labour:
-            money['labour'], estimated = self._construction_labour_by_month(
-                pids, date_from, date_to)
-        return money, estimated
+            money['labour'] = self._construction_labour_by_month(pids, date_from, date_to)
+        return money
 
     @api.model
     def _construction_monthly(self, pids, date_from, date_to, labour=False):
         """The last 12 months ending at date_to (or today), oldest first,
         every month present: materials issued, purchases, subcontract and
-        labour (None when it is not there or not for this user), and whether
-        that labour is estimated from the timesheets (no payroll entry yet)."""
+        labour (None when it is not there or not for this user)."""
         end, months = self._construction_months(date_to)
         lo = max(filter(None, [months[0].isoformat(), date_from]))
         hi = min(filter(None, [end.isoformat(), date_to]))
-        money, estimated = self._construction_money_by_month(pids, lo, hi, labour)
+        money = self._construction_money_by_month(pids, lo, hi, labour)
         result = []
         for month in months:
             key = month.strftime('%Y-%m')
@@ -529,7 +606,6 @@ class SscProjectDashboard(models.AbstractModel):
                 'subcontract': self._construction_round(money['subcontract'].get(key)),
                 'labour': (self._construction_round(money['labour'].get(key))
                            if labour else None),
-                'labour_estimated': key in estimated,
             })
         return result
 
@@ -546,7 +622,8 @@ class SscProjectDashboard(models.AbstractModel):
     @api.model
     def _construction_earned_by_month(self, pids, end, with_cost=False):
         """What the approved measurements of the projects are worth, per month
-        of their end date, up to `end`: {'selling': {'YYYY-MM': value},
+        of their end date, up to `end` (all of them when `end` is None):
+        {'selling': {'YYYY-MM': value},
         'cost': {...}}, the first at the bill's selling rates (what they bill),
         the second, when `with_cost`, at the budget rates of the items
         (quantity x cost per unit). None without construction_progress, or when the
@@ -560,7 +637,7 @@ class SscProjectDashboard(models.AbstractModel):
         if not Line.search_count(domain, limit=1):
             return None
         groups = Line._read_group(
-            domain + [('date_to', '<=', end.isoformat())],
+            domain + ([('date_to', '<=', end.isoformat())] if end else []),
             ['date_to:month', 'boq_line_id'],
             ['amount_period:sum', 'quantity:sum'])
         selling, cost = {}, {}
@@ -594,7 +671,9 @@ class SscProjectDashboard(models.AbstractModel):
         boq_value, boq_cost = {}, {}
         for project, value, cost in env['construction.boq.line']._read_group(
                 [('project_id', 'in', pids), ('state', '=', 'approved'),
-                 ('display_type', '=', False)],
+                 ('display_type', '=', False),
+                 '|', ('is_variation', '=', False),
+                 ('vo_request_id.state', '=', 'approved')],
                 ['project_id'], ['amount:sum', 'amount_cost:sum']):
             boq_value[project.id] = value
             boq_cost[project.id] = cost if with_cost else 0.0
@@ -627,17 +706,15 @@ class SscProjectDashboard(models.AbstractModel):
     @api.model
     def _construction_cost_by_month(self, pids, end, labour=False):
         """What the work cost up to `end` (materials issued less returned,
-        direct purchases, subcontract certified and, when `labour`, the
-        payroll booked on the projects, estimated from the timesheets in a
-        month with no payroll entry yet), per month: ({'YYYY-MM': amount},
-        {months whose labour is estimated})."""
-        money, estimated = self._construction_money_by_month(
+        direct purchases, subcontract certified and, when `labour`, what the
+        timesheets cost), per month: {'YYYY-MM': amount}."""
+        money = self._construction_money_by_month(
             pids, False, end.isoformat(), labour)
         cost = {}
         for figures in money.values():
             for key, total in figures.items():
                 cost[key] = cost.get(key, 0.0) + total
-        return cost, estimated
+        return cost
 
     @api.model
     def _construction_s_curve(self, date_to, earned_by_month, activities, cost,
@@ -710,8 +787,8 @@ class SscProjectDashboard(models.AbstractModel):
         """'absent' without timesheets or hourly costs, 'denied' when the user
         may not have them, else 'ok'. The hourly cost is HR data: it is for
         users who can read timesheets and either hold the field's groups or
-        are project managers. The same right gives the payroll booked on the
-        projects, as a total per month only. Run as the user, before the
+        are project managers. The same right gives what the timesheets cost,
+        as totals only. Run as the user, before the
         figures are aggregated as superuser; no figure of one employee is ever
         returned."""
         env = self.env
@@ -729,224 +806,75 @@ class SscProjectDashboard(models.AbstractModel):
 
     @api.model
     def _construction_labour_figures(self, domain, groupby):
-        """The timesheet hours of `domain` at the employees' hourly cost, one
-        grouped query for the hours and one for the overtime: a list of
-        (group keys, employee, hours, overtime hours, cost). Overtime is what
-        the punches flag (a name ending " - Overtime") and
-        costs the factor of `construction.overtime_factor`. Only for the aggregate: the
-        caller never returns a figure of one employee."""
+        """The timesheet hours of `domain` and what they cost, one grouped
+        query for the hours and the cost and one for the overtime hours: a
+        list of (group keys, employee, hours, overtime hours, cost). The cost
+        is the analytic amount the lines carry (minus it): Odoo prices a
+        timesheet at the employee's hourly cost and Construction Attendance adds the
+        overtime factor, so this is the figure Project Profitability shows.
+        Overtime is what the punches flag (a name ending " - Overtime"). Only
+        for the aggregate: the caller never returns a figure of one employee."""
         Line = self.env['account.analytic.line']
         domain = list(domain) + [('employee_id', '!=', False)]
         overtime = [('name', '=like', '% - Overtime')]
-        factor = float(self.env['ir.config_parameter'].get_param(
-            'construction.overtime_factor', '1.25') or 1.25)
         spec = list(groupby) + ['employee_id']
-        total = {tuple(row[:-1]): row[-1] for row in Line._read_group(
-            domain, spec, ['unit_amount:sum'])}
+        total = {tuple(row[:-2]): row[-2:] for row in Line._read_group(
+            domain, spec, ['unit_amount:sum', 'amount:sum'])}
         extra = {tuple(row[:-1]): row[-1] for row in Line._read_group(
             domain + overtime, spec, ['unit_amount:sum'])}
-        result = []
-        for key, hours in total.items():
-            night = extra.get(key, 0.0)
-            cost = key[-1].hourly_cost or 0.0
-            result.append((key[:-1], key[-1], hours, night,
-                           (hours - night) * cost + night * cost * factor))
-        return result
-
-    @api.model
-    def _construction_payroll_journals(self, companies):
-        """The journals the companies post their payroll in: each one's Salary
-        Journal of Construction Payroll (`construction_salary_journal_id`), where the salary
-        batch posts its entry. Read softly: the payroll is not a dependency of
-        this module (it needs Odoo's Enterprise payroll), and without it there
-        is none. A method of its own, so that another payroll can add its
-        journal."""
-        if 'construction_salary_journal_id' not in self.env['res.company']._fields:
-            return self.env['account.journal']
-        return companies.sudo().construction_salary_journal_id
-
-    @api.model
-    def _construction_payslip_moves(self, companies):
-        """The entries Odoo's own payroll (hr_payroll_account) posted for the
-        companies' payslips, when it is installed. Construction Payroll books its
-        salaries in a batch entry of its own; a company paid through Odoo's
-        payslips books them there. Only the entries of payslips count, not the
-        rest of the journal they were posted in."""
-        env = self.env
-        Move = env['account.move']
-        if 'hr.payslip' not in env or 'move_id' not in env['hr.payslip']._fields:
-            return Move
-        groups = env['hr.payslip'].sudo()._read_group(
-            [('move_id', '!=', False), ('company_id', 'in', companies.ids)],
-            ['move_id'])
-        return Move.browse([move.id for (move,) in groups])
-
-    @api.model
-    def _construction_payroll_move_domain(self, companies):
-        """account.move domain of the companies' payroll entries, whatever
-        their state: those of their payroll journals and those of Odoo's
-        payslips. None when there is no payroll to read; every month is then
-        estimated."""
-        journals = self._construction_payroll_journals(companies)
-        moves = self._construction_payslip_moves(companies)
-        terms = []
-        if journals:
-            terms.append(('journal_id', 'in', journals.ids))
-        if moves:
-            terms.append(('id', 'in', moves.ids))
-        if not terms:
-            return None
-        return ([('company_id', 'in', companies.ids)]
-                + ['|'] * (len(terms) - 1) + terms)
-
-    @api.model
-    def _construction_analytic_amounts(self, balance, distribution, root_plans,
-                              currency, precision):
-        """The analytic amounts posting a journal item of `balance` with this
-        `distribution` writes, one (key, amount) per key of the distribution:
-        what Odoo's account.move.line._prepare_analytic_lines and
-        _round_analytic_distribution_line do, mirrored so that a draft entry
-        reads as it will once posted. A key may name accounts of several plans
-        ("12,34", one line for all of them); a plan that reaches 100% takes
-        the remainder; each amount is rounded and the rounding error spread
-        back. `root_plans` maps each existing account to its root plan (an
-        account that is gone counts for nothing, as in Odoo)."""
-        on_plan = {}
-        amounts = []
-        for key, share in distribution.items():
-            share = float(share)
-            amount = 0.0
-            for account_id in key.split(','):
-                plan = root_plans.get(int(account_id)) if account_id.isdigit() else None
-                if plan is None:
-                    continue
-                reached = on_plan.get(plan, 0.0) + share
-                if float_compare(reached, 100, precision_digits=precision) == 0:
-                    amount = -balance * (100 - on_plan.get(plan, 0.0)) / 100.0
-                else:
-                    amount = -balance * share / 100.0
-                on_plan[plan] = reached
-            if not currency.is_zero(amount):
-                amounts.append([key, amount])
-        error = 0.0
-        for item in amounts:
-            rounded = currency.round(item[1])
-            error += rounded - item[1]
-            item[1] = rounded
-        for item in amounts:
-            if currency.is_zero(error):
-                break
-            step = max(currency.rounding,
-                       abs(currency.round(error / len(amounts))))
-            if error < 0.0:
-                item[1] += step
-                error += step
-            else:
-                item[1] -= step
-                error -= step
-        return amounts
-
-    @api.model
-    def _construction_draft_payroll_by_month(self, accounts, move_domain, date_from,
-                                    date_to):
-        """What the draft payroll entries charge the analytic `accounts`, per
-        month: {'YYYY-MM': amount}. Odoo writes the analytic lines of an entry
-        only when it is posted, so a draft entry has none: its items on an
-        expense account that name one of the accounts are read instead, in one
-        query, and each is split by its distribution as posting will split it
-        (_construction_analytic_amounts). A key naming one of the accounts counts once,
-        as its one analytic line will."""
-        env = self.env
-        lines = env['account.move.line'].sudo().search_fetch(
-            [('move_id', 'any', move_domain + [('state', '=', 'draft')]),
-             ('account_id.internal_group', '=', 'expense'),
-             ('analytic_distribution', 'in', accounts.ids)]
-            + self._construction_range('date', date_from, date_to),
-            ['date', 'balance', 'analytic_distribution', 'company_id'])
-        if not lines:
-            return {}
-        wanted = {str(account_id) for account_id in accounts.ids}
-        named = {int(account_id) for line in lines
-                 for key in line.analytic_distribution or {}
-                 for account_id in key.split(',') if account_id.isdigit()}
-        root_plans = {account.id: account.root_plan_id.id for account in env[
-            'account.analytic.account'].sudo().browse(named).exists()}
-        precision = env['decimal.precision'].precision_get('Percentage Analytic')
-        months = {}
-        for line in lines:
-            month = line.date.strftime('%Y-%m')
-            for key, amount in self._construction_analytic_amounts(
-                    line.balance, line.analytic_distribution or {}, root_plans,
-                    line.company_id.currency_id, precision):
-                if not wanted.isdisjoint(key.split(',')):
-                    months[month] = months.get(month, 0.0) - amount
-        return months
+        return [(key[:-1], key[-1], hours, extra.get(key, 0.0), -amount)
+                for key, (hours, amount) in total.items()]
 
     @api.model
     def _construction_labour_by_month(self, pids, date_from, date_to):
-        """What labour cost the projects between the dates, per month:
-        ({'YYYY-MM': amount}, {the months estimated}).
-
-        Labour is the payroll booked on the project, draft or posted, from the
-        payroll entries of the dashboard's companies (each company's own
-        payroll journal, and Odoo's payslips), on an expense account, by the
-        month of their date and whatever their sign (a reversed entry takes
-        its cost back); a cancelled entry never counts. A posted entry is read
-        on its analytic lines on the project's analytic account (minus their
-        amount); a draft one has none yet, and its items are split by their
-        distribution as posting will split them. Grouped by month: no figure
-        of one employee is read.
-
-        A month in which the project's company has no payroll entry between
-        the dates, draft or posted (the month being worked, or a month before
-        payroll went live), has nothing booked yet: its labour is estimated
-        from the project's timesheets, the hours at the employee's hourly cost
-        with overtime at its factor, and the month is said to be estimated. A
-        month with a payroll entry is never estimated, also when that payroll
-        charged nothing to the project (staff not split by project): what the
-        payroll booked is what labour cost the project, and the timesheets
-        would count a second time money another project was charged.
-        """
-        env = self.env
-        companies = env.companies
+        """What the projects' timesheets between the dates cost, per month
+        ({'YYYY-MM': amount}): minus the analytic amount they carry. Every
+        month is read the same way; the salary entry charges no project (Construction
+        Payroll), so there is nothing else to add. Grouped by month: no figure
+        of one employee is read."""
         months = {}
-        paid = {}
-        move_domain = self._construction_payroll_move_domain(companies)
-        if move_domain is not None:
-            for company, month in env['account.move'].sudo()._read_group(
-                    move_domain + [('state', 'in', ('draft', 'posted'))]
-                    + self._construction_range('date', date_from, date_to),
-                    ['company_id', 'date:month']):
-                paid.setdefault(company.id, set()).add(month.strftime('%Y-%m'))
-            accounts = env['project.project'].browse(pids).account_id
-            booked = env['account.analytic.line'].sudo()._read_group(
-                [('account_id', 'in', accounts.ids),
-                 ('general_account_id.internal_group', '=', 'expense'),
-                 ('move_line_id.move_id', 'any',
-                  move_domain + [('state', '=', 'posted')])]
+        for month, amount in self.env['account.analytic.line']._read_group(
+                [('project_id', 'in', pids), ('employee_id', '!=', False)]
                 + self._construction_range('date', date_from, date_to),
-                ['date:month'], ['amount:sum']) if accounts else []
-            for month, amount in booked:
+                ['date:month'], ['amount:sum']):
+            if month:
                 key = month.strftime('%Y-%m')
                 months[key] = months.get(key, 0.0) - amount
-            if accounts:
-                for key, amount in self._construction_draft_payroll_by_month(
-                        accounts, move_domain, date_from, date_to).items():
-                    months[key] = months.get(key, 0.0) + amount
-        # A project of no company is paid by whichever company pays a month.
-        paid_by_any = set().union(*paid.values())
-        estimated = set()
-        for (project, month), _employee, _hours, _night, cost in (
-                self._construction_labour_figures(
-                    [('project_id', 'in', pids)]
-                    + self._construction_range('date', date_from, date_to),
-                    ['project_id', 'date:month'])):
-            if not month:
-                continue
-            key = month.strftime('%Y-%m')
-            if key in (paid.get(project.company_id.id, ())
-                       if project.company_id else paid_by_any):
-                continue
-            months[key] = months.get(key, 0.0) + cost
-            estimated.add(key)
-        return months, estimated
+        return months
+
+    @api.model
+    def _construction_subcontracts(self, pids):
+        """One row per running or finished subcontract of the projects, with
+        what was committed, certified, billed and paid, and a last row with
+        the totals. A position to date: the date filter does not apply.
+        Empty without the subcontract modules (the figures come from them)."""
+        env = self.env
+        needed = ('amount_committed', 'amount_certified_net', 'amount_billed',
+                  'amount_paid', 'amount_to_pay', 'retention_balance',
+                  'advance_balance')
+        if ('construction.subcontract' not in env
+                or any(name not in env['construction.subcontract']._fields
+                       for name in needed)):
+            return []
+        contracts = env['construction.subcontract'].search([
+            ('project_id', 'in', pids),
+            ('state', 'not in', ('draft', 'cancelled'))], order='name, id')
+        if not contracts:
+            return []
+        keys = ('amount_committed', 'amount_certified_net', 'amount_billed',
+                'amount_paid', 'amount_to_pay', 'retention_balance',
+                'advance_balance')
+        rows = []
+        totals = dict.fromkeys(keys, 0.0)
+        for contract in contracts:
+            row = {'id': contract.id, 'name': contract.name,
+                   'partner': contract.partner_id.name or ''}
+            for key in keys:
+                row[key] = self._construction_round(contract[key])
+                totals[key] += contract[key]
+            rows.append(row)
+        rows.append(dict({key: self._construction_round(value)
+                          for key, value in totals.items()},
+                         id=False, name=env._("Total"), partner='',
+                         is_total=True))
+        return rows

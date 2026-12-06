@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 09:11+0000\n"
-"PO-Revision-Date: 2026-11-29 09:11+0000\n"
+"POT-Creation-Date: 2026-12-06 11:16+0000\n"
+"PO-Revision-Date: 2026-12-06 11:16+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -72,6 +72,11 @@ msgid "%s projects"
 msgstr ""
 
 #. module: construction_store
+#: model_terms:ir.ui.view,arch_db:construction_store.project_update_default_description_construction
+msgid "<u>Progress and Planning</u>"
+msgstr ""
+
+#. module: construction_store
 #: model:ir.model.fields,help:construction_store.field_stock_picking__construction_engineer_approval_needed
 msgid ""
 "A consumption that issues a material of the project's approved bill of "
@@ -110,12 +115,19 @@ msgstr ""
 #. module: construction_store
 #. odoo-javascript
 #: code:addons/construction_store/static/src/dashboard/chart_configs.js:0
+#: model_terms:ir.ui.view,arch_db:construction_store.project_update_default_description_construction
 msgid "Actual cost"
 msgstr ""
 
 #. module: construction_store
 #: model:ir.model.fields,help:construction_store.field_construction_boq_cost_report__used_percent
 msgid "Actual cost as a share of the estimated cost."
+msgstr ""
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Advance to Recover"
 msgstr ""
 
 #. module: construction_store
@@ -264,6 +276,12 @@ msgid "Bill of Quantities"
 msgstr ""
 
 #. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Billed"
+msgstr ""
+
+#. module: construction_store
 #. odoo-python
 #: code:addons/construction_store/models/construction_project_dashboard.py:0
 msgid ""
@@ -313,6 +331,7 @@ msgstr ""
 #. module: construction_store
 #. odoo-javascript
 #: code:addons/construction_store/static/src/dashboard/chart_configs.js:0
+#: model_terms:ir.ui.view,arch_db:construction_store.project_update_default_description_construction
 msgid "Budgeted cost"
 msgstr ""
 
@@ -325,12 +344,24 @@ msgstr ""
 #. module: construction_store
 #. odoo-javascript
 #: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "Budgeted: %(pct)s of the bill (%(done)s of %(all)s items)"
+msgstr ""
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
 msgid "CPI"
 msgstr ""
 
 #. module: construction_store
 #: model:ir.model.fields,field_description:construction_store.field_stock_picking__construction_can_approve
 msgid "Can Approve"
+msgstr ""
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Certified Net"
 msgstr ""
 
 #. module: construction_store
@@ -357,6 +388,12 @@ msgid "Code"
 msgstr ""
 
 #. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Committed"
+msgstr ""
+
+#. module: construction_store
 #: model:ir.model.fields,field_description:construction_store.field_construction_boq_cost_report__company_id
 msgid "Company"
 msgstr ""
@@ -365,6 +402,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:construction_store.field_stock_location__construction_project_id
 #: model:ir.model.fields,field_description:construction_store.field_stock_picking__construction_project_id
 msgid "Construction Project"
+msgstr ""
+
+#. module: construction_store
+#: model:ir.actions.server,name:construction_store.ir_cron_remind_weekly_update_ir_actions_server
+msgid "Construction: remind the project managers of the weekly update"
 msgstr ""
 
 #. module: construction_store
@@ -394,6 +436,12 @@ msgid "Consumptions waiting for an engineer"
 msgstr ""
 
 #. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Contract"
+msgstr ""
+
+#. module: construction_store
 #: model_terms:ir.ui.view,arch_db:construction_store.view_construction_boq_form_construction_store
 msgid "Cost Control"
 msgstr ""
@@ -411,6 +459,11 @@ msgid ""
 "Cost Performance Index: the earned value (budget cost of the work done) "
 "divided by what the work cost up to the end date. 1 or more is within "
 "budget."
+msgstr ""
+
+#. module: construction_store
+#: model_terms:ir.ui.view,arch_db:construction_store.project_update_default_description_construction
+msgid "Cost index (CPI)"
 msgstr ""
 
 #. module: construction_store
@@ -478,7 +531,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:construction_store.field_construction_boq_cost_report__display_name
 #: model:ir.model.fields,field_description:construction_store.field_construction_project_dashboard__display_name
 #: model:ir.model.fields,field_description:construction_store.field_hr_employee__display_name
-#: model:ir.model.fields,field_description:construction_store.field_product_template__display_name
+#: model:ir.model.fields,field_description:construction_store.field_project_project__display_name
+#: model:ir.model.fields,field_description:construction_store.field_project_update__display_name
 #: model:ir.model.fields,field_description:construction_store.field_purchase_order_line__display_name
 #: model:ir.model.fields,field_description:construction_store.field_res_users__display_name
 #: model:ir.model.fields,field_description:construction_store.field_stock_location__display_name
@@ -526,6 +580,11 @@ msgid "Engineer's To-Do"
 msgstr ""
 
 #. module: construction_store
+#: model_terms:ir.ui.view,arch_db:construction_store.project_update_default_description_construction
+msgid "Estimate at completion (EAC)"
+msgstr ""
+
+#. module: construction_store
 #. odoo-javascript
 #: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
 msgid ""
@@ -565,6 +624,12 @@ msgstr ""
 
 #. module: construction_store
 #. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid "Fill the budget rates of the remaining items"
+msgstr ""
+
+#. module: construction_store
+#. odoo-javascript
 #: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
 #: model_terms:ir.ui.view,arch_db:construction_store.view_construction_consumption_approval_list
 msgid "From"
@@ -584,18 +649,13 @@ msgid "Hand Over Tools"
 msgstr ""
 
 #. module: construction_store
-#. odoo-javascript
-#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
-msgid "Hatched labour: estimated from timesheets, no payroll entry yet"
-msgstr ""
-
-#. module: construction_store
 #: model:ir.model.fields,field_description:construction_store.field_account_move_line__id
 #: model:ir.model.fields,field_description:construction_store.field_construction_boq__id
 #: model:ir.model.fields,field_description:construction_store.field_construction_boq_cost_report__id
 #: model:ir.model.fields,field_description:construction_store.field_construction_project_dashboard__id
 #: model:ir.model.fields,field_description:construction_store.field_hr_employee__id
-#: model:ir.model.fields,field_description:construction_store.field_product_template__id
+#: model:ir.model.fields,field_description:construction_store.field_project_project__id
+#: model:ir.model.fields,field_description:construction_store.field_project_update__id
 #: model:ir.model.fields,field_description:construction_store.field_purchase_order_line__id
 #: model:ir.model.fields,field_description:construction_store.field_res_users__id
 #: model:ir.model.fields,field_description:construction_store.field_stock_location__id
@@ -705,6 +765,11 @@ msgid "Last 3 months"
 msgstr ""
 
 #. module: construction_store
+#: model_terms:ir.ui.view,arch_db:construction_store.project_update_default_description_construction
+msgid "Margin"
+msgstr ""
+
+#. module: construction_store
 #. odoo-javascript
 #: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
 msgid "Margin to Date"
@@ -723,6 +788,15 @@ msgstr ""
 #: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
 #: model:ir.model.fields,field_description:construction_store.field_construction_boq_cost_report__amount_materials
 msgid "Materials Issued"
+msgstr ""
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
+msgid ""
+"Materials issued, direct purchases and subcontract work certified to the BOQ"
+" items since the job began, and labour: what the timesheets of the job cost,"
+" their hours at the employee's hourly cost, overtime at its factor."
 msgstr ""
 
 #. module: construction_store
@@ -898,6 +972,12 @@ msgstr ""
 #. module: construction_store
 #. odoo-javascript
 #: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Paid"
+msgstr ""
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
 msgid "Period"
 msgstr ""
 
@@ -914,8 +994,7 @@ msgstr ""
 #: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
 msgid ""
 "Planned value, earned value and actual cost, cumulative, last 12 months. "
-"Labour is the payroll booked on the project, draft or posted; months with no"
-" payroll entry yet are estimated from timesheets."
+"Labour is what the timesheets cost."
 msgstr ""
 
 #. module: construction_store
@@ -926,13 +1005,13 @@ msgid ""
 msgstr ""
 
 #. module: construction_store
-#: model:ir.model,name:construction_store.model_product_template
-msgid "Product"
+#: model:ir.model,name:construction_store.model_stock_move_line
+msgid "Product Moves (Stock Move Line)"
 msgstr ""
 
 #. module: construction_store
-#: model:ir.model,name:construction_store.model_stock_move_line
-msgid "Product Moves (Stock Move Line)"
+#: model_terms:ir.ui.view,arch_db:construction_store.project_update_default_description_construction
+msgid "Progress (earned)"
 msgstr ""
 
 #. module: construction_store
@@ -943,12 +1022,18 @@ msgstr ""
 #. module: construction_store
 #. odoo-javascript
 #: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+#: model:ir.model,name:construction_store.model_project_project
 #: model:ir.model.fields,field_description:construction_store.field_construction_boq_cost_report__project_id
 #: model_terms:ir.ui.view,arch_db:construction_store.view_construction_boq_cost_report_search
 #: model_terms:ir.ui.view,arch_db:construction_store.view_construction_consumption_approval_list
 #: model_terms:ir.ui.view,arch_db:construction_store.view_stock_location_search_construction
 #: model_terms:ir.ui.view,arch_db:construction_store.view_stock_picking_search_construction
 msgid "Project"
+msgstr ""
+
+#. module: construction_store
+#: model:ir.model,name:construction_store.model_project_update
+msgid "Project Update"
 msgstr ""
 
 #. module: construction_store
@@ -983,6 +1068,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
 msgid "Retention Held"
+msgstr ""
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Retention to Release"
 msgstr ""
 
 #. module: construction_store
@@ -1022,6 +1113,11 @@ msgid ""
 "Schedule Performance Index: earned value divided by the value the baseline "
 "programme planned by the end date, both on the same basis. 1 or more is on "
 "time."
+msgstr ""
+
+#. module: construction_store
+#: model_terms:ir.ui.view,arch_db:construction_store.project_update_default_description_construction
+msgid "Schedule index (SPI)"
 msgstr ""
 
 #. module: construction_store
@@ -1114,6 +1210,12 @@ msgid "Subcontract Certified"
 msgstr ""
 
 #. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "Subcontracts"
+msgstr ""
+
+#. module: construction_store
 #: model_terms:ir.ui.view,arch_db:construction_store.view_construction_boq_cost_report_search
 msgid "Superseded Bills"
 msgstr ""
@@ -1153,8 +1255,7 @@ msgstr ""
 #: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
 msgid ""
 "The cost is materials issued, direct purchases, subcontract work certified "
-"and labour: the payroll booked on the project, draft or posted; months with "
-"no payroll entry yet are estimated from timesheets."
+"and labour: what the timesheets cost."
 msgstr ""
 
 #. module: construction_store
@@ -1306,6 +1407,12 @@ msgstr ""
 
 #. module: construction_store
 #. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "To Pay"
+msgstr ""
+
+#. module: construction_store
+#. odoo-javascript
 #: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
 msgid "To check"
 msgstr ""
@@ -1324,6 +1431,8 @@ msgstr ""
 
 #. module: construction_store
 #. odoo-javascript
+#. odoo-python
+#: code:addons/construction_store/models/construction_project_dashboard.py:0
 #: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
 #: model_terms:ir.ui.view,arch_db:construction_store.view_construction_boq_cost_report_list
 msgid "Total"
@@ -1397,6 +1506,17 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/construction_store/static/src/dashboard/project_dashboard.js:0
 msgid "Waiting for an engineer's approval"
+msgstr ""
+
+#. module: construction_store
+#: model:mail.activity.type,name:construction_store.mail_activity_type_weekly_update
+msgid "Weekly Project Update"
+msgstr ""
+
+#. module: construction_store
+#. odoo-javascript
+#: code:addons/construction_store/static/src/dashboard/project_dashboard.xml:0
+msgid "What each subcontract committed, certified, billed and paid, to date"
 msgstr ""
 
 #. module: construction_store
@@ -1497,9 +1617,9 @@ msgid ""
 msgstr ""
 
 #. module: construction_store
-#. odoo-javascript
-#: code:addons/construction_store/static/src/dashboard/chart_configs.js:0
-msgid "estimated from timesheets — no payroll entry yet"
+#. odoo-python
+#: code:addons/construction_store/models/project_project.py:0
+msgid "Write the weekly project update"
 msgstr ""
 
 #. module: construction_store
