@@ -60,7 +60,7 @@ class ConstructionSubcontractItem(models.Model):
             item.margin_unit = sold - item.unit_price if item.boq_line_id else 0.0
             item.margin_amount = item.margin_unit * item.quantity
             item.margin_percent = (
-                item.margin_unit / sold * 100.0 if sold else 0.0)
+                item.margin_unit / sold if sold else 0.0)
             item.is_losing = bool(item.boq_line_id) and item.margin_unit < 0
 
     @api.constrains('boq_line_id')
