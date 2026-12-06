@@ -43,7 +43,7 @@ class ConstructionBoqLineZone(models.Model):
         string="Quantity", digits='Product Unit', required=True, default=0.0,
     )
     unit_price = fields.Monetary(
-        related='line_id.unit_price', string="Rate",
+        related='line_id.unit_price', string="Rate", aggregator=None,
     )
     amount = fields.Monetary(
         string="Value", compute='_compute_amount', store=True,

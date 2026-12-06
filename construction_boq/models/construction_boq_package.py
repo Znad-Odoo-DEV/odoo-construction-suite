@@ -65,12 +65,17 @@ class ConstructionBoqPackage(models.Model):
         groups='construction_project.group_project_manager',
     )
 
-    @api.depends('line_ids.amount', 'line_ids.amount_cost')
+    @api.depends('line_ids.amount', 'line_ids.amount_cost',
+                 'line_ids.is_variation', 'line_ids.vo_request_id.state')
     def _compute_amounts(self):
         for package in self:
             package.line_count = len(package.line_ids)
-            package.amount_total = sum(package.line_ids.mapped('amount'))
-            package.amount_cost = sum(package.line_ids.mapped('amount_cost'))
+            # a Variation Order's item counts once the order is approved
+            counted = package.line_ids.filtered(
+                lambda l: not l.is_variation
+                or l.vo_request_id.state == 'approved')
+            package.amount_total = sum(counted.mapped('amount'))
+            package.amount_cost = sum(counted.mapped('amount_cost'))
 
     @api.depends('code', 'name')
     def _compute_display_name(self):
@@ -80,18 +85,3 @@ class ConstructionBoqPackage(models.Model):
                                                     package.name or '')
             else:
                 package.display_name = package.name or ''
-
-    def action_add_whole_section(self):
-        """Most packages are a whole bill. Say so in one click rather than
-        ticking every item."""
-        self.ensure_one()
-        return {
-            'type': 'ir.actions.act_window',
-            'name': self.env._("Pick the items"),
-            'res_model': 'construction.boq.line',
-            'domain': [('boq_id', '=', self.boq_id.id),
-                       ('display_type', '=', False)],
-            'context': {'search_default_by_section': 1},
-            'view_mode': 'list',
-            'target': 'new',
-        }

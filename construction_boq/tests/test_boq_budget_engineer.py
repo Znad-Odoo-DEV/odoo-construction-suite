@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 from odoo import Command
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
@@ -62,8 +62,12 @@ class TestBoqBudgetEngineer(TransactionCase):
         self.assertEqual(self.item.quantity, 1000.0)
 
     def test_manager_and_reader(self):
-        self.item.with_user(self.manager).write({'quantity': 1200.0, 'cost_unit': 20.0})
-        self.assertEqual(self.item.amount_cost, 24000.0)
+        # the bill is approved: the manager sets the budget, the quantity is
+        # changed through a Variation Order, not here
+        self.item.with_user(self.manager).write({'cost_unit': 20.0})
+        self.assertEqual(self.item.amount_cost, 20000.0)
+        with self.assertRaises(UserError):
+            self.item.with_user(self.manager).write({'quantity': 1200.0})
         with self.assertRaises(AccessError):
             self.item.with_user(self.reader).write({'cost_unit': 1.0})
         # The reader does not see the budget at all.

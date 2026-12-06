@@ -15,7 +15,7 @@ class TestBoqMaterial(TransactionCase):
         super().setUpClass()
         cls.company = cls.env.company
         cls.project = cls.env['project.project'].create({'name': "Cedar Tower"})
-        cls.other_project = cls.env['project.project'].create({'name': "Marina"})
+        cls.other_project = cls.env['project.project'].create({'name': "Harbour Depot"})
         cls.units = cls.env.ref('uom.product_uom_unit')
         cls.cement = cls._product("Cement OPC (test)")
         cls.sand = cls._product("Sand (test)")

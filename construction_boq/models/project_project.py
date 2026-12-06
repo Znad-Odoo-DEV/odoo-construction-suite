@@ -52,6 +52,39 @@ class ProjectProject(models.Model):
              "already cost more than it was priced to.",
     )
 
+    construction_revised_contract_value = fields.Monetary(
+        string="Revised Contract Value", compute='_compute_construction_revised_contract_value',
+        currency_field='currency_id',
+        groups='construction_project.group_project_manager',
+        help="The contract value plus the amounts of the project's approved "
+             "Variation Orders. A Variation Order that is still being reviewed, "
+             "rejected or cancelled adds nothing. The contract value typed on "
+             "the project is never changed.",
+    )
+
+    @api.depends('construction_contract_value')
+    def _compute_construction_revised_contract_value(self):
+        """Contract value + approved Variation Orders, read when asked.
+
+        The source is the request's own amount ("the sum asked for ... a
+        variation order"), not the priced items of the Variations bill: the
+        request is what was reviewed and approved, while items are priced on
+        the bill before the VO is approved and an approved VO may not be
+        priced yet. Not stored: requests change state without waking the
+        project. sudo, because a project manager need not read requests.
+        """
+        approved = {}
+        if self.ids:
+            for project, total in self.env['construction.request'].sudo()._read_group(
+                    [('project_id', 'in', self.ids), ('type_code', '=', 'VO'),
+                     ('state', '=', 'approved')],
+                    ['project_id'], ['amount:sum']):
+                approved[project.id] = total
+        for project in self:
+            project.construction_revised_contract_value = (
+                (project.construction_contract_value or 0.0)
+                + approved.get(project._origin.id or project.id, 0.0))
+
     @api.depends('construction_boq_ids', 'construction_boq_ids.state',
                  'construction_boq_ids.amount_total', 'construction_boq_ids.amount_cost')
     def _compute_construction_boq(self):

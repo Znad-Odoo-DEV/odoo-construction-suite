@@ -25,7 +25,7 @@ The priced bill, and everything that is worked out from it.
     'author': 'Znad-Odoo-DEV',
     'website': 'https://github.com/Znad-Odoo-DEV/odoo-construction-suite',
     'category': 'Services/Project',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'license': 'LGPL-3',
     'depends': ['construction_project', 'construction_requests', 'mail', 'uom', 'product', 'stock',
                 'purchase'],

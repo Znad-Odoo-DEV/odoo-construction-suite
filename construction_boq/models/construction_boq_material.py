@@ -16,7 +16,7 @@ from .construction_boq_material_norm import (
     FORMULA_HELP, construction_check_material_formula, construction_material_formula_value)
 
 
-class SscBoqMaterial(models.Model):
+class ConstructionBoqMaterial(models.Model):
     _name = 'construction.boq.material'
     _description = "BOQ Line Material"
     _order = 'boq_line_id, id'
@@ -43,15 +43,17 @@ class SscBoqMaterial(models.Model):
         related='product_id.uom_id', string="Unit", readonly=True,
     )
     item_quantity = fields.Float(
-        related='boq_line_id.quantity', string="Item Qty")
+        related='boq_line_id.quantity', string="Item Qty",
+        aggregator=None)
     item_uom_id = fields.Many2one(
         related='boq_line_id.uom_id', string="Item Unit")
     rate = fields.Float(
-        string="Qty per Unit", digits=(16, 6),
+        string="Qty per Unit", digits=(16, 6), aggregator=None,
         help="How much of the material, in its own unit, one unit of the BOQ "
              "item needs. With a rate or a formula the quantity is worked out "
              "from the item's quantity; without either it is typed.")
-    waste_percent = fields.Float(string="Waste %", digits=(5, 2))
+    waste_percent = fields.Float(
+        string="Waste %", digits=(5, 2), aggregator=None)
     formula = fields.Char(string="Formula", help=FORMULA_HELP)
     norm_line_id = fields.Many2one(
         'construction.boq.material.norm.line', string="From Norm", index=True,

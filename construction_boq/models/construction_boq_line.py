@@ -13,7 +13,7 @@ the preamble a bill needs sits where it belongs instead of in a text field
 nobody prints.
 """
 from odoo import api, fields, models
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 
 class ConstructionBoqLine(models.Model):
@@ -78,8 +78,14 @@ class ConstructionBoqLine(models.Model):
         string="Quantity", digits='Product Unit', default=0.0,
     )
     unit_price = fields.Monetary(
-        string="Rate", currency_field='currency_id',
+        string="Rate", currency_field='currency_id', aggregator=None,
         help="What the item is sold to the employer at.",
+    )
+    rate_included = fields.Boolean(
+        string="Rate included elsewhere",
+        help="The item is priced inside another item, or is provisional, so "
+             "a quantity with a rate of 0 is intended. Approving the bill "
+             "does not ask for a rate on it.",
     )
     amount = fields.Monetary(
         string="Amount", compute='_compute_amount', store=True,
@@ -87,13 +93,13 @@ class ConstructionBoqLine(models.Model):
     )
 
     cost_unit = fields.Monetary(
-        string="Budget Rate", currency_field='currency_id',
+        string="Budget Rate", currency_field='currency_id', aggregator=None,
         groups='construction_project.group_project_engineer',
         help="What the item is budgeted to cost us. A subcontract rate above "
              "this one is losing money on that item.",
     )
     labour_hours_rate = fields.Float(
-        string="Man-hours per Unit", digits=(16, 4),
+        string="Man-hours per Unit", digits=(16, 4), aggregator=None,
         groups='construction_project.group_project_engineer',
         help="How many man-hours one unit of the item needs; the labour hours "
              "budget is this rate times the quantity.",
@@ -117,6 +123,7 @@ class ConstructionBoqLine(models.Model):
     )
     margin_percent = fields.Float(
         string="Margin %", compute='_compute_amount', store=True,
+        aggregator=None,
         groups='construction_project.group_project_manager',
     )
 
@@ -181,7 +188,7 @@ class ConstructionBoqLine(models.Model):
             line.amount_cost = line.quantity * line.cost_unit
             line.margin_amount = line.amount - line.amount_cost
             line.margin_percent = (
-                line.margin_amount / line.amount * 100.0 if line.amount else 0.0)
+                line.margin_amount / line.amount if line.amount else 0.0)
 
     @api.depends('section_id.work_type_id')
     def _compute_work_type_id(self):
@@ -241,7 +248,64 @@ class ConstructionBoqLine(models.Model):
             raise AccessError(self.env._(
                 "A site engineer may change only the budget rate, the "
                 "man-hours rate and the materials of a BOQ item."))
-        return super().write(vals)
+        locked = self._construction_locked_lines()
+        if locked and set(vals) & self._LOCKED_FIELDS:
+            raise UserError(self._construction_locked_message())
+        watched = (set(vals) & {'cost_unit', 'labour_hours_rate'}) and             self.filtered(lambda l: l.boq_id.state == 'approved'
+                          and not l.display_type)
+        if watched:
+            before = {l.id: (l.sudo().cost_unit, l.sudo().labour_hours_rate)
+                      for l in watched}
+        result = super().write(vals)
+        if watched:
+            self._construction_note_budget_changes(watched, before)
+        return result
+
+    # What the client was priced and what was measured against: fixed once the
+    # bill is approved, for everybody. A change goes through a Variation Order
+    # or a new revision; the budget (rate, man-hours, materials) stays open.
+    _LOCKED_FIELDS = frozenset({
+        'quantity', 'unit_price', 'uom_id', 'product_id', 'section_id',
+        'code', 'name'})
+
+    def _construction_locked_lines(self):
+        """The items of an approved bill that may no longer be re-priced: all
+        of them but a variation item whose Variation Order is not approved."""
+        if self.env.su or self.env.context.get('install_mode'):
+            return self.browse()
+        return self.filtered(
+            lambda l: l.boq_id.state == 'approved'
+            and not (l.is_variation and l.sudo().vo_request_id.state != 'approved'))
+
+    def _construction_locked_message(self):
+        return self.env._(
+            "The bill of quantities is approved. Change quantities and rates "
+            "through a Variation Order (Add Variation Items) or a new revision.")
+
+    def unlink(self):
+        self.check_access('unlink')
+        if self._construction_locked_lines():
+            raise UserError(self._construction_locked_message())
+        return super().unlink()
+
+    def _construction_note_budget_changes(self, lines, before):
+        notes = {}
+        for line in lines:
+            old_cost, old_hours = before[line.id]
+            parts = []
+            if line.sudo().cost_unit != old_cost:
+                parts.append(self.env._(
+                    "budget rate %(old).2f → %(new).2f",
+                    old=old_cost, new=line.sudo().cost_unit))
+            if line.sudo().labour_hours_rate != old_hours:
+                parts.append(self.env._(
+                    "man-hours per unit %(old).4f → %(new).4f",
+                    old=old_hours, new=line.sudo().labour_hours_rate))
+            if parts:
+                notes.setdefault(line.boq_id, []).append(
+                    "%s: %s" % (line.display_name, ", ".join(parts)))
+        for boq, rows in notes.items():
+            boq.sudo().message_post(body="<br/>".join(rows))
 
     @api.depends('work_type_id.uom_id', 'product_id')
     def _compute_uom_id(self):

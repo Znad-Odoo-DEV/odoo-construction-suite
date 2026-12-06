@@ -4,7 +4,7 @@ from odoo import Command, api, fields, models
 from odoo.exceptions import UserError
 
 
-class SscBoqMaterialNormApply(models.TransientModel):
+class ConstructionBoqMaterialNormApply(models.TransientModel):
     _name = 'construction.boq.material.norm.apply'
     _description = "Apply a Material Norm to BOQ Items"
 

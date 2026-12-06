@@ -66,13 +66,19 @@ class ConstructionBoqSection(models.Model):
     )
 
     @api.depends('line_ids.amount', 'line_ids.amount_cost',
-                 'line_ids.display_type')
+                 'line_ids.display_type', 'line_ids.is_variation',
+                 'line_ids.vo_request_id.state')
     def _compute_amounts(self):
         for section in self:
             priced = section.line_ids.filtered(lambda l: not l.display_type)
             section.line_count = len(priced)
-            section.amount_total = sum(priced.mapped('amount'))
-            section.amount_cost = sum(priced.mapped('amount_cost'))
+            # an item a Variation Order adds is money only once the order is
+            # approved; until then, or if it is rejected, it is not in the bill
+            counted = priced.filtered(
+                lambda l: not l.is_variation
+                or l.vo_request_id.state == 'approved')
+            section.amount_total = sum(counted.mapped('amount'))
+            section.amount_cost = sum(counted.mapped('amount_cost'))
 
     @api.depends('code', 'name')
     def _compute_display_name(self):

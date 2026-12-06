@@ -61,7 +61,8 @@ class TestBoqVariation(TransactionCase):
         cls.Line = cls.env['construction.boq.line']
 
     @classmethod
-    def _request(cls, project, type_xmlid, description, company=None):
+    def _request(cls, project, type_xmlid, description, company=None,
+                 submit=True):
         request = cls.env['construction.request'].create({
             'request_type_id': cls.env.ref('construction_requests.' + type_xmlid).id,
             'project_id': project.id,
@@ -69,7 +70,8 @@ class TestBoqVariation(TransactionCase):
             'description': description,
             'amount': 4000.0,
         })
-        request.action_submit()
+        if submit:
+            request.action_submit()
         return request
 
     def _add_variations(self, user=None):
@@ -102,6 +104,9 @@ class TestBoqVariation(TransactionCase):
         self.assertEqual(item.state, 'approved')
         self.assertEqual(item.vo_state, 'pe_review')
         self.assertEqual(self.boq.state, 'approved')
+        # a pending order is not money yet; approved, its item is in the bill
+        self.assertEqual(self.boq.amount_total, before)
+        self.vo.write({'state': 'approved'})
         self.assertEqual(self.boq.amount_total, before + 4000.0)
         # pressed again: the same Variations bill, not a second one
         self._add_variations()
@@ -111,6 +116,35 @@ class TestBoqVariation(TransactionCase):
                               ('is_variation', '=', True)]),
             item)
 
+    def test_a_pending_variation_is_not_in_the_bill_total(self):
+        before = self.boq.amount_total
+        before_cost = self.boq.amount_cost
+        item = self._vo_item(self._add_variations(), cost_unit=70.0)
+        section = item.section_id
+        self.assertEqual(item.amount, 4000.0)
+        self.assertEqual(self.vo.state, 'pe_review')
+        self.assertEqual(section.amount_total, 0.0)
+        self.assertEqual(section.amount_cost, 0.0)
+        self.assertEqual(section.line_count, 1, "the item is still counted")
+        self.assertEqual(self.boq.amount_total, before)
+        self.assertEqual(self.boq.amount_cost, before_cost)
+        # the order is approved: the item joins the total
+        self.vo.write({'state': 'approved'})
+        self.assertEqual(section.amount_total, 4000.0)
+        self.assertEqual(section.amount_cost, 40.0 * 70.0)
+        self.assertEqual(self.boq.amount_total, before + 4000.0)
+        self.assertEqual(self.boq.amount_cost, before_cost + 2800.0)
+        # an ordinary item of the bill always counts
+        self.assertEqual(before, 900.0 * 60.0)
+
+    def test_a_rejected_variation_stays_out_of_the_bill_total(self):
+        before = self.boq.amount_total
+        item = self._vo_item(self._add_variations())
+        self.vo.write({'state': 'rejected', 'rejection_reason': "Not agreed"})
+        self.assertEqual(item.vo_state, 'rejected')
+        self.assertEqual(item.section_id.amount_total, 0.0)
+        self.assertEqual(self.boq.amount_total, before)
+
     def test_each_variation_item_names_a_vo_of_its_project(self):
         action = self._add_variations()
         with self.assertRaises(ValidationError):
@@ -119,8 +153,10 @@ class TestBoqVariation(TransactionCase):
                                  "VO-02 of another job")
         with self.assertRaises(ValidationError):
             self._vo_item(action, vo_request_id=other_vo.id)
-        not_a_vo = self._request(self.project, 'request_type_ir',
-                                 "Inspection of the lobby")
+        # another kind of request on the same project, left a draft: its
+        # submit belongs to the payroll bridge and asks for a notice period
+        not_a_vo = self._request(self.project, 'request_type_res',
+                                 "Notice of resigning", submit=False)
         with self.assertRaises(ValidationError):
             self._vo_item(action, vo_request_id=not_a_vo.id)
         # a heading in the Variations bill names none
@@ -137,10 +173,13 @@ class TestBoqVariation(TransactionCase):
             self._add_variations(self.engineer)
         self.assertFalse(self.boq.section_ids.filtered('is_variation'))
 
-    def test_the_manager_still_edits_the_approved_bill(self):
+    def test_the_manager_edits_only_the_budget_of_the_approved_bill(self):
         item = self.boq.line_ids.filtered(lambda l: l.code == '3.01')
-        item.with_user(self.manager).write({'quantity': 950.0})
-        self.assertEqual(item.quantity, 950.0)
+        item.with_user(self.manager).write({'cost_unit': 40.0})
+        self.assertEqual(item.cost_unit, 40.0)
+        with self.assertRaises(UserError):
+            item.with_user(self.manager).write({'quantity': 950.0})
+        self.assertEqual(item.quantity, 900.0)
 
     def test_a_revision_is_refused_when_a_module_says_so(self):
         Boq = type(self.env['construction.boq'])

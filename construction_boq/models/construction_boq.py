@@ -124,7 +124,7 @@ class ConstructionBoq(models.Model):
             boq.amount_cost = sum(boq.section_ids.mapped('amount_cost'))
             boq.margin_amount = boq.amount_total - boq.amount_cost
             boq.margin_percent = (
-                boq.margin_amount / boq.amount_total * 100.0
+                boq.margin_amount / boq.amount_total
                 if boq.amount_total else 0.0)
 
     @api.model_create_multi
@@ -161,6 +161,22 @@ class ConstructionBoq(models.Model):
             if not boq.line_ids:
                 raise UserError(self.env._(
                     "%s has no items in it.", boq.display_name))
+            unpriced = boq.line_ids.filtered(
+                lambda l: not l.display_type and l.quantity > 0
+                and not l.unit_price and not l.rate_included)
+            if unpriced:
+                shown = ", ".join(
+                    "%s - %s" % (l.code or '', l.name or '')
+                    for l in unpriced[:10])
+                more = len(unpriced) - 10
+                raise UserError(self.env._(
+                    "%(bill)s has items with a quantity and no rate: "
+                    "%(items)s%(more)s. Give each a rate, or tick \"Rate "
+                    "included elsewhere\" on the ones that are priced inside "
+                    "another item or are provisional.",
+                    bill=boq.display_name, items=shown,
+                    more=(self.env._(" and %(count)s more", count=more)
+                          if more > 0 else '')))
             previous = self.search([
                 ('project_id', '=', boq.project_id.id),
                 ('state', '=', 'approved'),
@@ -179,6 +195,14 @@ class ConstructionBoq(models.Model):
                 raise UserError(self.env._(
                     "%s was superseded by a later revision. Raise a new "
                     "revision rather than reopening this one.", boq.display_name))
+            reasons = (boq._construction_revision_blockers()
+                       if boq.state == 'approved' else [])
+            if reasons:
+                raise UserError(self.env._(
+                    "%(bill)s cannot be reopened: %(reasons)s. Price the change "
+                    "as Variation items on this bill instead (Add Variation "
+                    "Items).",
+                    bill=boq.display_name, reasons="; ".join(reasons)))
         self.write({'state': 'draft'})
         return True
 

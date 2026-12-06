@@ -15,6 +15,10 @@
                 </button>
             </xpath>
             <xpath expr="//field[@name='construction_contract_value']" position="after">
+                <field name="construction_revised_contract_value" widget="monetary"
+                       options="{'currency_field': 'construction_currency_id'}"
+                       readonly="1"
+                       groups="construction_project.group_project_manager"/>
                 <field name="construction_boq_id" readonly="1"
                        invisible="not construction_boq_id"/>
                 <field name="construction_boq_amount" widget="monetary" readonly="1"

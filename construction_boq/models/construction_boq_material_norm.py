@@ -48,7 +48,7 @@ def construction_check_material_formula(record, label):
             material=label, error=error)) from error
 
 
-class SscBoqMaterialNorm(models.Model):
+class ConstructionBoqMaterialNorm(models.Model):
     _name = 'construction.boq.material.norm'
     _description = "BOQ Material Norm"
     _order = 'work_type_id, name, id'
@@ -75,7 +75,7 @@ class SscBoqMaterialNorm(models.Model):
     note = fields.Text(string="Note")
 
 
-class SscBoqMaterialNormLine(models.Model):
+class ConstructionBoqMaterialNormLine(models.Model):
     _name = 'construction.boq.material.norm.line'
     _description = "BOQ Material Norm Line"
     _order = 'norm_id, sequence, id'
