@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 from . import construction_project_chart
 from . import res_company
-from . import construction_public_holiday
 from . import hr_employee
 from . import construction_expense_type
 from . import construction_attachment_type

@@ -13,7 +13,6 @@
                 <field name="construction_analytic_account_id"
                        options="{'no_create': True}"
                        groups="hr.group_hr_user"/>
-                <field name="construction_workforce"/>
                 <!-- hr_payroll keeps this field on the Payroll tab and marks
                      it base.group_no_one, so its own node shows in developer
                      mode only. It is the company's own number for the
@@ -52,8 +51,11 @@
                 <page string="Payroll" name="construction_payroll"
                       groups="construction_payroll.group_labour_payroll,construction_payroll.group_staff_payroll">
                     <group>
+                        <!-- Odoo's own Employee Type is the classification:
+                             Employee = office / engineer staff (staff sheet, no
+                             overtime), any other type is paid like labour. -->
                         <group string="Classification">
-                            <field name="construction_workforce"/>
+                            <field name="employee_type"/>
                             <field name="construction_is_office_staff" readonly="1"/>
                         </group>
                         <!-- Office and engineer staff are paid from the staff sheet
@@ -85,21 +87,6 @@
         </field>
     </record>
 
-    <record id="view_hr_employee_list_construction_payroll" model="ir.ui.view">
-        <field name="name">hr.employee.list.construction.payroll</field>
-        <field name="model">hr.employee</field>
-        <field name="inherit_id" ref="hr.view_employee_tree"/>
-        <field name="active" eval="True"/>
-        <field name="arch" type="xml">
-            <!-- Beside employee_type, which is the other thing on this list
-                 that says what kind of employee this is. job_title is not in
-                 the 19.0 list view at all. -->
-            <field name="employee_type" position="after">
-                <field name="construction_workforce" optional="show"/>
-            </field>
-        </field>
-    </record>
-
     <record id="view_hr_employee_search_construction_payroll" model="ir.ui.view">
         <field name="name">hr.employee.search.construction.payroll</field>
         <field name="model">hr.employee</field>
@@ -107,16 +94,16 @@
         <field name="active" eval="True"/>
         <field name="arch" type="xml">
             <filter name="group_manager" position="after">
-                <filter name="construction_group_workforce" string="Workforce"
-                        context="{'group_by': 'construction_workforce'}"/>
+                <filter name="construction_group_workforce" string="Employee Type"
+                        context="{'group_by': 'employee_type'}"/>
             </filter>
         </field>
     </record>
 
     <!-- The native employee, reachable from inside this app as well as from
          Employees. The payroll team should not have to leave the payroll app
-         to open the record that now carries the workforce classification and
-         the overtime terms - and the same record, not a copy of it. -->
+         to open the record that carries the Employee Type (the classification)
+         and the overtime terms - and the same record, not a copy of it. -->
     <record id="action_hr_employee_construction_payroll" model="ir.actions.act_window">
         <field name="name">Employees</field>
         <field name="res_model">hr.employee</field>

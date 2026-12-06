@@ -7,15 +7,19 @@ salary batches out.
 
 ## What it does
 
+- **Classification** by Odoo's own Employee Type: Employee is office and
+  engineer staff (staff sheet, no overtime), Worker and every other type are
+  paid like labour.
 - **Attendance sheets** for labour (built from `hr.attendance` and `hr.leave`)
-  and for office staff, with public holidays, the weekly off day, sick-leave
-  pay ratios and a review step for advance days.
+  and for office staff, with Odoo's Public Holidays, the weekly off day,
+  sick-leave pay ratios and a review step for advance days.
 - **Payslips** with daily lines, regular and off-day overtime, and a
   per-project cost split of salary and overtime.
 - **Overtime rates** derived from the basic wage and company-level factors,
   not typed per employee.
-- **Salary batches** (WPS or cash) that post one journal entry, carrying the
-  project and, optionally, an employee analytic account.
+- **Salary batches** (WPS or cash) that post one journal entry on the
+  employee's analytic account; a project's labour is what its timesheets cost,
+  so the salary is not charged to the projects a second time.
 - **Employee expenses**: advances with installments, fines and deductions,
   leave and ticket expenses, on-hold amounts and end-of-service settlements.
 - **Salary attachment types** (additions and deductions) and Salary

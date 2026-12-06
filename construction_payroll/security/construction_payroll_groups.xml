@@ -30,7 +30,7 @@
     </record>
     <record id="group_labour_attendance_manager" model="res.groups">
         <field name="name">Labour Attendance: Manager</field>
-        <field name="comment">Manage and delete labour attendance sheets; configure public holidays.</field>
+        <field name="comment">Manage and delete labour attendance sheets.</field>
     </record>
 
     <!-- Staff Attendance -->
@@ -40,7 +40,7 @@
     </record>
     <record id="group_staff_attendance_manager" model="res.groups">
         <field name="name">Staff Attendance: Manager</field>
-        <field name="comment">Manage and delete staff attendance; manage projects and public holidays.</field>
+        <field name="comment">Manage and delete staff attendance; manage projects.</field>
     </record>
 
     <!-- Labour Payroll (payslips, batches, attachments and expenses) -->

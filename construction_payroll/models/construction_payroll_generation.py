@@ -196,7 +196,12 @@ class ConstructionAttendanceSheetGeneration(models.Model):
                 if not _exists_named(name):
                     Attachment.create(dict(base, name=name, type_id=add_type.id,
                                            value=pay_days * rate))
-        else:
+        elif summary.last_month_advance != 'unknown':
+            # Only an advance known to have been paid is taken back. With no
+            # payslip for last month, or one imported without a sheet line,
+            # nobody can say the days were paid, and deducting them charged
+            # people for an advance they never had (November 2026). Nothing
+            # is settled then; the note asks for it to be checked by hand.
             deduct_days = summary.absence_last_month + summary.penalty_last_month
             if deduct_days > 0 and prev_days:
                 parts = []
@@ -301,10 +306,21 @@ class ConstructionAttendanceSheetGeneration(models.Model):
         elif state == 'covered':
             lines.append("Last month period was paid in full by its own payslip: "
                          "nothing to settle for last month.")
+        elif state == 'unknown':
+            not_charged = []
+            if summary.absence_last_month:
+                not_charged.append("%s absence day(s)%s" % (
+                    summary.absence_last_month,
+                    (" - " + summary.absence_last_dates) if summary.absence_last_dates else ''))
+            if summary.penalty_last_month:
+                not_charged.append("holiday penalty %g day(s) - %s" % (
+                    summary.penalty_last_month, summary.penalty_last_detail or ''))
+            if not_charged:
+                lines.append(
+                    "No payslip found for last month, so it is not known whether its "
+                    "advance was paid: nothing deducted for last month (%s not "
+                    "charged); check it by hand." % "; ".join(not_charged))
         else:
-            if state == 'unknown' and (summary.absence_last_month or summary.penalty_last_month):
-                lines.append("No payslip found for last month: settled as if the "
-                             "advance had been paid.")
             if summary.absence_last_month:
                 lines.append("Absence last month (via attachment): %s day(s)%s" % (
                     summary.absence_last_month,

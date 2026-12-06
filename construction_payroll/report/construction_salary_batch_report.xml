@@ -45,13 +45,13 @@
                             </thead>
                             <tbody>
                                 <tr t-foreach="doc.payslip_ids" t-as="slip">
-                                    <td t-field="slip.employee_code"/>
-                                    <td t-field="slip.employee_id"/>
-                                    <td class="text-end" t-field="slip.gross_salary"/>
-                                    <td class="text-end" t-field="slip.total_attendance"/>
-                                    <td class="text-end" t-field="slip.overtime_reg"/>
-                                    <td class="text-end" t-field="slip.overtime_off"/>
-                                    <td class="text-end" t-field="slip.net_amount"/>
+                                    <td><span t-field="slip.employee_code"/></td>
+                                    <td><span t-field="slip.employee_id"/></td>
+                                    <td class="text-end"><span t-field="slip.gross_salary"/></td>
+                                    <td class="text-end"><span t-field="slip.total_attendance"/></td>
+                                    <td class="text-end"><span t-field="slip.overtime_reg"/></td>
+                                    <td class="text-end"><span t-field="slip.overtime_off"/></td>
+                                    <td class="text-end"><span t-field="slip.net_amount"/></td>
                                 </tr>
                             </tbody>
                             <tfoot>
@@ -78,14 +78,14 @@
                                 </thead>
                                 <tbody>
                                     <tr t-foreach="doc.project_ids" t-as="p">
-                                        <td t-field="p.project_id"/>
-                                        <td class="text-end" t-field="p.total_days"/>
-                                        <td class="text-end" t-field="p.total_salaries"/>
-                                        <td class="text-end" t-field="p.ot_reg_amount"/>
-                                        <td class="text-end" t-field="p.ot_off_amount"/>
-                                        <td class="text-end" t-field="p.total_amount"/>
+                                        <td><span t-field="p.project_id"/></td>
+                                        <td class="text-end"><span t-field="p.total_days"/></td>
+                                        <td class="text-end"><span t-field="p.total_salaries"/></td>
+                                        <td class="text-end"><span t-field="p.ot_reg_amount"/></td>
+                                        <td class="text-end"><span t-field="p.ot_off_amount"/></td>
+                                        <td class="text-end"><span t-field="p.total_amount"/></td>
                                         <td class="text-end">
-                                            <span t-esc="'%.1f%%' % p.share"/>
+                                            <span t-esc="'%.1f' % p.share"/>%
                                         </td>
                                     </tr>
                                 </tbody>

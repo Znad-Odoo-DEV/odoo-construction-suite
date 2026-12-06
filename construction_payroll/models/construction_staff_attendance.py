@@ -353,7 +353,8 @@ class ConstructionStaffAttendanceLine(models.Model):
              "is deducted here. Not paid: nothing is deducted, and the days "
              "attended then are added here instead. Paid as attendance: last "
              "month's period reached into these days, nothing to settle. No "
-             "payslip found: settled as if the advance had been paid.",
+             "payslip found: it is not known whether the advance was paid, so "
+             "nothing is deducted; check it by hand.",
     )
     last_month_worked = fields.Integer(
         string="Worked Days (Last Month)",
@@ -429,7 +430,7 @@ class ConstructionStaffAttendanceLine(models.Model):
         Where last month's payslip paid the advance, it is a deduction of
         ``last_month_absence`` days; where it paid none, an addition of
         ``last_month_worked`` days; where its period reached into these days,
-        nothing. Value = days x (gross / days-in-previous-month), so June (30)
+        or no payslip of last month says what it paid, nothing. Value = days x (gross / days-in-previous-month), so June (30)
         divides by 30 and July (31) by 31.
 
         The attachment is created once a payslip exists and updated in place
@@ -451,6 +452,13 @@ class ConstructionStaffAttendanceLine(models.Model):
             days = 0
             kind = self.env.ref('construction_payroll.attachment_type_salary_deduction')
             name = self.env._("Last month was paid in full by its own payslip - nothing to settle")
+        elif self.last_month_advance == 'unknown':
+            # No payslip says the advance was paid: nothing is taken back.
+            days = 0
+            kind = self.env.ref('construction_payroll.attachment_type_salary_deduction')
+            name = self.env._(
+                "No payslip found for last month - nothing deducted for %s absence day(s), check it by hand",
+                self.last_month_absence or 0)
         else:
             days = self.last_month_absence or 0
             kind = self.env.ref('construction_payroll.attachment_type_salary_deduction')

@@ -1,4 +1,8 @@
 # -*- coding: utf-8 -*-
+from datetime import datetime, time, timedelta
+
+import pytz
+
 from odoo import fields, models
 
 
@@ -85,3 +89,47 @@ class ResCompany(models.Model):
         help="Multiplier on the hourly rate for overtime worked on the weekly "
              "off day or a public holiday.",
     )
+
+    def _construction_public_holidays(self, date_from, date_last, calendar=None):
+        """{local date: name} of the public holidays of this company between
+        two dates, both included.
+
+        The source is Odoo's own Public Holidays (resource.calendar.leaves
+        with no resource). A holiday with no working calendar applies to every
+        calendar of the company; one with a calendar applies to that calendar
+        only, so it counts when ``calendar`` is that one. Without a
+        ``calendar`` only the holidays of all calendars count. The holiday is
+        stored in UTC; its days are read in the time zone of the company's
+        working calendar (the UAE time zone, Asia/Dubai, when it has none).
+        """
+        self.ensure_one()
+        result = {}
+        if not (date_from and date_last) or date_from > date_last:
+            return result
+        tz = pytz.timezone(
+            (calendar and calendar.tz) or self.resource_calendar_id.tz or 'Asia/Dubai')
+
+        def to_utc(day, at):
+            return tz.localize(datetime.combine(day, at)).astimezone(pytz.utc).replace(tzinfo=None)
+
+        domain = [
+            ('resource_id', '=', False),
+            ('time_type', '=', 'leave'),
+            ('company_id', '=', self.id),
+            ('date_from', '<=', to_utc(date_last, time.max)),
+            ('date_to', '>=', to_utc(date_from, time.min)),
+        ]
+        if calendar:
+            domain += ['|', ('calendar_id', '=', False), ('calendar_id', '=', calendar.id)]
+        else:
+            domain += [('calendar_id', '=', False)]
+        # sudo: the payroll groups have no access to the time off records, and
+        # the search is narrowed to this company's holidays above.
+        for leave in self.env['resource.calendar.leaves'].sudo().search(domain, order='date_from, id'):
+            first = pytz.utc.localize(leave.date_from).astimezone(tz).date()
+            last = pytz.utc.localize(leave.date_to).astimezone(tz).date()
+            day = max(first, date_from)
+            while day <= min(last, date_last):
+                result.setdefault(day, leave.name or "Public Holiday")
+                day += timedelta(days=1)
+        return result

@@ -6,7 +6,7 @@ from datetime import date
 from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 
 from .construction_project_chart import render_project_chart
 
@@ -352,15 +352,17 @@ class ConstructionSalaryBatch(models.Model):
     # ------------------------------------------------------------------
     # Analytic distribution
     #
-    # Two dimensions on one line, not two lines. Projects and employees sit
-    # in different analytic plans, and Odoo writes ONE analytic line per key in
-    # the distribution - so a key naming both accounts, "<project>,<employee>",
-    # is a single line carrying both columns and counted once. Listing them as
-    # separate keys writes the amount twice into the analytic ledger.
+    # The entry charges the employee's own account, and no project. A
+    # project's labour is what its timesheets cost (Construction Attendance
+    # prices every hour, overtime at its factor, on the project's account):
+    # charging the salary to the projects as well would count the same labour
+    # twice on every report that adds up a project's account. The keys stay
+    # (project, employee) pairs with the project left empty, so the
+    # distribution is built as before.
     #
-    # And the amounts are accumulated, never assigned: an employee with two
-    # sick leaves in one month must not have the second overwrite the first,
-    # or the distribution adds up to less than 100%.
+    # The amounts are accumulated, never assigned: an employee with two sick
+    # leaves in one month must not have the second overwrite the first, or the
+    # distribution adds up to less than 100%.
     # ------------------------------------------------------------------
     def _je_employee_account(self, slip):
         """The analytic account standing for this payslip's employee.
@@ -372,40 +374,19 @@ class ConstructionSalaryBatch(models.Model):
         return slip.employee_id.construction_analytic_account_id
 
     def _je_dimension_amounts(self, leg_key):
-        """{(project account, employee account): amount} for one salary leg.
+        """{(False, employee account): amount} for one salary leg.
 
-        A payslip's leg is spread over the projects it was worked on, in the
-        proportions that payslip's own project lines already carry - allocated
-        salary for the four salary parts, overtime money for overtime. Nothing
-        is apportioned across employees: each keeps its own money, and only its
-        own money is split.
+        Each payslip's leg goes to its own employee's account, whatever
+        projects it was worked on: the projects are charged by the timesheets,
+        not by the salary entry. Nothing is apportioned across employees.
         """
         self.ensure_one()
         amounts = {}
         for slip, legs in self._je_payslip_legs():
             amount = legs.get(leg_key) or 0.0
-            if not amount:
-                continue
-            employee = self._je_employee_account(slip)
-            if leg_key == 'overtime':
-                weight_of = lambda p: p.total_overtime_amount
-            else:
-                weight_of = lambda p: p.allocated_total_amount - p.total_overtime_amount
-            weights = [(p.project_id.account_id, weight_of(p))
-                       for p in slip.project_ids]
-            total = sum(w for _acc, w in weights if w > 0)
-            if not total:
-                # No project lines, or none carrying this kind of money. The
-                # employee still gets it; the project plan simply has nothing
-                # to say about it.
-                key = (False, employee)
+            if amount:
+                key = (False, self._je_employee_account(slip))
                 amounts[key] = amounts.get(key, 0.0) + amount
-                continue
-            for project, weight in weights:
-                if weight <= 0:
-                    continue
-                key = (project, employee)
-                amounts[key] = amounts.get(key, 0.0) + amount * weight / total
         return amounts
 
     def _je_attachment_dimension_amounts(self, att_type):
@@ -497,9 +478,9 @@ class ConstructionSalaryBatch(models.Model):
                 company=company.display_name,
                 missing="\n".join("  - %s" % m for m in missing)))
 
-        # Derived from the payslips, so rebuilt here rather than trusted: an
-        # entry whose project split predates the last payslip correction
-        # charges the wrong site, and nothing on screen would say so.
+        # The batch's project table says where the time went; it is rebuilt
+        # from the payslips here so it matches the entry made from them. The
+        # entry itself charges no project (_je_dimension_amounts).
         if batch.show_project_distribution:
             batch.action_compute_project_distribution()
 
@@ -598,15 +579,99 @@ class ConstructionSalaryBatch(models.Model):
             "Journal entry %s created for this batch.", move.display_name)]
         if self.company_id.currency_id.compare_amounts(unplaced, 0) > 0:
             body.append(self.env._(
-                "%(amount)s reached no project and no employee analytic "
-                "account, so it carries no cost dimension. Employees are "
-                "linked to their analytic account on the employee form.",
+                "%(amount)s reached no employee analytic account, so it "
+                "carries no cost dimension. Employees are linked to their "
+                "analytic account on the employee form.",
                 amount=unplaced))
         if unmapped:
             body.append(self.env._(
                 "These attachment types have no Journal Entry Leg set and "
                 "posted under Salary Adjustment: %s.", ", ".join(unmapped)))
         self.message_post(body="<br/>".join(body))
+
+    @api.model
+    def construction_strip_project_analytic(self, date_from, date_to, dry_run=True,
+                                   include_draft=False):
+        """Take the projects off the salary entries of a period.
+
+        Earlier versions of the batch entry charged each salary leg to the
+        projects the payslips were worked on as well as to the employee. The
+        projects' labour is now their timesheets', so the project part of
+        those entries counts it twice. This rewrites the analytic distribution
+        of the lines of the posted batch entries dated date_from to date_to
+        (both included), and of the draft ones too with include_draft: every
+        account of the project plan leaves its keys, the employee's account
+        and any other plan stay, and keys left the same are merged. Amounts,
+        accounts and dates do not move; Odoo rebuilds the analytic lines of a
+        posted line from its new distribution. A share that named a project
+        only is left with no analytic account. Nothing is written to the
+        chatter. Run again, it finds nothing to change.
+
+        dry_run (the default) writes nothing. For an administrator, from a
+        shell:
+
+            Batch = env['construction.salary.batch']
+            Batch.construction_strip_project_analytic('2026-01-01', '2026-01-31')
+            Batch.construction_strip_project_analytic('2026-01-01', '2026-01-31', dry_run=False)
+            env.cr.commit()
+
+        Returns {'batches', 'entries', 'entries_to_change', 'lines_to_change',
+        'written', 'projects': {analytic account: project labour removed},
+        'total_removed', 'dry_run'}.
+        """
+        if not self.env.is_admin():
+            raise AccessError(self.env._(
+                "Only an administrator can take the projects off the salary "
+                "entries."))
+        batches = self.sudo().search([
+            ('move_id.state', 'in', ('posted', 'draft') if include_draft
+             else ('posted',)),
+            ('move_id.date', '>=', fields.Date.to_date(date_from)),
+            ('move_id.date', '<=', fields.Date.to_date(date_to)),
+        ])
+        lines = batches.move_id.line_ids.filtered('analytic_distribution')
+        named = {int(account_id) for line in lines
+                 for key in line.analytic_distribution
+                 for account_id in key.split(',') if account_id.isdigit()}
+        project_plan, _other_plans = self.env[
+            'account.analytic.plan'].sudo()._get_all_plans()
+        on_project = self.env['account.analytic.account'].sudo().browse(
+            named).exists().filtered(
+                lambda account: account.root_plan_id == project_plan)
+        project_ids = {str(account.id) for account in on_project}
+        changes = {}
+        removed = {}
+        for line in lines:
+            currency = line.company_currency_id
+            distribution = {}
+            for key, share in line.analytic_distribution.items():
+                ids = key.split(',')
+                kept = ','.join(i for i in ids if i not in project_ids)
+                if kept:
+                    distribution[kept] = distribution.get(kept, 0.0) + share
+                for account_id in project_ids.intersection(ids):
+                    removed[account_id] = removed.get(account_id, 0.0) + (
+                        currency.round(line.balance * share / 100.0))
+            if distribution != line.analytic_distribution:
+                changes[line] = distribution or False
+        report = {
+            'batches': len(batches),
+            'entries': len(batches.move_id),
+            'entries_to_change': len({line.move_id.id for line in changes}),
+            'lines_to_change': len(changes),
+            'written': 0,
+            'projects': {
+                account.display_name: round(removed.get(str(account.id), 0.0), 2)
+                for account in on_project},
+            'total_removed': round(sum(removed.values()), 2),
+            'dry_run': bool(dry_run),
+        }
+        if not dry_run:
+            for line, distribution in changes.items():
+                line.with_context(tracking_disable=True, mail_notrack=True).write(
+                    {'analytic_distribution': distribution})
+            report['written'] = len(changes)
+        return report
 
     def action_view_journal_entry(self):
         self.ensure_one()

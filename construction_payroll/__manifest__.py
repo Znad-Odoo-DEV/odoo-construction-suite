@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Construction Payroll',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'summary': 'Attendance-driven payroll for construction labour and staff: '
                'payslips, overtime, project cost split, salary batches and '
                'employee expenses',
@@ -13,14 +13,15 @@ Enterprise Payroll and the UAE payroll localisation.
 
 * Company payroll configuration (code, abbreviation, period start day, weekly
   off day, overtime premiums, salary journal)
-* Employee classification (labour, project staff, office staff), overtime
-  terms and an analytic account per employee
+* Employee classification by Odoo's own Employee Type, overtime terms and an
+  analytic account per employee
 * Monthly attendance sheets for labour (from hr.attendance and hr.leave) and
   for office staff, with advance-day review
 * Payslips with daily lines, overtime and a per-project cost split
-* Salary batches with a journal entry carrying project and employee analytics
+* Salary batches with a journal entry carrying the employee analytics
 * Advances, fines, leave and ticket expenses, on-hold amounts, end of service
-* Salary attachment types and public holidays
+* Salary attachment types; public holidays read from Odoo's own Public
+  Holidays (Time Off)
 * Payroll dashboard, security groups and multi-company record rules
 """,
     'author': 'Znad-Odoo-DEV',
@@ -45,7 +46,6 @@ Enterprise Payroll and the UAE payroll localisation.
         'data/construction_sequence_data.xml',
         'views/res_company_views.xml',
         'views/hr_employee_views.xml',
-        'views/construction_public_holiday_views.xml',
         'views/construction_expense_type_views.xml',
         'views/construction_attachment_type_views.xml',
         'views/construction_attendance_sheet_views.xml',

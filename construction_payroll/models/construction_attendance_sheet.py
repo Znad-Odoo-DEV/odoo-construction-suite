@@ -332,16 +332,11 @@ class ConstructionAttendanceSheet(models.Model):
 
     def _get_public_holidays(self, span_start, span_last):
         """Map {public-holiday date: name} in the span for this company.
-        A holiday with no company applies to every company."""
+        Read from Odoo's own Public Holidays (Time Off > Configuration); one
+        sheet serves every employee, so only the holidays of all working
+        calendars count here."""
         self.ensure_one()
-        holidays = self.env['construction.public.holiday'].search([
-            ('date', '>=', span_start), ('date', '<=', span_last),
-            '|', ('company_id', '=', False), ('company_id', '=', self.company_id.id),
-        ])
-        result = {}
-        for h in holidays:
-            result.setdefault(h.date, h.name)
-        return result
+        return self.company_id._construction_public_holidays(span_start, span_last)
 
     def _advance_days(self, profile, month_end):
         """Number of days paid in advance: everything after the period up to
@@ -471,9 +466,10 @@ class ConstructionAttendanceSheet(models.Model):
             # Last month is settled by what last month's payslip paid, not by
             # whether this person is eligible today. Deducting an absence from
             # somebody whose advance was withheld charged them for days they
-            # were never given. The eligibility rule is used only where nothing
-            # better is known: no payslip for last
-            # month, and not eligible now, means nothing to reconcile.
+            # were never given. With no payslip for last month nothing is
+            # deducted either: the payslip generation skips the deduction and
+            # its note asks for a check by hand. The days stay on the line to
+            # be seen.
             last_state = (advance_paid.get(emp.id, ('unknown', 0))[0]
                           if advance_paid or (self.last_month_start and self.last_month_end)
                           else False)
@@ -1392,7 +1388,8 @@ class ConstructionAttendanceSummary(models.Model):
              "is deducted here. Not paid: nothing is deducted, and the days "
              "worked then are added here instead. Paid as attendance: last "
              "month's period reached into these days, nothing to settle. No "
-             "payslip found: settled as if the advance had been paid.",
+             "payslip found: it is not known whether the advance was paid, so "
+             "nothing is deducted; check it by hand.",
     )
     worked_last_month = fields.Float(
         string="Worked Days (Last Month)",

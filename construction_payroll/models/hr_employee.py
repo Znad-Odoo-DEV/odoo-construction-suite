@@ -35,8 +35,9 @@ class HrEmployee(models.Model):
         groups="hr.group_hr_user",
         help="Analytic account this employee's payroll cost is charged to. "
              "Set it and the salary batch's journal entry carries the employee "
-             "as a cost dimension beside the project; leave it empty and that "
-             "employee's share of the entry carries the project only.",
+             "as its cost dimension; leave it empty and that employee's share "
+             "of the entry carries no analytic account. Projects are charged "
+             "by their timesheets, not by the salary entry.",
     )
 
     # ------------------------------------------------------------------
@@ -46,34 +47,23 @@ class HrEmployee(models.Model):
     # sheet and are not paid overtime. Project staff work on sites: they punch,
     # they are on the labour sheet, and they are paid like labour.
     #
-    # One field with three values rather than two booleans, because "office
-    # but not staff" would mean nothing.
+    # The classification is Odoo's own Employee Type: Employee = office and
+    # engineer staff, Worker = labour and project staff, who are paid alike.
     # ------------------------------------------------------------------
-    construction_workforce = fields.Selection(
-        [
-            ('labour', 'Labour'),
-            ('project_staff', 'Project Staff'),
-            ('office_staff', 'Office / Engineer Staff'),
-        ],
-        string="Workforce", default='labour', tracking=True, index=True,
-        help="Office/Engineer staff are paid from the monthly staff attendance "
-             "sheet and are not paid overtime. Project staff are staff who work "
-             "on sites: they punch, they are on the labour sheet, and they are "
-             "paid overtime like labour. Labour is everybody else.",
-    )
     # Reading the classification as a question rather than as a value, so the
     # rules and the routing say what they mean and stop caring how it is
     # stored.
     construction_is_office_staff = fields.Boolean(
         string="Office Staff", compute='_compute_construction_is_office_staff',
         store=True, index=True,
-        help="Handled by the staff attendance sheet, and never paid overtime.",
+        help="Employee Type 'Employee': handled by the staff attendance sheet, "
+             "and never paid overtime. Every other type is paid like labour.",
     )
 
-    @api.depends('construction_workforce')
+    @api.depends('current_version_id.employee_type')
     def _compute_construction_is_office_staff(self):
         for employee in self:
-            employee.construction_is_office_staff = employee.construction_workforce == 'office_staff'
+            employee.construction_is_office_staff = employee.current_version_id.employee_type == 'employee'
 
     # ------------------------------------------------------------------
     # Overtime
@@ -367,3 +357,12 @@ class HrEmployee(models.Model):
         for fname in extra:
             domain = ['|', (fname, operator, value)] + list(domain)
         return domain
+
+
+class HrVersion(models.Model):
+    _inherit = 'hr.version'
+
+    # Odoo's default type is Employee, which here means office staff: no
+    # overtime, the staff sheet. A new hire is a worker unless HR says so, as
+    # the Workforce field's default (labour) used to make them.
+    employee_type = fields.Selection(default='worker')

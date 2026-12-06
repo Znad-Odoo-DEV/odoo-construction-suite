@@ -110,20 +110,13 @@
               action="action_construction_on_hold"
               sequence="60"/>
 
-    <!-- Configuration is a Manager-only area. Public Holidays is shared by all
-         four Manager groups; Attachment Types is payroll-only, so it is scoped
-         to the payroll Managers who carry attachment.type access. -->
+    <!-- Configuration is a Manager-only area. Attachment Types is payroll-only,
+         so it is scoped to the payroll Managers who carry attachment.type
+         access. Public holidays are Odoo's own (Time Off > Configuration). -->
     <menuitem id="menu_construction_payroll_config"
               name="Configuration"
               parent="menu_construction_payroll_root"
               sequence="90"
-              groups="group_labour_attendance_manager,group_staff_attendance_manager,group_labour_payroll_manager,group_staff_payroll_manager"/>
-
-    <menuitem id="menu_construction_payroll_config_holidays"
-              name="Public Holidays"
-              parent="menu_construction_payroll_config"
-              action="action_construction_public_holiday"
-              sequence="10"
               groups="group_labour_attendance_manager,group_staff_attendance_manager,group_labour_payroll_manager,group_staff_payroll_manager"/>
 
     <menuitem id="menu_construction_payroll_config_attachment_types"
