@@ -564,9 +564,11 @@ class ConstructionRequest(models.Model):
         """{certificate id: what its issues cost, returns taken off}."""
         values = {}
         for key, moves in self._construction_materials_moves().items():
+            # Odoo 20 signs a move's value: an issue (outgoing) is
+            # negative, a return (incoming) positive; the cost is its opposite.
             values[key] = sum(
-                move.value if move.is_out else -move.value if move.is_in
-                else 0.0 for move in moves)
+                -move.value if move.is_out or move.is_in else 0.0
+                for move in moves)
         return values
 
     def action_refresh_materials(self):

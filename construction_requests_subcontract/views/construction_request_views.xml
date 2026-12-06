@@ -187,7 +187,7 @@
                                    invisible="certificate_materials == 0 and state in ('approved', 'cancelled')"/>
                             <button name="action_refresh_materials" type="object"
                                     string="Count Materials Issued" class="btn-link"
-                                    icon="fa-refresh"
+                                    icon="refresh"
                                     invisible="state in ('approved', 'cancelled') or certificate_locked"/>
                             <separator string="Retention Released"
                                        invisible="certificate_retention_release == 0"/>

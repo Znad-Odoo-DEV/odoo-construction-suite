@@ -49,13 +49,13 @@ class MaterialsIssueMixin:
         return self._done(picking, quantity)
 
     def _return_of(self, picking, quantity):
-        wizard = self.env['stock.return.picking'].with_context(
-            active_id=picking.id, active_ids=picking.ids,
-            active_model='stock.picking').create({})
-        wizard.product_return_moves.quantity = quantity
-        action = wizard.action_create_returns()
-        return self._done(
-            self.env['stock.picking'].browse(action['res_id']), quantity)
+        # Odoo 20 has no return wizard: the return is a draft picking.
+        returned = self.env['stock.picking'].browse(
+            picking.action_return()['res_id'])
+        returned.move_ids.product_uom_qty = quantity
+        returned.action_confirm()
+        returned.action_assign()
+        return self._done(returned, quantity)
 
     def _today(self):
         return fields.Date.context_today(self.env['res.users'])

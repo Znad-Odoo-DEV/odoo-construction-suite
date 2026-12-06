@@ -262,8 +262,9 @@ class TestCertificatePrint(TransactionCase):
     def test_the_logo_is_on_the_page_not_in_a_header(self):
         """The landscape sheet has narrow margins: a layout header would print
         the logo over the first table, so the page carries the logo itself."""
-        logo = (b"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1Pe"
-                b"AAAADElEQVR4nGNgYPgPAAEDAQAIicLsAAAAAElFTkSuQmCC")
+        # a base64 string, as the browser sends it (Odoo 20 refuses bytes)
+        logo = ("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1Pe"
+                "AAAADElEQVR4nGNgYPgPAAEDAQAIicLsAAAAAElFTkSuQmCC")
         self.env.company.logo = logo
         contract = self._contract()
         request = self._certificate(

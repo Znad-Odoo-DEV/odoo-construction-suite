@@ -19,7 +19,6 @@
         <field name="model">construction.request</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">construction_requests_subcontract.report_certificate</field>
-        <field name="report_file">construction_requests_subcontract.report_certificate</field>
         <field name="print_report_name">object.name</field>
         <field name="binding_model_id" ref="construction_requests.model_construction_request"/>
         <field name="binding_type">report</field>
@@ -222,21 +221,18 @@
 
                         <div style="margin-top: 36px;">
                             <div class="row text-center" style="font-size: 11px;">
-                                <t t-call="construction_requests.report_request_signature">
-                                    <t t-set="role" t-value="'Submitted by'"/>
-                                    <t t-set="who" t-value="o.requested_by_id"/>
-                                    <t t-set="when" t-value="o.date_request"/>
-                                </t>
-                                <t t-call="construction_requests.report_request_signature">
-                                    <t t-set="role" t-value="'Site Engineer'"/>
-                                    <t t-set="who" t-value="o.pe_reviewer_id"/>
-                                    <t t-set="when" t-value="o.pe_review_date"/>
-                                </t>
-                                <t t-call="construction_requests.report_request_signature">
-                                    <t t-set="role" t-value="'Project Manager'"/>
-                                    <t t-set="who" t-value="o.approver_id"/>
-                                    <t t-set="when" t-value="o.approval_date"/>
-                                </t>
+                                <t t-call="construction_requests.report_request_signature"
+                                   role="'Submitted by'"
+                                   who="o.requested_by_id"
+                                   when="o.date_request"/>
+                                <t t-call="construction_requests.report_request_signature"
+                                   role="'Site Engineer'"
+                                   who="o.pe_reviewer_id"
+                                   when="o.pe_review_date"/>
+                                <t t-call="construction_requests.report_request_signature"
+                                   role="'Project Manager'"
+                                   who="o.approver_id"
+                                   when="o.approval_date"/>
                                 <div class="col-3">
                                     <strong style="color: #007BFF;">Subcontractor</strong><br/>
                                     <span t-out="o.partner_id.name or ''"/><br/>
