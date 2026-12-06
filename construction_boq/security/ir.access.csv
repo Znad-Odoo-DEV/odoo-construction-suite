@@ -1,0 +1,31 @@
+id,name,model_id,group_id/id,operation,domain
+access_construction_boq_reader,construction.boq reader,construction.boq,construction_project.group_project_reader,r,
+access_construction_boq_engineer,construction.boq engineer,construction.boq,construction_project.group_project_engineer,r,
+access_construction_boq_manager,construction.boq manager,construction.boq,construction_project.group_project_manager,crud,
+rule_construction_boq_company,Bill of Quantities: own companies,construction.boq,,crud,"[('company_id', 'in', company_ids)]"
+access_construction_boq_section_reader,construction.boq.section reader,construction.boq.section,construction_project.group_project_reader,r,
+access_construction_boq_section_manager,construction.boq.section manager,construction.boq.section,construction_project.group_project_manager,crud,
+rule_construction_boq_section_company,BOQ Section: own companies,construction.boq.section,,crud,"[('company_id', 'in', company_ids)]"
+access_construction_boq_line_reader,construction.boq.line reader,construction.boq.line,construction_project.group_project_reader,r,
+access_construction_boq_line_manager,construction.boq.line manager,construction.boq.line,construction_project.group_project_manager,crud,
+access_construction_boq_line_engineer,construction.boq.line engineer,construction.boq.line,construction_project.group_project_engineer,ru,
+rule_construction_boq_line_company,BOQ Line: own companies,construction.boq.line,,crud,"[('company_id', 'in', company_ids)]"
+access_construction_boq_line_zone_reader,construction.boq.line.zone reader,construction.boq.line.zone,construction_project.group_project_reader,r,
+access_construction_boq_line_zone_engineer,construction.boq.line.zone engineer,construction.boq.line.zone,construction_project.group_project_engineer,crud,
+rule_construction_boq_line_zone_company,BOQ Line by Zone: own companies,construction.boq.line.zone,,crud,"[('boq_id.company_id', 'in', company_ids)]"
+access_construction_boq_package_reader,construction.boq.package reader,construction.boq.package,construction_project.group_project_reader,r,
+access_construction_boq_package_manager,construction.boq.package manager,construction.boq.package,construction_project.group_project_manager,crud,
+rule_construction_boq_package_company,BOQ Package: own companies,construction.boq.package,,crud,"[('company_id', 'in', company_ids)]"
+access_construction_boq_material_reader,construction.boq.material reader,construction.boq.material,construction_project.group_project_reader,r,
+access_construction_boq_material_stock,construction.boq.material stock user,construction.boq.material,stock.group_stock_user,r,
+access_construction_boq_material_purchase,construction.boq.material purchase user,construction.boq.material,purchase.group_purchase_user,r,
+access_construction_boq_material_manager,construction.boq.material manager,construction.boq.material,construction_project.group_project_manager,crud,
+access_construction_boq_material_engineer,construction.boq.material engineer,construction.boq.material,construction_project.group_project_engineer,crud,
+rule_construction_boq_material_company,BOQ Line Material: own companies,construction.boq.material,,crud,"[('company_id', 'in', company_ids)]"
+access_construction_boq_material_norm_reader,construction.boq.material.norm reader,construction.boq.material.norm,construction_project.group_project_reader,r,
+access_construction_boq_material_norm_engineer,construction.boq.material.norm engineer,construction.boq.material.norm,construction_project.group_project_engineer,crud,
+rule_construction_boq_material_norm_company,BOQ Material Norm: own companies or none,construction.boq.material.norm,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_construction_boq_material_norm_line_reader,construction.boq.material.norm.line reader,construction.boq.material.norm.line,construction_project.group_project_reader,r,
+access_construction_boq_material_norm_line_engineer,construction.boq.material.norm.line engineer,construction.boq.material.norm.line,construction_project.group_project_engineer,crud,
+rule_construction_boq_material_norm_line_company,BOQ Material Norm Line: own companies or none,construction.boq.material.norm.line,,crud,"['|', ('norm_id.company_id', '=', False), ('norm_id.company_id', 'in', company_ids)]"
+access_construction_boq_material_norm_apply_engineer,construction.boq.material.norm.apply engineer,construction.boq.material.norm.apply,construction_project.group_project_engineer,crud,

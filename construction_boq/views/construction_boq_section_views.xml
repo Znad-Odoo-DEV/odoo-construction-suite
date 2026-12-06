@@ -81,7 +81,7 @@
                                     <field name="currency_id"
                                            column_invisible="True"/>
                                     <button name="action_open_zones" type="object"
-                                            icon="fa-building-o"
+                                            icon="business"
                                             title="Split this item across zones"
                                             invisible="not id or display_type"/>
                                 </list>

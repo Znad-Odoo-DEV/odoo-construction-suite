@@ -79,11 +79,11 @@
                             invisible="state != 'cancelled'"/>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_open_lines" type="object"
-                                class="oe_stat_button" icon="fa-list-ol">
+                                class="oe_stat_button" icon="format_list_numbered">
                             <field name="line_count" widget="statinfo" string="Items"/>
                         </button>
                         <button name="action_open_lines" type="object"
-                                class="oe_stat_button" icon="fa-percent"
+                                class="oe_stat_button" icon="percent"
                                 groups="construction_project.group_project_manager"
                                 invisible="not amount_cost">
                             <div class="o_stat_info">
@@ -137,7 +137,7 @@
                                            groups="construction_project.group_project_manager"/>
                                     <field name="currency_id" column_invisible="True"/>
                                     <button name="action_open_lines" type="object"
-                                            icon="fa-list-ol" title="Open the items"
+                                            icon="format_list_numbered" title="Open the items"
                                             invisible="not id"/>
                                 </list>
                             </field>

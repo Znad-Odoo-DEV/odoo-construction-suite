@@ -8,7 +8,7 @@
         <field name="arch" type="xml">
             <xpath expr="//button[@name='action_open_zones']" position="after">
                 <button name="action_open_boq" type="object"
-                        class="oe_stat_button" icon="fa-list-ol"
+                        class="oe_stat_button" icon="format_list_numbered"
                         invisible="not is_construction"
                         groups="construction_project.group_project_reader">
                     <field name="construction_boq_count" widget="statinfo" string="Bills"/>
