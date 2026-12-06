@@ -4,9 +4,9 @@
     <!--
       Two menus, in the order somebody uses them.
 
-      Approval Requests first, because it is where a person arrives: thirteen
-      cards, one per kind of request, each carrying the button that starts one
-      and the counts of what is waiting.
+      Approval Requests first, because it is where a person arrives: one card
+      per kind of request, each carrying the button that starts one and the
+      counts of what is waiting.
 
       All Requests second, holding everything - every state, no domain.
 

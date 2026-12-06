@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+      One signature box, read off the person who signed rather than off a
+      column on the request (see res_users.py). It is written once, and the
+      advance, resignation and payment certificate pages all call it.
+    -->
+    <template id="report_request_signature">
+        <div class="col-3">
+            <strong style="color: #007BFF;"><t t-out="role"/></strong><br/>
+            <span t-out="who.name or ''"/><br/>
+            <span><em>Date:</em></span><br/>
+            <span t-out="when and when.strftime('%Y-%m-%d') or ''"/><br/>
+            <em>Signature:</em><br/>
+            <img t-if="who.construction_signature"
+                 t-att-src="image_data_uri(who.construction_signature)"
+                 class="float-left" style="width: 225px; max-height: 100px;"
+                 alt="Signature"/>
+        </div>
+    </template>
+
+</odoo>

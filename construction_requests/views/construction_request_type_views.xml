@@ -34,11 +34,11 @@
                     <field name="image" widget="image" class="oe_avatar"/>
                     <div class="oe_title">
                         <label for="name"/>
-                        <h1><field name="name" placeholder="Annual Leave Request"/></h1>
+                        <h1><field name="name" placeholder="Advance Salary Request"/></h1>
                     </div>
                     <group>
                         <group string="Identity">
-                            <field name="code" placeholder="ALR"/>
+                            <field name="code" placeholder="ASR"/>
                             <field name="sequence"/>
                             <field name="active"/>
                         </group>
@@ -59,7 +59,7 @@
                                 <list editable="bottom">
                                     <field name="company_id"/>
                                     <field name="project_id"/>
-                                    <field name="prefix" placeholder="ABC/PRJ/MR/"/>
+                                    <field name="prefix" placeholder="ABC/PRJ/VO/"/>
                                     <field name="next_number"/>
                                 </list>
                             </field>
@@ -217,11 +217,10 @@
 
       The dashboard is where everybody arrives: cards, counts, and the button
       that starts a request. Kanban only - a person who lands here and finds a
-      list of thirteen rows with a Create button has landed in the settings by
-      mistake.
+      list of rows with a Create button has landed in the settings by mistake.
 
       The configuration one is the settings: a list, editable, for the manager
-      who is adding a fourteenth kind of request.
+      who is adding another kind of request.
     -->
     <record id="action_construction_request_type" model="ir.actions.act_window">
         <field name="name">Approval Requests</field>

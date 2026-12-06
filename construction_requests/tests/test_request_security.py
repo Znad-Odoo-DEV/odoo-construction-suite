@@ -43,20 +43,30 @@ class TestRequestSecurity(TransactionCase):
 
         cls.project = cls.env['project.project'].create({
             'name': "Cedar Tower", 'company_id': cls.company.id})
-        cls.product = cls.env['product.product'].create({
-            'name': "Cement bag", 'type': 'consu'})
-        cls.mr_type = cls.env.ref('construction_requests.request_type_mr')
+        cls.vo_type = cls.env.ref('construction_requests.request_type_vo')
+        cls.asr_type = cls.env.ref('construction_requests.request_type_asr')
 
     def _request(self, user=None, company=None):
-        request = self.env['construction.request'].with_user(user or self.requester).create({
-            'request_type_id': self.mr_type.id,
-            'description': "Cement for slab",
+        """A variation order: raised on a project, no HR review."""
+        return self.env['construction.request'].with_user(user or self.requester).create({
+            'request_type_id': self.vo_type.id,
+            'description': "Extra tiling to the lobby",
             'project_id': self.project.id,
             'company_id': (company or self.company).id,
-            'material_line_ids': [Command.create({
-                'product_id': self.product.id, 'quantity': 5.0})],
+            'amount': 5000.0,
         })
-        return request
+
+    def _advance(self, user=None):
+        """An advance request with one repayment line."""
+        return self.env['construction.request'].with_user(user or self.requester).create({
+            'request_type_id': self.asr_type.id,
+            'description': "Advance for family expenses",
+            'company_id': self.company.id,
+            'amount': 500.0,
+            'installment_ids': [Command.create({
+                'name': "Installment no.01", 'due_date': '2026-12-01',
+                'amount': 500.0})],
+        })
 
     def test_a_requester_cannot_approve_their_own_request_by_writing(self):
         request = self._request()
@@ -71,7 +81,7 @@ class TestRequestSecurity(TransactionCase):
     def test_a_requester_cannot_create_an_approved_request(self):
         with self.assertRaises(AccessError):
             self.env['construction.request'].with_user(self.requester).create({
-                'request_type_id': self.mr_type.id,
+                'request_type_id': self.vo_type.id,
                 'description': "Already approved",
                 'project_id': self.project.id,
                 'state': 'approved',
@@ -90,35 +100,28 @@ class TestRequestSecurity(TransactionCase):
         self.assertEqual(request.approver_id, self.approver)
 
     def test_a_requester_cannot_touch_the_lines_of_another_request(self):
-        mine = self._request()
-        theirs = self._request(user=self.other)
+        mine = self._advance()
+        theirs = self._advance(user=self.other)
         self.assertEqual(
-            self.env['construction.request.material.line'].with_user(self.requester)
+            self.env['construction.request.installment'].with_user(self.requester)
             .search([('request_id', 'in', (mine | theirs).ids)]).request_id,
             mine)
-        their_line = theirs.sudo().material_line_ids
+        their_line = theirs.sudo().installment_ids
         with self.assertRaises(AccessError):
-            their_line.with_user(self.requester).write({'quantity': 500.0})
+            their_line.with_user(self.requester).write({'amount': 50.0})
         with self.assertRaises(AccessError):
             their_line.with_user(self.requester).unlink()
-        mine.material_line_ids.write({'quantity': 6.0})
-        self.assertEqual(mine.material_line_ids.quantity, 6.0)
-
-    def test_previously_requested_counts_everybodys_requests(self):
-        mine = self._request()
-        theirs = self._request(user=self.other)
-        theirs.with_user(self.other).action_submit()
-        line = mine.with_user(self.requester).material_line_ids
-        self.assertEqual(line.quantity_previous, 5.0)
+        mine.installment_ids.write({'amount': 600.0})
+        self.assertEqual(mine.installment_ids.amount, 600.0)
 
     def test_a_company_sees_its_own_request_lines_only(self):
-        request = self._request()
-        line = request.sudo().material_line_ids
-        Line = self.env['construction.request.material.line']
+        request = self._advance()
+        line = request.sudo().installment_ids
+        Line = self.env['construction.request.installment']
         self.assertFalse(Line.with_user(self.manager_b).search(
             [('id', '=', line.id)]))
         with self.assertRaises(AccessError):
-            line.with_user(self.manager_b).read(['quantity'])
+            line.with_user(self.manager_b).read(['amount'])
         self.assertEqual(
             Line.with_user(self.both).with_context(
                 allowed_company_ids=[self.company.id, self.company_b.id]

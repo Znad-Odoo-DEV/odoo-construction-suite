@@ -16,12 +16,12 @@ class ConstructionRequestType(models.Model):
     _order = 'sequence, id'
 
     name = fields.Char(string="Name", required=True, translate=True)
-    # The short key people use and the sequences are named after: MR, ALR, ASR.
+    # The short key people use and the sequences are named after: SPC, VO, ASR.
     # It is on the document, so it is not a technical field people never see.
     code = fields.Char(
         string="Code", required=True, index=True,
         help="Short code shown on the request and used in its number: "
-             "MR, ALR, ASR, SPC.",
+             "SPC, VO, ASR, RES.",
     )
     sequence = fields.Integer(string="Sequence", default=10)
     active = fields.Boolean(string="Active", default=True)
@@ -31,9 +31,9 @@ class ConstructionRequestType(models.Model):
     # ------------------------------------------------------------------
     # the review chain
     # ------------------------------------------------------------------
-    # Not every request goes the same way: a material request goes to the
-    # project engineer and then to approval, and a leave request goes through
-    # HR in between. That is a checkbox on the type.
+    # Not every request goes the same way: a payment certificate goes to the
+    # project engineer and then to approval, and an advance request goes
+    # through HR in between. That is a checkbox on the type.
     needs_pe_review = fields.Boolean(
         string="Project Engineer Review", default=True,
         help="The request waits for the project engineer or project "
@@ -42,8 +42,8 @@ class ConstructionRequestType(models.Model):
     needs_hr_review = fields.Boolean(
         string="HR Review", default=False,
         help="The request waits for HR after the project review and before "
-             "final approval. Leave, advance and certificate requests do; "
-             "material and payment requests do not.",
+             "final approval. Advance and resignation requests do; payment "
+             "certificates and variation orders do not.",
     )
 
     # ------------------------------------------------------------------
@@ -67,9 +67,9 @@ class ConstructionRequestType(models.Model):
             ('per_project', "A sequence per company and project"),
         ],
         string="Numbering", default='global', required=True,
-        help="A leave request is numbered from one sequence for the whole "
-             "company. A material request is numbered per project, so each "
-             "project's requests run 1, 2, 3 of their own.",
+        help="An advance request is numbered from one sequence for the "
+             "whole company. A payment certificate is numbered per project, "
+             "so each project's requests run 1, 2, 3 of their own.",
     )
     sequence_id = fields.Many2one(
         'ir.sequence', string="Number Sequence", copy=False,

@@ -98,7 +98,7 @@ class ConstructionRequestSequence(models.Model):
         })
 
     def _default_prefix(self):
-        """COMPANY/PROJECT/TYPE/ - for example ABC/PRJ/MR/.
+        """COMPANY/PROJECT/TYPE/ - for example ABC/PRJ/SPC/.
 
         The company's short code can live on construction_payroll, which this
         module does not depend on and should not: requests are not payroll. So

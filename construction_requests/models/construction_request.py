@@ -9,7 +9,7 @@ Design notes:
   history stay, and the number it had is never used again.
 
   Which review a request goes through is on its type, so the same three
-  buttons serve all thirteen kinds and adding a fourteenth is adding a record.
+  buttons serve every kind and adding one is adding a record.
 
   What the employee knows (nationality, passport, company) is read from the
   employee, not copied onto the request.
@@ -89,9 +89,9 @@ class ConstructionRequest(models.Model):
     # reliably.
     #
     # Computed and stored and NOT readonly, which is Odoo's way of saying "we
-    # will fill this in, and you may still say something else". A material
-    # request for a particular pour wants "Cement for the raft" on it, and the
-    # moment somebody types that the compute stops fighting them.
+    # will fill this in, and you may still say something else". A variation
+    # order for a particular change wants "Extra tiling to the lobby" on it,
+    # and the moment somebody types that the compute stops fighting them.
     description = fields.Char(
         string="Subject", required=True, tracking=True,
         compute='_compute_description', store=True, readonly=False,
@@ -122,7 +122,7 @@ class ConstructionRequest(models.Model):
         A stored computed field that is editable gets recomputed whenever one
         of its dependencies moves, and that discards what a person typed. The
         first version did exactly that: type "Cement for the raft", then set
-        the employee, and the raft was gone.
+        the employee, and the sentence was gone.
 
         So it only writes where the current value is one this method could
         have produced - empty, or the type's name with or without a name after
@@ -169,7 +169,7 @@ class ConstructionRequest(models.Model):
     )
     employee_id = fields.Many2one(
         'hr.employee', string="Requested For", index=True, tracking=True,
-        help="The person the request is about. A material request has none.",
+        help="The person the request is about. A site request has none.",
     )
     # The face beside the name, so whoever reviews or pays an advance sees who
     # it is for. Read off the employee rather than copied: the request shows
@@ -264,43 +264,13 @@ class ConstructionRequest(models.Model):
     )
     amount = fields.Monetary(
         string="Amount", tracking=True,
-        help="The sum asked for. An advance, a payment certificate.",
+        help="The sum asked for. An advance, a payment certificate, a "
+             "variation order.",
     )
     installment_count = fields.Integer(
         string="Installments", default=1,
         help="How many months an advance is repaid over.",
     )
-    material_line_ids = fields.One2many(
-        'construction.request.material.line', 'request_id', string="Materials",
-        copy=True,
-    )
-    # When the material is wanted on site: a material request that does not
-    # say when is one the store cannot put in order against the others.
-    #
-    # A date, and empty means as soon as possible. Sites do want to say "as
-    # soon as possible", and a date field they must fill would be answered
-    # with today's date and mean nothing.
-    #
-    # Empty is therefore a real value here rather than a missing one, and it is
-    # the common one. The form says so and the printed page says ASAP, which is
-    # the word the store has been reading for two years.
-    date_required = fields.Date(
-        string="Needed By", tracking=True,
-        help="When the material is wanted on site. Leave it empty for as soon "
-             "as possible, which is what most requests mean.",
-    )
-    date_required_label = fields.Char(
-        string="Needed", compute='_compute_date_required_label',
-        help="The date, or the word the store has always read when there is "
-             "none.",
-    )
-
-    @api.depends('date_required')
-    def _compute_date_required_label(self):
-        for rec in self:
-            rec.date_required_label = (
-                fields.Date.to_string(rec.date_required)
-                if rec.date_required else "ASAP")
     installment_ids = fields.One2many(
         'construction.request.installment', 'request_id', string="Repayment",
         copy=True,
@@ -756,10 +726,10 @@ class ConstructionRequest(models.Model):
     def _on_approved(self):
         """What an approved request produces.
 
-        Nothing here, on purpose. An approved leave request makes a leave
-        allowance and an approved advance request makes an advance, and both of
-        those belong to the modules that own those records rather than to this
-        one. They hook in here.
+        Nothing here, on purpose. An approved advance request makes an
+        advance and an approved notice of resigning opens a final settlement,
+        and both of those belong to the modules that own those records rather
+        than to this one. They hook in here.
         """
         return True
 
@@ -788,7 +758,7 @@ class ConstructionRequest(models.Model):
         """Send it back to be corrected and resubmitted.
 
         The number is kept and the revision goes up, which is what the site
-        expects: ABC/PRJ/MR/007-R1 is the same request as ABC/PRJ/MR/007, seen
+        expects: ABC/PRJ/VO/007-R1 is the same request as ABC/PRJ/VO/007, seen
         again. A new number would make it look like a second request.
         """
         for rec in self:

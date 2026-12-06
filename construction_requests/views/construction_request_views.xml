@@ -25,8 +25,6 @@
                 <field name="approver_expected_id" widget="many2one_avatar_user"
                        string="Waiting On" optional="hide"/>
                 <field name="date_request" optional="show"/>
-                <field name="date_required" widget="remaining_days"
-                       string="Needed By" optional="show"/>
                 <field name="amount" widget="monetary" sum="Total"
                        optional="show"/>
                 <field name="currency_id" column_invisible="True"/>
@@ -193,50 +191,6 @@
                     </group>
 
                     <notebook>
-                        <page string="Materials" name="materials"
-                              invisible="type_code != 'MR'">
-                            <group>
-                                <field name="date_required"
-                                       readonly="state != 'draft'"
-                                       placeholder="Empty means as soon as possible"/>
-                            </group>
-                            <field name="material_line_ids" readonly="state != 'draft'">
-                                <list editable="bottom">
-                                    <field name="sequence" widget="handle"/>
-                                    <field name="item_no" string="No."/>
-                                    <field name="product_id"/>
-                                    <field name="description"/>
-                                    <field name="uom_id" string="Unit"/>
-                                    <field name="quantity_available" readonly="1"
-                                           string="In Stock"/>
-                                    <!--
-                                      The project and sector quantities are
-                                      typed, and on most lines nobody types
-                                      them. So they are off by
-                                      default, and the balance is blank rather
-                                      than a large negative number, on the
-                                      lines where the project quantity is
-                                      unknown.
-                                    -->
-                                    <field name="quantity_project" string="Project Qty"
-                                           optional="hide"/>
-                                    <field name="quantity_sector" string="Sector Qty"
-                                           optional="hide"/>
-                                    <field name="quantity_previous" readonly="1"
-                                           string="Requested Before"/>
-                                    <field name="has_balance" column_invisible="True"/>
-                                    <field name="balance_to_order" readonly="1"
-                                           optional="hide"
-                                           invisible="not has_balance"/>
-                                    <field name="quantity" sum="Required"/>
-                                </list>
-                            </field>
-                            <group string="Notes and remarks">
-                                <field name="notes" nolabel="1"
-                                       placeholder="Anything the reviewers should know."/>
-                            </group>
-                        </page>
-
                         <page string="Repayment" name="repayment"
                               invisible="type_code != 'ASR'">
                             <field name="installment_ids" readonly="state != 'draft'">
@@ -257,7 +211,7 @@
                             </div>
                         </page>
 
-                        <page string="Notes" name="notes" invisible="type_code == 'MR'">
+                        <page string="Notes" name="notes">
                             <field name="notes" nolabel="1"
                                    placeholder="Anything the reviewers should know."/>
                         </page>
@@ -289,17 +243,11 @@
                   so the two can be separate and both be true.
                 -->
                 <!--
-                  One filter per kind. They are grouped, so
-                  picking two shows both rather than neither - separate
-                  filters would give an empty list for MR then ALR.
+                  One filter per kind. They are grouped, so picking two shows
+                  both rather than neither - separate filters would give an
+                  empty list for two kinds.
                 -->
                 <separator/>
-                <filter name="type_mr" string="Material (MR)"
-                        domain="[('type_code', '=', 'MR')]"/>
-                <filter name="type_alr" string="Annual Leave (ALR)"
-                        domain="[('type_code', '=', 'ALR')]"/>
-                <filter name="type_elr" string="Emergency Leave (ELR)"
-                        domain="[('type_code', '=', 'ELR')]"/>
                 <filter name="type_asr" string="Advance Salary (ASR)"
                         domain="[('type_code', '=', 'ASR')]"/>
                 <filter name="type_spc" string="Payment Certificate (SPC)"
@@ -308,14 +256,6 @@
                         domain="[('type_code', '=', 'RES')]"/>
                 <filter name="type_vo" string="Variation Order (VO)"
                         domain="[('type_code', '=', 'VO')]"/>
-                <separator/>
-                <filter name="needed_soon" string="Needed Within a Week"
-                        domain="[('date_required', '&lt;=',
-                                  (context_today() + datetime.timedelta(days=7))
-                                  .strftime('%Y-%m-%d'))]"/>
-                <filter name="asap" string="As Soon As Possible"
-                        domain="[('date_required', '=', False),
-                                 ('type_code', '=', 'MR')]"/>
                 <separator/>
                 <filter name="in_review" string="In Review"
                         domain="[('state', 'in', ('pe_review', 'hr_review', 'to_approve'))]"/>
@@ -348,8 +288,8 @@
         <field name="arch" type="xml">
             <!--
               The card answers, in the order somebody standing at the screen
-              asks: what is it, whose is it, what does it cost or when is it
-              wanted, and is anybody waiting on me.
+              asks: what is it, whose is it, what does it cost, and is anybody
+              waiting on me.
 
               Grouped by state, with every column shown even when empty -
               a workflow that loses a step because nothing is in it today is
@@ -365,7 +305,6 @@
                 <field name="type_code"/>
                 <field name="amount"/>
                 <field name="currency_id"/>
-                <field name="date_required"/>
                 <progressbar field="state"
                              colors='{"approved": "success",
                                       "rejected": "danger",
@@ -459,10 +398,6 @@
                                 <field name="amount" widget="monetary" class="fw-bold"/>
                             </div>
 
-                            <field name="date_required" widget="remaining_days"
-                                   invisible="not date_required
-                                              or state in ('approved', 'rejected', 'cancelled')"/>
-
                             <footer class="pt-1 d-flex justify-content-between align-items-center">
                                 <div class="d-flex align-items-center gap-2 text-muted">
                                     <field name="activity_ids" widget="kanban_activity"/>
@@ -522,9 +457,8 @@
     <!--
       A calendar and a pivot.
 
-      They are not decoration. The calendar answers "who is away in October",
-      which on a leave request is the question the site asks before agreeing to
-      the next one. The pivot answers "how many of what, by project, this
+      They are not decoration. The calendar answers "what was raised this
+      month", by kind. The pivot answers "how many of what, by project, this
       quarter", which is the question a manager asks and which no list answers
       without exporting it to a spreadsheet.
     -->

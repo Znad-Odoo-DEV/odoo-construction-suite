@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': "Construction Requests",
-    'summary': "Employee and site requests: leave, advance, material, payment",
+    'summary': "Employee and site requests: advance, resignation, payment certificate, variation order",
     'description': """
 Construction Requests
 =====================
@@ -12,11 +12,16 @@ certificates and more.
 Each request has a type, the review chain that type asks for (project engineer,
 HR, approver), and the numbering that type uses: one sequence per type, or one
 sequence per company and project.
+
+Four kinds are raised here: the site payment certificate and the variation
+order on a project, the advance and the notice of resigning for a person.
+Material, inspection, certificate and leave requests are raised in Odoo
+Approvals and Time Off.
 """,
     'author': "Znad-Odoo-DEV",
     'website': "https://github.com/Znad-Odoo-DEV/odoo-construction-suite",
     'category': 'Human Resources',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'license': 'LGPL-3',
     'depends': ['base', 'mail', 'hr', 'project', 'stock'],
     'data': [
@@ -30,7 +35,7 @@ sequence per company and project.
         'views/construction_request_sequence_views.xml',
         'views/res_users_views.xml',
         'views/construction_requests_menus.xml',
-        'report/construction_request_mr_report.xml',
+        'report/construction_request_signature.xml',
     ],
     'assets': {
         'web.assets_backend': [
