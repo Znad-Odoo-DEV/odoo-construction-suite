@@ -297,6 +297,19 @@ class TestConsumptionApproval(ConstructionStoreCase):
             as_engineer.button_validate()
         self.assertNotEqual(picking.state, 'done')
 
+    def test_engineer_opens_consumption_with_lots_on(self):
+        # With Lots & Serial Numbers on, the transfer form reads the lots of its
+        # moves: the engineer reads them too, or the form he approves from does
+        # not open for him.
+        self.engineer.group_ids |= self.env.ref('stock.group_production_lot')
+        picking = self._requested()
+        form = Form(picking.with_user(self.engineer))
+        self.assertEqual(form.name, picking.name)
+        # Reading is all he gets on lots.
+        with self.assertRaises(AccessError):
+            self.env['stock.lot'].with_user(self.engineer).create(
+                {'name': 'LOT-ENGINEER', 'product_id': self.cement.id})
+
     def test_inventory_user_engineer_still_reads_receipts(self):
         Picking = self.env['stock.picking'].with_user(self.stock_engineer)
         self.assertEqual(
