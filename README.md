@@ -47,7 +47,7 @@ figure is computed from it, so nothing is typed twice.
 | Module | What it does | Depends on |
 |---|---|---|
 | `construction_payroll` | Attendance-driven payroll for labour and staff, classified by Odoo's Employee Type and reading Odoo's Public Holidays: payslips, overtime, salary batches, end of service and a dashboard | `hr`, `hr_payroll`, `l10n_ae_hr_payroll`, `project`, `account` |
-| `construction_attendance` | Biometric (BioCloud) punch sync, daily worked hours and overtime, device-to-project mapping, project timesheets priced at the salary of their period, and a dashboard | `hr_attendance`, `hr_holidays`, `hr_timesheet`, `project`, `construction_payroll` |
+| `construction_attendance` | Biometric punch sync (BioCloud, or machines sending to Odoo over ZKTeco ADMS), daily worked hours and overtime, late and early minutes, night shifts, several sites a day, mobile check-in with a site zone, machine alerts, device-to-project mapping, project timesheets priced at the salary of their period, and a dashboard | `hr_attendance`, `hr_holidays`, `hr_timesheet`, `project`, `construction_payroll` |
 
 ## How they depend on each other
 
