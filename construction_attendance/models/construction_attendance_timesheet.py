@@ -38,19 +38,27 @@ become the overtime line. Hours typed by hand on a project for an employee who
 punched that day are refused (account_analytic_line.py): the day's hours come
 from the machine.
 
-Safe to run again over the same days: every line it wrote is tagged, and the
-tagged lines in the period are cleared before it writes new ones.
+Safe to run again over the same days: every line it wrote is tagged, and a
+day's tagged lines are cleared before it writes the day's new ones.
+
+The daily run writes the last RECENT_DAYS days and any older day whose punches
+changed since its previous run, not the whole period since DEFAULT_DAYS_BACK days ago.
+Every day is one transaction: its old lines go and its new lines come in the
+same commit, so a run that stops anywhere leaves each day either as it was or
+fully written. A run that cleared a whole period at once and committed the clearing with
+its first batch could stop half-way and leave every later day without project
+hours; that is why each day is its own transaction.
 """
 import logging
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 import psycopg2
 
 import pytz
 
-from odoo import api, fields, models
+from odoo import api, fields, models, modules
 
-from .construction_attendance import site_tz
+from .construction_attendance import site_tz, _site_segments, _split_hours
 
 _logger = logging.getLogger(__name__)
 
@@ -59,15 +67,28 @@ _logger = logging.getLogger(__name__)
 # typed in by hand - so a re-run replaces its own work and touches nothing else.
 TIMESHEET_TAG = '[BIO]'
 
-# Without an explicit start, only this many days back are (re)generated.
+# Without an explicit start, only this many days back are (re)generated, and
+# the daily run looks for changed days no further back than this.
 DEFAULT_DAYS_BACK = 31
 
 ANALYTIC_PLAN = 'Project'
 
-# Lines written per transaction. Small enough that a failure costs little and
-# progress is visible in the log, large enough that a three-month backfill of
-# twenty-odd thousand lines finishes.
+# Lines created per call within a day. A refused batch is written again a line
+# at a time, so one bad line costs only itself.
 BATCH_SIZE = 500
+
+# The daily run writes again the last days, up to today on the site: late
+# punches and corrections of the week reach the projects without a full rerun.
+RECENT_DAYS = 10
+
+# When the daily run last finished whole. An older day whose attendance line or
+# hr.attendance was written after it (less CHANGE_MARGIN, for a write whose
+# transaction began before the run did) is written again too.
+LAST_RUN_PARAM = 'construction_attendance.timesheet_last_run'
+CHANGE_MARGIN = timedelta(hours=1)
+
+COUNT_KEYS = ('removed', 'written', 'carried', 'ambiguous', 'no_employee',
+              'no_project', 'no_attendance', 'no_hours', 'failed')
 
 # The overtime line of a day is told from the regular one by this end of its name.
 OVERTIME_SUFFIX = ' - Overtime'
@@ -223,6 +244,98 @@ class ConstructionAttendance(models.Model):
     def construction_generate_timesheets(self, date_from=None, date_to=None):
         """Write one regular and one overtime line per employee, day and project.
 
+        With dates, every day from date_from to date_to (both included); with
+        date_from only, up to the newest attendance line. Without dates (the
+        scheduled action), the days _construction_days_to_refresh names, and the run
+        notes when it finished so the next one knows what changed since.
+
+        Each day is written in its own transaction (_construction_generate_day, then a
+        commit): a day that fails is put back as it was and the error goes up,
+        the days before it stay written.
+        """
+        scheduled = not (date_from or date_to)
+        started = fields.Datetime.now()
+        if scheduled:
+            days = self._construction_days_to_refresh()
+        else:
+            first = fields.Date.to_date(
+                date_from or fields.Date.today() - timedelta(days=DEFAULT_DAYS_BACK))
+            if date_to:
+                last = fields.Date.to_date(date_to)
+            else:
+                newest = self.env['construction.attendance.line'].sudo().search(
+                    [], order='date desc', limit=1)
+                if not newest or not newest.date:
+                    _logger.info("timesheet: no attendance lines at all, nothing to do")
+                    return True
+                last = newest.date
+            days = [first + timedelta(days=n) for n in range((last - first).days + 1)]
+
+        _logger.info("timesheet: generating %s day(s), %s .. %s", len(days),
+                     days[0] if days else '-', days[-1] if days else '-')
+        state = {'lookup': self._hr_employee_lookup(), 'projects': {}}
+        totals = dict.fromkeys(COUNT_KEYS, 0)
+        for day in days:
+            # The savepoint puts the day back as it was when it fails (a lost
+            # connection, or anything a line-by-line retry cannot isolate).
+            with self.env.cr.savepoint():
+                counts = self._construction_generate_day(day, state)
+            self._construction_commit()
+            for key, value in counts.items():
+                totals[key] += value
+            if counts['removed'] or counts['written']:
+                _logger.info("timesheet: %s: %s line(s) removed, %s written",
+                             day, counts['removed'], counts['written'])
+
+        if scheduled:
+            self.env['ir.config_parameter'].sudo().set_param(
+                LAST_RUN_PARAM, fields.Datetime.to_string(started))
+            self._construction_commit()
+
+        _logger.info(
+            "timesheet: %s line(s) removed, %s written, %s task(s) carried over, "
+            "%s key(s) with several tasks left without | skipped: "
+            "%s no employee, %s no project, %s no hr.attendance, %s no hours, %s failed",
+            totals['removed'], totals['written'], totals['carried'], totals['ambiguous'],
+            totals['no_employee'], totals['no_project'], totals['no_attendance'],
+            totals['no_hours'], totals['failed'],
+        )
+        return True
+
+    @api.model
+    def _construction_days_to_refresh(self):
+        """The days the daily run writes again, oldest first.
+
+        The last RECENT_DAYS days up to today on the site, and every day from
+        DEFAULT_DAYS_BACK days back on whose attendance line or hr.attendance was written
+        since the previous whole run. A punch deleted from an older day is not
+        seen here; a run over that day's dates puts it right.
+        """
+        floor = fields.Date.today() - timedelta(days=DEFAULT_DAYS_BACK)
+        today = datetime.now(site_tz(self.env)).date()
+        days = {today - timedelta(days=n) for n in range(RECENT_DAYS)}
+
+        last_run = self.env['ir.config_parameter'].sudo().get_param(LAST_RUN_PARAM)
+        if last_run:
+            since = fields.Datetime.to_datetime(last_run) - CHANGE_MARGIN
+            for line in self.env['construction.attendance.line'].sudo().search_fetch(
+                    [('write_date', '>=', since), ('date', '>=', floor)], ['date']):
+                days.add(line.date)
+            for att in self.env['hr.attendance'].sudo().search_fetch(
+                    [('write_date', '>=', since),
+                     ('check_in', '>=', self._day_window_utc(floor)[0])], ['check_in']):
+                days.add(self._attendance_local_day(att))
+        return sorted(day for day in days if day and floor <= day <= today)
+
+    def _construction_commit(self):
+        """Keep what is written so far; not inside a test, which rolls back."""
+        if not modules.module.current_test:
+            self.env.cr.commit()
+
+    @api.model
+    def _construction_generate_day(self, day, state):
+        """Replace the [BIO] lines of one day. Returns the day's counts.
+
         Hours come from hr.attendance, which is where Odoo works them out from
         the employee's schedule. worked_hours already includes the overtime, so
         the two lines are expected_hours and overtime_hours - adding
@@ -231,80 +344,59 @@ class ConstructionAttendance(models.Model):
         Line = self.env['construction.attendance.line'].sudo()
         Analytic = self.env['account.analytic.line'].sudo()
         HrAttendance = self.env['hr.attendance'].sudo()
+        Project = self.env['project.project'].sudo()
+        counts = dict.fromkeys(COUNT_KEYS, 0)
 
-        date_from = date_from or (fields.Date.today() - timedelta(days=DEFAULT_DAYS_BACK))
-        if not date_to:
-            last = Line.search([], order='date desc', limit=1)
-            if not last or not last.date:
-                _logger.info("timesheet: no attendance lines at all, nothing to do")
-                return True
-            date_to = last.date
-        date_from = fields.Date.to_date(date_from)
-        date_to = fields.Date.to_date(date_to)
-
-        _logger.info("timesheet: generating for %s .. %s", date_from, date_to)
-
-        # Clear our own previous output for the period first, so a re-run after
-        # a correction replaces rather than piles up.
+        # Clear the day's own previous output first, so a re-run after a
+        # correction replaces rather than piles up.
         stale = Analytic.search([
-            ('date', '>=', date_from), ('date', '<=', date_to),
-            ('name', '=like', TIMESHEET_TAG + '%'),
+            ('date', '=', day), ('name', '=like', TIMESHEET_TAG + '%'),
         ])
-        removed = len(stale)
+        counts['removed'] = len(stale)
         # A task (and, where timesheet_grid is installed, the validation) set by
         # hand on one of these lines must outlive the re-run, so it is read
         # before the lines go and put back on the line that replaces it.
-        carry, ambiguous = self._construction_remember_hand_work(stale)
+        carry, counts['ambiguous'] = self._construction_remember_hand_work(stale)
         usable_tasks = self._construction_usable_tasks(carry)
         has_validated = 'validated' in Analytic._fields
         if stale:
             stale.unlink()
 
         lines = Line.search([
-            ('date', '>=', date_from), ('date', '<=', date_to),
+            ('date', '=', day),
             ('project_id', '!=', False),
             ('first_punch', '!=', False),
-        ], order='date, id')
+        ], order='id')
 
-        lookup = self._hr_employee_lookup()
-        project_cache = {}
-        report = {'written': 0, 'no_employee': 0, 'no_project': 0,
-                  'no_attendance': 0, 'no_hours': 0, 'failed': 0}
-
-        # One query for the whole period instead of one per punch line. Three
-        # months is around thirteen thousand lines; searching hr.attendance for
-        # each of them, and creating each timesheet in its own savepoint, is
-        # what made the first full run get killed before it finished.
-        window_start, _ = self._day_window_utc(date_from)
-        _, window_end = self._day_window_utc(date_to)
+        # One query for the day instead of one per punch line.
+        window_start, window_end = self._day_window_utc(day)
         attendance_by_key = {}
         for att in HrAttendance.search([
             ('check_in', '>=', window_start), ('check_in', '<', window_end),
         ]):
-            day = attendance_by_key.setdefault(
+            totals = attendance_by_key.setdefault(
                 (att.employee_id.id, self._attendance_local_day(att)),
                 {'worked': 0.0, 'overtime': 0.0, 'validated': 0.0})
-            day['worked'] += att.worked_hours or 0.0
-            day['overtime'] += att.overtime_hours or 0.0
-            day['validated'] += att.validated_overtime_hours or 0.0
+            totals['worked'] += att.worked_hours or 0.0
+            totals['overtime'] += att.overtime_hours or 0.0
+            totals['validated'] += att.validated_overtime_hours or 0.0
 
         to_create = []
         to_validate = []  # parallel to to_create: put the validation back
-        carried = 0
         for line in lines:
-            employee = self._match_hr_employee(line, lookup)
+            employee = self._match_hr_employee(line, state['lookup'])
             if not employee:
-                report['no_employee'] += 1
+                counts['no_employee'] += 1
                 continue
 
-            project = self._construction_timesheet_project(line.project_id, project_cache)
+            project = self._construction_timesheet_project(line.project_id, state['projects'])
             if not project:
-                report['no_project'] += 1
+                counts['no_project'] += 1
                 continue
 
             attendance = attendance_by_key.get((employee.id, line.date))
             if not attendance:
-                report['no_attendance'] += 1
+                counts['no_attendance'] += 1
                 continue
 
             # Overtime of a company that asks a manager to validate extra
@@ -318,40 +410,53 @@ class ConstructionAttendance(models.Model):
             overtime = max(overtime, 0.0)
             regular = max(attendance['worked'] - overtime, 0.0)
             if regular <= 0 and overtime <= 0:
-                report['no_hours'] += 1
+                counts['no_hours'] += 1
                 continue
 
-            # The analytic account decides which company may carry the line;
-            # following the account keeps Odoo's same-company rule satisfied
-            # for every payroll.
-            company = project.account_id.company_id or employee.company_id
+            # A day on several sites is split by the time spent on
+            # each, the regular hours first and the overtime on the last ones;
+            # a project set by hand keeps the whole day.
+            parts = {project.id: [project, regular, overtime]}
+            segments = [] if line.project_override else _site_segments(line.site_split)
+            if len({site for site, _share in segments}) > 1:
+                parts = {}
+                for site_id, site_regular, site_overtime in _split_hours(
+                        segments, regular, overtime):
+                    site = self._construction_timesheet_project(
+                        Project.browse(site_id).exists(), state['projects']) or project
+                    part = parts.setdefault(site.id, [site, 0.0, 0.0])
+                    part[1] += site_regular
+                    part[2] += site_overtime
 
-            for hours, label in ((regular, project.name),
-                                 (overtime, f"{project.name} - Overtime")):
-                if hours <= 0:
-                    continue
-                is_overtime = label != project.name
-                vals = {
-                    'name': f"{TIMESHEET_TAG} {label}",
-                    'employee_id': employee.id,
-                    'project_id': project.id,
-                    'date': line.date,
-                    'unit_amount': hours,
-                    'company_id': company.id,
-                }
-                kept = carry.get(self._construction_timesheet_key(
-                    employee.id, project.id, line.date, is_overtime))
-                restore = False
-                if kept:
-                    task_id = kept['task']
-                    if task_id and usable_tasks.get(task_id) == project.id:
-                        vals['task_id'] = task_id
-                        carried += 1
-                    restore = has_validated and kept['validated']
-                to_validate.append(restore)
-                to_create.append(vals)
-
-        _logger.info("timesheet: %s line(s) to write", len(to_create))
+            for site, site_regular, site_overtime in parts.values():
+                # The analytic account decides which company may carry the
+                # line; following the account keeps Odoo's same-company rule
+                # satisfied for all three payrolls.
+                company = site.account_id.company_id or employee.company_id
+                for hours, label in ((site_regular, site.name),
+                                     (site_overtime, f"{site.name} - Overtime")):
+                    if hours <= 0:
+                        continue
+                    is_overtime = label != site.name
+                    vals = {
+                        'name': f"{TIMESHEET_TAG} {label}",
+                        'employee_id': employee.id,
+                        'project_id': site.id,
+                        'date': line.date,
+                        'unit_amount': hours,
+                        'company_id': company.id,
+                    }
+                    kept = carry.get(self._construction_timesheet_key(
+                        employee.id, site.id, line.date, is_overtime))
+                    restore = False
+                    if kept:
+                        task_id = kept['task']
+                        if task_id and usable_tasks.get(task_id) == site.id:
+                            vals['task_id'] = task_id
+                            counts['carried'] += 1
+                        restore = has_validated and kept['validated']
+                    to_validate.append(restore)
+                    to_create.append(vals)
 
         for start in range(0, len(to_create), BATCH_SIZE):
             batch = to_create[start:start + BATCH_SIZE]
@@ -360,7 +465,7 @@ class ConstructionAttendance(models.Model):
                     entries = Analytic.create(batch)
                     self._construction_restore_validated(
                         entries, to_validate[start:start + BATCH_SIZE])
-                report['written'] += len(batch)
+                counts['written'] += len(batch)
             except Exception as e:
                 if self._construction_connection_lost(e):
                     raise
@@ -373,21 +478,11 @@ class ConstructionAttendance(models.Model):
                             entry = Analytic.create(vals)
                             self._construction_restore_validated(
                                 entry, [to_validate[start + offset]])
-                        report['written'] += 1
+                        counts['written'] += 1
                     except Exception as inner:
                         if self._construction_connection_lost(inner):
                             raise
-                        report['failed'] += 1
+                        counts['failed'] += 1
                         _logger.warning("timesheet failed for %s on %s: %s",
                                         vals['employee_id'], vals['date'], inner)
-            self.env.cr.commit()
-            _logger.info("timesheet: %s/%s written", report['written'], len(to_create))
-
-        _logger.info(
-            "timesheet: %s line(s) removed, %s written, %s task(s) carried over, "
-            "%s key(s) with several tasks left without | skipped: "
-            "%s no employee, %s no project, %s no hr.attendance, %s no hours, %s failed",
-            removed, report['written'], carried, ambiguous, report['no_employee'], report['no_project'],
-            report['no_attendance'], report['no_hours'], report['failed'],
-        )
-        return True
+        return counts

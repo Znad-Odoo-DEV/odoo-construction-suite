@@ -9,6 +9,10 @@
                 <field name="machine_id"/>
                 <field name="project_id"/>
                 <filter name="unassigned" string="Unassigned Project" domain="[('project_id', '=', False)]"/>
+                <filter name="silent" string="Silent" domain="[('silent', '=', True)]"
+                        help="Machines with no punch today although it is a working day"/>
+                <separator/>
+                <filter name="pushing" string="Sends to Odoo" domain="[('push_enabled', '=', True)]"/>
                 <separator/>
                 <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
                 <group>
@@ -23,9 +27,19 @@
         <field name="name">construction.attendance.machine.list</field>
         <field name="model">construction.attendance.machine</field>
         <field name="arch" type="xml">
-            <list string="Attendance Machines" editable="bottom" default_order="machine_id">
+            <list string="Attendance Machines" editable="bottom" default_order="machine_id"
+                  decoration-danger="silent">
                 <field name="machine_id"/>
                 <field name="project_id"/>
+                <field name="bio_alias" optional="show"/>
+                <field name="health" widget="badge" optional="show"
+                       decoration-danger="health in ('clock', 'silent')"
+                       decoration-warning="health in ('no_out', 'unused')"
+                       decoration-success="health == 'ok'"/>
+                <field name="last_punch"/>
+                <field name="silent" widget="boolean" optional="show"/>
+                <field name="push_enabled" optional="show"/>
+                <field name="push_last_seen" optional="show"/>
                 <field name="note" optional="show"/>
                 <field name="active" widget="boolean_toggle"/>
             </list>
@@ -38,7 +52,19 @@
         <field name="model">construction.attendance.machine</field>
         <field name="arch" type="xml">
             <form string="Attendance Machine">
+                <header>
+                    <button name="action_send_employees" type="object"
+                            string="Send Employees to Machine"
+                            invisible="not push_enabled or not active"
+                            groups="base.group_system,construction_attendance.group_construction_hr_admin"
+                            confirm="Every active employee with a badge is added to this machine. Fingerprints are not copied: a new employee enrolls the finger at the machine. Continue?"/>
+                </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_punches" type="object" class="oe_stat_button"
+                                icon="fa-hand-pointer-o" string="Device Punches"
+                                groups="construction_attendance.group_construction_hr_admin,base.group_system"/>
+                    </div>
                     <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger"
                             invisible="active"/>
                     <div class="oe_title">
@@ -51,6 +77,51 @@
                         <group>
                             <field name="project_id"/>
                             <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="last_punch"/>
+                            <field name="silent"/>
+                            <field name="evening_alert_date" invisible="not evening_alert_date"/>
+                        </group>
+                    </group>
+                    <group string="Sends to Odoo (ADMS)">
+                        <group>
+                            <field name="push_enabled"/>
+                            <field name="push_last_seen"/>
+                        </group>
+                        <group>
+                            <field name="push_last_ip"/>
+                            <field name="push_attlog_stamp"/>
+                        </group>
+                        <group>
+                            <field name="push_firmware"/>
+                            <field name="push_device_ip"/>
+                        </group>
+                        <group>
+                            <field name="push_user_count"/>
+                            <field name="push_fp_count"/>
+                            <field name="push_face_count"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Machine Information">
+                            <field name="model_name"/>
+                            <field name="install_date"/>
+                            <field name="responsible_id"/>
+                            <field name="warranty_end"/>
+                        </group>
+                        <group string="Activity">
+                            <field name="health" widget="badge"
+                                   decoration-danger="health in ('clock', 'silent')"
+                                   decoration-warning="health in ('no_out', 'unused')"
+                                   decoration-success="health == 'ok'"/>
+                            <field name="bio_alias"/>
+                            <field name="today_punches"/>
+                            <field name="today_people"/>
+                            <field name="week_people"/>
+                            <field name="clock_errors_30d"/>
+                            <field name="unknown_badges_7d"/>
+                            <field name="verify_methods"/>
                         </group>
                     </group>
                     <group string="Notes">
@@ -69,6 +140,7 @@
             <kanban default_order="machine_id">
                 <field name="machine_id"/>
                 <field name="project_id"/>
+                <field name="silent"/>
                 <templates>
                     <t t-name="card">
                         <div class="o_kanban_record_top">
@@ -81,6 +153,10 @@
                         </div>
                         <div class="o_kanban_record_body">
                             <field name="project_id"/>
+                            <div class="text-muted small">
+                                <span>Last punch: </span><field name="last_punch"/>
+                            </div>
+                            <span t-if="record.silent.raw_value" class="badge text-bg-danger">Silent</span>
                         </div>
                     </t>
                 </templates>

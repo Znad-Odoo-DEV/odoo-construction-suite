@@ -209,6 +209,7 @@
                                     <field name="project_override" optional="hide" readonly="1"/>
                                     <field name="total_time" sum="Total Hours"/>
                                     <field name="total_ot" sum="Total OT"/>
+                                    <field name="day_status" optional="show" readonly="1"/>
                                     <field name="absent" optional="show"/>
                                     <field name="staff" optional="hide"/>
                                     <field name="on_leave" optional="hide"/>

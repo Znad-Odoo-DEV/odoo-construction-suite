@@ -2,15 +2,17 @@
 from datetime import date, datetime
 
 from odoo.exceptions import UserError
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import TransactionCase, new_test_user, tagged
 
 from ..models.construction_attendance_timesheet import OVERTIME_SUFFIX, TIMESHEET_TAG
 
-DAY = date(2026, 9, 6)
-FREE_DAY = date(2026, 9, 7)
+# Days of 2037, whose calendar is 2026's (same weekdays): a database with real data
+# has a sheet of its own on these days of 2026, and a date has one sheet only.
+DAY = date(2037, 9, 6)
+FREE_DAY = date(2037, 9, 7)
 # UTC; the site is UTC+4, so both stays fall on the same local day
-FIRST_IN, FIRST_OUT = datetime(2026, 9, 6, 4, 0), datetime(2026, 9, 6, 8, 0)
-SECOND_IN, SECOND_OUT = datetime(2026, 9, 6, 9, 0), datetime(2026, 9, 6, 13, 0)
+FIRST_IN, FIRST_OUT = datetime(2037, 9, 6, 4, 0), datetime(2037, 9, 6, 8, 0)
+SECOND_IN, SECOND_OUT = datetime(2037, 9, 6, 9, 0), datetime(2037, 9, 6, 13, 0)
 
 
 @tagged('post_install', '-at_install', 'construction_attendance_timesheet')
@@ -24,6 +26,11 @@ class TestBioGuards(TransactionCase):
         super().setUpClass()
         cls.project = cls.env['project.project'].create({'name': "Bio Guard Site"})
         cls.employee = cls.env['hr.employee'].create({'name': "Bio Guard Worker"})
+        # Hours are typed by a user who keeps everybody's timesheets. Not by
+        # the tests' own superuser: like the generator, sudo is never refused.
+        cls.clerk = new_test_user(
+            cls.env, 'bio_guard_clerk',
+            'base.group_user,hr_timesheet.group_hr_timesheet_approver')
         cls.env['construction.attendance'].create({
             'name': "Bio guard day", 'date': DAY, 'type': 'Regular Day',
             'line_ids': [(0, 0, {
@@ -54,7 +61,7 @@ class TestBioGuards(TransactionCase):
         return sum(l.unit_amount for l in lines) - overtime, overtime
 
     def _typed(self, day=DAY, **vals):
-        return self.env['account.analytic.line'].create(dict({
+        return self.env['account.analytic.line'].with_user(self.clerk).create(dict({
             'name': "Typed", 'project_id': self.project.id,
             'employee_id': self.employee.id, 'date': day, 'unit_amount': 2.0,
         }, **vals))
@@ -109,8 +116,8 @@ class TestBioGuards(TransactionCase):
             self.skipTest("project_timesheet_holidays is not installed")
         leave = self.env['resource.calendar.leaves'].sudo().create({
             'name': "Bio guard holiday",
-            'date_from': datetime(2026, 9, 5, 20, 0),
-            'date_to': datetime(2026, 9, 6, 20, 0)})
+            'date_from': datetime(2037, 9, 5, 20, 0),
+            'date_to': datetime(2037, 9, 6, 20, 0)})
         line = self._typed(global_leave_id=leave.id)
         self.assertTrue(line)
 

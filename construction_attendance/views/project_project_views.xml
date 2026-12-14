@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The site zone of a project, used to flag far mobile check-ins. -->
+    <record id="view_project_form_construction_site" model="ir.ui.view">
+        <field name="name">project.project.form.construction.site</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='settings']" position="inside">
+                <group string="Site Location" name="construction_site_location">
+                    <field name="construction_resource_calendar_id"/>
+                    <field name="construction_site_latitude"/>
+                    <field name="construction_site_longitude"/>
+                    <field name="construction_site_radius"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -67,6 +67,12 @@
               parent="menu_construction_attendance_config"
               action="action_construction_attendance_machine"
               sequence="10"/>
+    <menuitem id="menu_construction_attendance_punch"
+              name="Device Punches"
+              parent="menu_construction_attendance_config"
+              action="action_construction_attendance_punch"
+              groups="group_construction_hr_admin"
+              sequence="15"/>
     <menuitem id="menu_construction_attendance_settings"
               name="Settings"
               parent="menu_construction_attendance_config"

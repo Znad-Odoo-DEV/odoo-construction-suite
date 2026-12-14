@@ -28,6 +28,70 @@
                                  help="Days back the hourly sync refreshes, today included. Replay older days from the Sync button on the day itself.">
                             <field name="construction_att_fetch_days_back"/>
                         </setting>
+                        <setting string="Nightly Re-sync"
+                                 help="Days before today read again from BioCloud each night, for the punches a machine uploads late. 0 turns it off.">
+                            <field name="construction_att_sweep_days"/>
+                        </setting>
+                    </block>
+                    <block title="Alerts" name="construction_att_alerts">
+                        <setting string="Sync Status"
+                                 help="Whether the BioCloud sync (every 10 minutes) works, and its last error when it does not.">
+                            <field name="construction_att_sync_status"/>
+                        </setting>
+                        <setting string="Turn Off Alerts"
+                                 help="The HR administrators, and the time keepers of the machine's company, are told in Odoo when a machine is silent on a working day or the BioCloud sync keeps failing.">
+                            <field name="construction_att_alert_disabled"/>
+                        </setting>
+                        <setting string="Silent Machine After" invisible="construction_att_alert_disabled"
+                                 help="Local time after which a machine with no punch that day is reported.">
+                            <field name="construction_att_alert_hour" widget="float_time"/>
+                        </setting>
+                        <setting string="Skip Days Off" invisible="construction_att_alert_disabled"
+                                 help="Leave out Fridays and public holidays. Off: sites sometimes work on those days, so they are checked too.">
+                            <field name="construction_att_alert_skip_days_off"/>
+                        </setting>
+                        <setting string="Machine Out of Use After" invisible="construction_att_alert_disabled"
+                                 help="Days without any punch after which a machine is taken as out of use and no longer reported.">
+                            <field name="construction_att_alert_dormant_days"/>
+                        </setting>
+                        <setting string="Failed Syncs Before Alert" invisible="construction_att_alert_disabled"
+                                 help="Syncs in a row that must fail before the alert is sent (one sync every 10 minutes).">
+                            <field name="construction_att_alert_failed_runs"/>
+                        </setting>
+                        <setting string="Absent Days in a Row" invisible="construction_att_alert_disabled"
+                                 help="Working days in a row without a punch or approved leave before HR and the time keepers are told; told again at seven. Each morning they also get the day before's missing check-outs.">
+                            <field name="construction_att_absence_alert_days"/>
+                        </setting>
+                        <setting string="No Check-Outs Check After" invisible="construction_att_alert_disabled"
+                                 help="Local time after which a machine whose morning people have (almost) no punch since midday is reported, once a day.">
+                            <field name="construction_att_alert_evening_hour" widget="float_time"/>
+                        </setting>
+                        <setting string="Wrong Clock Before Year" invisible="construction_att_alert_disabled"
+                                 help="Punches dated before this year, or more than a day ahead, are kept as Wrong Clock and reported. Empty: last year.">
+                            <field name="construction_att_clock_valid_year" options="{'format': false}"/>
+                        </setting>
+                    </block>
+                    <block title="Late Arrival and Early Leave" name="construction_att_late_early">
+                        <setting string="Grace Minutes"
+                                 help="Minutes after the start (or before the end) of the working schedule that are not counted. Beyond them the full minutes count. Applies to lines computed from then on.">
+                            <field name="construction_att_late_grace_minutes"/>
+                        </setting>
+                    </block>
+                    <block title="Machines sending to Odoo (ADMS)" name="construction_att_push">
+                        <setting string="Machine Settings"
+                                 help="In the machine's menu (Comm. / Cloud Server Setting) type these values. Then turn on Sends to Odoo (ADMS) on the machine in Attendance Machines; a machine that is not turned on there is refused.">
+                            <field name="construction_att_push_address" readonly="1"/>
+                        </setting>
+                        <setting string="Oldest Punch Accepted"
+                                 help="Punches older than this many days are ignored, and so are punches more than one hour in the future.">
+                            <field name="construction_att_push_max_age_days"/> days
+                        </setting>
+                    </block>
+                    <block title="Mobile Check-in" name="construction_att_mobile">
+                        <setting string="Project Optional at Check-in"
+                                 help="An employee who checks in from the Odoo attendance button (also in the Odoo mobile app) chooses the project. Turn this on to let him check in without one.">
+                            <field name="construction_att_mobile_project_optional"/>
+                        </setting>
                     </block>
                 </app>
             </xpath>

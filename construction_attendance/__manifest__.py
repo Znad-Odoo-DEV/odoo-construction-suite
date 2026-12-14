@@ -1,6 +1,6 @@
 {
     'name': 'Construction Attendance',
-    'version': '19.0.1.2.0',
+    'version': '19.0.1.3.0',
     'category': 'Human Resources/Attendances',
     'summary': 'Sync biometric punches and manage daily attendance, overtime and reporting',
     'description': """
@@ -10,7 +10,9 @@ Fetches punches from BioCloud biometric devices, computes worked hours and
 overtime per employee and day, and mirrors the results into hr.attendance.
 Includes a machine-to-project configuration, API settings, project timesheet
 generation, a leave approval email workflow and an attendance analysis
-(pivot/graph) reporting section.
+(pivot/graph) reporting section. Machines can also send their punches straight
+to Odoo (ZKTeco ADMS); silent machines and failing syncs are reported, night
+shifts, several sites a day and mobile check-in with a site zone are handled.
 """,
     'author': 'Znad-Odoo-DEV',
     'website': 'https://github.com/Znad-Odoo-DEV/odoo-construction-suite',
@@ -38,7 +40,11 @@ generation, a leave approval email workflow and an attendance analysis
         'data/leave_approval_mail_templates.xml',
         # Views & actions (must load before the menus that reference them)
         'views/construction_attendance_machine_views.xml',
+        'views/construction_attendance_punch_views.xml',
         'views/construction_attendance_line_views.xml',
+        'views/construction_attendance_line_site_views.xml',
+        'views/project_project_views.xml',
+        'views/resource_calendar_views.xml',
         'views/res_config_settings_views.xml',
         'views/construction_attendance_views.xml',
         'views/construction_attendance_dashboard_views.xml',
@@ -47,12 +53,18 @@ generation, a leave approval email workflow and an attendance analysis
         'wizard/construction_leave_approval_email_views.xml',
         # Menus (last)
         'views/construction_attendance_menu.xml',
+        # After the menus: its menu sits under the configuration menu.
+        'views/construction_attendance_device_command_views.xml',
     ],
     'assets': {
         'web.assets_backend': [
             'construction_attendance/static/src/scss/dashboard.scss',
             'construction_attendance/static/src/js/dashboard.js',
+            'construction_attendance/static/src/js/attendance_menu.js',
             'construction_attendance/static/src/xml/dashboard.xml',
+        ],
+        'web.assets_web_dark': [
+            'construction_attendance/static/src/scss/dashboard.dark.scss',
         ],
     },
     'post_init_hook': 'post_init_hook',

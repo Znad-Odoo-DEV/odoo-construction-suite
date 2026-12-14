@@ -16,6 +16,17 @@ JANUARY_2027 = date(2027, 1, 12)  # a Tuesday, version 3 (no salary)
 FALLBACK_RATE = 7.77
 
 
+def _set_hourly_cost(employee, rate):
+    """Give the employee an hourly cost of their own, after the salary.
+
+    Odoo works the gross salary out again at the next flush, and a rule of the
+    database ("Construction: Hourly cost from gross salary") then writes the hourly
+    cost from it, over the one set here: flush before, so the rule has run."""
+    employee.env.flush_all()
+    employee.hourly_cost = rate
+    employee.env.flush_all()
+
+
 @tagged('post_install', '-at_install', 'construction_attendance_timesheet')
 class TestPeriodHourlyCost(TransactionCase):
 
@@ -48,8 +59,7 @@ class TestPeriodHourlyCost(TransactionCase):
                       'l10n_ae_other_allowances'):
             if fname in first._fields:
                 first[fname] = 0.0
-        # After the creates: a rule of the database may set it from the salary.
-        cls.employee.hourly_cost = FALLBACK_RATE
+        _set_hourly_cost(cls.employee, FALLBACK_RATE)
 
     def _line(self, day, name="Concrete pour", hours=2.0):
         return self.env['account.analytic.line'].create({
@@ -114,7 +124,7 @@ class TestPayslipHourlyCost(TransactionCase):
                       'l10n_ae_other_allowances'):
             if fname in cls.version._fields:
                 cls.version[fname] = 0.0
-        cls.employee.hourly_cost = FALLBACK_RATE
+        _set_hourly_cost(cls.employee, FALLBACK_RATE)
         Payslip = cls.env['construction.payslip']
         for start, end, gross in (
                 (date(2026, 1, 1), date(2026, 1, 31), 3000.0),
@@ -163,6 +173,8 @@ class TestPayslipHourlyCost(TransactionCase):
         self.assertAlmostEqual(self._line(date(2026, 3, 10)).amount,
                                -self._cost(2.0, round(2400 / 30 / 8, 2)), places=2)
         self.version.wage = 0.0
+        # the rule of the database prices the employee at the new salary, 0
+        _set_hourly_cost(self.employee, FALLBACK_RATE)
         self.assertAlmostEqual(self._line(date(2026, 3, 11)).amount,
                                -self._cost(2.0, FALLBACK_RATE), places=2)
 

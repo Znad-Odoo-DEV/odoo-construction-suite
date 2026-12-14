@@ -70,10 +70,10 @@
             display: flex;
             align-items: center;
             gap: 14px;
-            background: #fff;
+            background: var(--construction-card-bg, #fff);
             border-radius: 14px;
             padding: 16px 18px;
-            box-shadow: 0 1px 3px rgba(20, 20, 40, 0.08);
+            box-shadow: var(--construction-shadow, 0 1px 3px rgba(20, 20, 40, 0.08));
             transition: transform 0.15s ease, box-shadow 0.15s ease;
 
             &:hover {
@@ -130,7 +130,7 @@
                 align-items: center;
                 justify-content: center;
                 font-size: 1.35rem;
-                background: #f0eef3;
+                background: var(--construction-icon-bg, #f0eef3);
                 color: #714b67;
 
                 &.o_construction_ico--green  { background: #e2f4f0; color: #017e84; }
@@ -173,10 +173,10 @@
     }
 
     .o_construction_card {
-        background: #fff;
+        background: var(--construction-card-bg, #fff);
         border-radius: 14px;
         padding: 16px 18px 18px;
-        box-shadow: 0 1px 3px rgba(20, 20, 40, 0.08);
+        box-shadow: var(--construction-shadow, 0 1px 3px rgba(20, 20, 40, 0.08));
 
         &--full { grid-column: 1 / -1; }
 
@@ -184,7 +184,7 @@
             margin: 0 0 14px;
             font-size: 1.05rem;
             font-weight: 700;
-            color: #2b2b3a;
+            color: var(--construction-heading, #2b2b3a);
         }
 
         .o_construction_hint {
@@ -225,7 +225,7 @@
                 text-transform: uppercase;
                 letter-spacing: 0.03em;
                 color: #8a8fa3;
-                border-bottom: 2px solid #eceef4;
+                border-bottom: 2px solid var(--construction-border, #eceef4);
                 white-space: nowrap;
             }
             tbody td {
@@ -237,21 +237,4 @@
     @media (max-width: 900px) {
         .o_construction_charts { grid-template-columns: 1fr; }
     }
-}
-
-// Dark mode -----------------------------------------------------------------
-.o_web_client.o_dark_mode .o_construction_att_dashboard,
-.o_construction_att_dashboard.o_dark_mode {
-    --construction-bg: #1c1c25;
-
-    .o_construction_kpi,
-    .o_construction_card {
-        background: #262631;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
-    }
-    .o_construction_card h3 { color: #e6e6ef; }
-    .o_construction_kpi .o_construction_kpi_icon { background: #34343f; }
-    .o_construction_kpi_value { color: #f0f0f5; }
-    .o_construction_table thead th { border-color: #34343f; }
-    .o_construction_table tbody td { color: #d7d7e0; }
 }

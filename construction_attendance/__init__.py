@@ -1,5 +1,6 @@
 from odoo.addons.construction_payroll.models.utils import link_groups_to_category
 
+from . import controllers
 from . import models
 from . import wizard
 
