@@ -64,19 +64,16 @@ class ConstructionAttendanceDashboard(models.TransientModel):
         # construction.attendance._compute_line_stats).
         absent_dom = base + [('absent', '=', True), ('employee_id.active', '=', True)]
         leave_dom = base + [('on_leave', '=', True)]
-        staff_dom = base + [('staff', '=', True)]
+        staff_dom = base + [('employee_type', '=', 'employee')]
         # A single punch leaves last_punch == first_punch (never False), so the
         # stored missing_checkout flag is what marks a check-in with no check-out.
         missing_co_dom = base + [('missing_checkout', '=', True)]
-        # No badge, not on leave, not office staff - which is what the hint
-        # under this table has promised all along. It used to borrow
-        # head_office_staff, and while that flag meant "no badge" the borrowing
-        # was nearly right (it never excluded staff, so the hint overstated
-        # it). Now that the flag means "office staff" it would list the
-        # opposite of what the heading says. Said in full instead of borrowed.
+        # No badge, not on leave, not office staff (Employee Type Employee) -
+        # which is what the hint under this table promises. The list the card
+        # opens (dashboard.js openNoReason) uses the same three conditions.
         no_reason_dom = base + [('attendance_id', '=', False),
                                 ('on_leave', '=', False),
-                                ('staff', '=', False)]
+                                ('employee_type', '!=', 'employee')]
 
         # --- Distinct-employee headcounts (one grouped query each) -----------
         emp_all = _group_rows(Line, base, ['employee_id'])

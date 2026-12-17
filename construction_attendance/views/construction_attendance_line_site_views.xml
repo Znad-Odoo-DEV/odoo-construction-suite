@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_construction_attendance_line_list_site" model="ir.ui.view">
+        <field name="name">construction.attendance.line.list.site</field>
+        <field name="model">construction.attendance.line</field>
+        <field name="inherit_id" ref="construction_attendance.view_construction_attendance_line_list"/>
+        <field name="arch" type="xml">
+            <field name="hr_sync_error" position="after">
+                <field name="site_check" optional="show" decoration-danger="site_check == 'outside'"/>
+                <field name="site_distance" optional="hide"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_construction_attendance_line_search_site" model="ir.ui.view">
+        <field name="name">construction.attendance.line.search.site</field>
+        <field name="model">construction.attendance.line</field>
+        <field name="inherit_id" ref="construction_attendance.view_construction_attendance_line_search"/>
+        <field name="arch" type="xml">
+            <filter name="missing_checkout" position="after">
+                <filter name="outside_site" string="Outside Site" domain="[('site_check', '=', 'outside')]"/>
+                <filter name="no_location" string="No Location" domain="[('site_check', '=', 'no_location')]"/>
+            </filter>
+        </field>
+    </record>
+
+    <record id="view_construction_attendance_line_form_site" model="ir.ui.view">
+        <field name="name">construction.attendance.line.form.site</field>
+        <field name="model">construction.attendance.line</field>
+        <field name="inherit_id" ref="construction_attendance.view_construction_attendance_line_form"/>
+        <field name="arch" type="xml">
+            <field name="manual_override" position="after">
+                <field name="mobile_location" readonly="1" invisible="not mobile_location"/>
+                <field name="site_check" readonly="1" invisible="not site_check"/>
+                <field name="site_distance" readonly="1" invisible="not site_check"/>
+            </field>
+        </field>
+    </record>
+</odoo>

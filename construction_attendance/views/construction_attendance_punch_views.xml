@@ -1,0 +1,108 @@
+<odoo>
+
+    <record id="view_construction_attendance_punch_search" model="ir.ui.view">
+        <field name="name">construction.attendance.punch.search</field>
+        <field name="model">construction.attendance.punch</field>
+        <field name="arch" type="xml">
+            <search string="Device Punches">
+                <field name="serial"/>
+                <field name="device_alias"/>
+                <field name="employee_id"/>
+                <field name="badge"/>
+                <field name="bio_name"/>
+                <filter name="unmatched" string="Unknown Badge" domain="[('employee_id', '=', False)]"/>
+                <filter name="clock_error" string="Wrong Clock" domain="[('clock_error', '=', True)]"/>
+                <separator/>
+                <filter name="source_biocloud" string="BioCloud" domain="[('source', '=', 'biocloud')]"/>
+                <filter name="source_adms" string="ADMS" domain="[('source', '=', 'adms')]"/>
+                <separator/>
+                <filter name="today" string="Today"
+                        domain="[('local_date', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <group>
+                    <filter name="group_machine" string="Machine" context="{'group_by': 'serial'}"/>
+                    <filter name="group_alias" string="Machine Name" context="{'group_by': 'device_alias'}"/>
+                    <filter name="group_employee" string="Employee" context="{'group_by': 'employee_id'}"/>
+                    <filter name="group_date" string="Date" context="{'group_by': 'local_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_construction_attendance_punch_list" model="ir.ui.view">
+        <field name="name">construction.attendance.punch.list</field>
+        <field name="model">construction.attendance.punch</field>
+        <field name="arch" type="xml">
+            <list string="Device Punches" create="0" edit="0" delete="0"
+                  decoration-muted="not employee_id" decoration-danger="clock_error">
+                <field name="punch_time"/>
+                <field name="local_date" optional="hide"/>
+                <field name="serial"/>
+                <field name="device_alias" optional="show"/>
+                <field name="badge"/>
+                <field name="employee_id"/>
+                <field name="bio_name" optional="hide"/>
+                <field name="source" optional="show"/>
+                <field name="clock_error" optional="show"/>
+                <field name="biocloud_id" optional="hide"/>
+                <field name="status" optional="show"/>
+                <field name="verify" optional="show"/>
+                <field name="remote_ip" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_construction_attendance_punch_form" model="ir.ui.view">
+        <field name="name">construction.attendance.punch.form</field>
+        <field name="model">construction.attendance.punch</field>
+        <field name="arch" type="xml">
+            <form string="Device Punch" create="0" edit="0" delete="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="punch_time"/>
+                            <field name="local_date"/>
+                            <field name="employee_id"/>
+                            <field name="badge"/>
+                            <field name="bio_name" invisible="not bio_name"/>
+                        </group>
+                        <group>
+                            <field name="serial"/>
+                            <field name="device_alias" invisible="not device_alias"/>
+                            <field name="source"/>
+                            <field name="status"/>
+                            <field name="verify"/>
+                            <field name="remote_ip" invisible="source != 'adms'"/>
+                            <field name="biocloud_id" invisible="not biocloud_id"/>
+                        </group>
+                    </group>
+                    <group string="Wrong Clock" invisible="not clock_error">
+                        <group>
+                            <field name="clock_error"/>
+                            <field name="made_after"/>
+                            <field name="made_before"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_construction_attendance_punch" model="ir.actions.act_window">
+        <field name="name">Device Punches</field>
+        <field name="res_model">construction.attendance.punch</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_construction_attendance_punch_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No punch received from a machine yet
+            </p>
+            <p>
+                Every punch the machines make is listed here as the machine
+                recorded it: the ones read from BioCloud by the sync, and the
+                ones a machine sends straight to Odoo (ADMS). The punches of a
+                machine whose clock was wrong are marked Wrong Clock.
+            </p>
+        </field>
+    </record>
+
+</odoo>

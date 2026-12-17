@@ -8,10 +8,12 @@ from odoo.tests import TransactionCase, tagged
 
 from ..models.construction_attendance_timesheet import OVERTIME_SUFFIX, TIMESHEET_TAG
 
-DAY = date(2026, 9, 6)
+# Days of 2037, whose calendar is 2026's (same weekdays): a database with real data
+# has a sheet of its own on these days of 2026, and a date has one sheet only.
+DAY = date(2037, 9, 6)
 # 05:00-14:00 UTC is 09:00-18:00 on the site (UTC+4)
-CHECK_IN = datetime(2026, 9, 6, 5, 0)
-CHECK_OUT = datetime(2026, 9, 6, 14, 0)
+CHECK_IN = datetime(2037, 9, 6, 5, 0)
+CHECK_OUT = datetime(2037, 9, 6, 14, 0)
 
 
 @tagged('post_install', '-at_install', 'construction_attendance_timesheet')

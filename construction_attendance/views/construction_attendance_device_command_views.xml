@@ -1,0 +1,96 @@
+<odoo>
+
+    <record id="view_construction_attendance_device_command_search" model="ir.ui.view">
+        <field name="name">construction.attendance.device.command.search</field>
+        <field name="model">construction.attendance.device.command</field>
+        <field name="arch" type="xml">
+            <search string="Machine Commands">
+                <field name="machine_id"/>
+                <field name="employee_id"/>
+                <field name="badge"/>
+                <filter name="queued" string="Queued" domain="[('state', '=', 'queued')]"/>
+                <filter name="sent" string="Sent" domain="[('state', '=', 'sent')]"/>
+                <filter name="done" string="Done" domain="[('state', '=', 'done')]"/>
+                <filter name="failed" string="Failed" domain="[('state', '=', 'failed')]"/>
+                <group>
+                    <filter name="group_machine" string="Machine" context="{'group_by': 'machine_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_construction_attendance_device_command_list" model="ir.ui.view">
+        <field name="name">construction.attendance.device.command.list</field>
+        <field name="model">construction.attendance.device.command</field>
+        <field name="arch" type="xml">
+            <list string="Machine Commands" create="0" edit="0" delete="0"
+                  decoration-danger="state == 'failed'" decoration-muted="state == 'done'">
+                <field name="id" string="Number"/>
+                <field name="machine_id"/>
+                <field name="kind"/>
+                <field name="employee_id"/>
+                <field name="badge"/>
+                <field name="state"/>
+                <field name="tries" optional="show"/>
+                <field name="sent_at" optional="show"/>
+                <field name="done_at" optional="hide"/>
+                <field name="return_code" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_construction_attendance_device_command_form" model="ir.ui.view">
+        <field name="name">construction.attendance.device.command.form</field>
+        <field name="model">construction.attendance.device.command</field>
+        <field name="arch" type="xml">
+            <form string="Machine Command" create="0" edit="0" delete="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="machine_id"/>
+                            <field name="kind"/>
+                            <field name="employee_id"/>
+                            <field name="badge"/>
+                        </group>
+                        <group>
+                            <field name="state"/>
+                            <field name="tries"/>
+                            <field name="sent_at"/>
+                            <field name="done_at"/>
+                            <field name="return_code"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="command"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_construction_attendance_device_command" model="ir.actions.act_window">
+        <field name="name">Machine Commands</field>
+        <field name="res_model">construction.attendance.device.command</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_construction_attendance_device_command_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No command for a machine yet
+            </p>
+            <p>
+                When an employee with a badge is added, archived or given
+                another badge, the machines that send to Odoo (ADMS) are told
+                here. Each command shows whether the machine took it.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_construction_attendance_device_command"
+              name="Machine Commands"
+              parent="menu_construction_attendance_config"
+              action="action_construction_attendance_device_command"
+              groups="group_construction_hr_admin"
+              sequence="16"/>
+
+</odoo>

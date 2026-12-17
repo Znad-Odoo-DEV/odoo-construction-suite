@@ -15,12 +15,14 @@ from odoo.tests import TransactionCase, new_test_user, tagged
 
 from ..models.construction_attendance_timesheet import OVERTIME_SUFFIX, TIMESHEET_TAG
 
-SUNDAY = date(2026, 9, 6)     # a working day
-TUESDAY = date(2026, 9, 8)    # made a public holiday below
-FRIDAY = date(2026, 9, 11)    # the weekly off day
+# Days of 2037, whose calendar is 2026's (same weekdays): a database with real data
+# has a sheet of its own on these days of 2026, and a date has one sheet only.
+SUNDAY = date(2037, 9, 6)     # a working day
+TUESDAY = date(2037, 9, 8)    # made a public holiday below
+FRIDAY = date(2037, 9, 11)    # the weekly off day
 # 05:00-14:00 UTC is 09:00-18:00 on the site (UTC+4)
-CHECK_IN = datetime(2026, 9, 6, 5, 0)
-CHECK_OUT = datetime(2026, 9, 6, 14, 0)
+CHECK_IN = datetime(2037, 9, 6, 5, 0)
+CHECK_OUT = datetime(2037, 9, 6, 14, 0)
 RATE = 5.83
 OVERTIME_NAME = "Night shift" + OVERTIME_SUFFIX
 
@@ -39,8 +41,9 @@ class TestTimesheetLabourCost(TransactionCase):
         Employee = cls.env['hr.employee']
         cls.mason = Employee.create({'name': "Labour Cost Mason"})
         cls.helper = Employee.create({'name': "Labour Cost Helper"})
-        # After the create: a rule of the database may set the hourly cost
-        # from the salary when an employee is made.
+        # After the create and its salary worked out (flush): a rule of the
+        # database sets the hourly cost from the salary when either changes.
+        cls.env.flush_all()
         cls.mason.hourly_cost = RATE
         cls.helper.hourly_cost = 0.0
         cls.env['construction.attendance'].create({
@@ -146,8 +149,8 @@ class TestTimesheetLabourCost(TransactionCase):
         self.env['resource.calendar.leaves'].create({
             'name': "Labour Cost Holiday", 'company_id': self.company.id,
             'calendar_id': False, 'resource_id': False,
-            'date_from': datetime(2026, 9, 7, 20, 0),
-            'date_to': datetime(2026, 9, 8, 19, 59, 59)})
+            'date_from': datetime(2037, 9, 7, 20, 0),
+            'date_to': datetime(2037, 9, 8, 19, 59, 59)})
         holiday = self._typed(day=TUESDAY, name=OVERTIME_NAME)
         self.assertAlmostEqual(holiday.amount, -17.49, places=2)
         # The factors are the company's settings, not a number of the code.

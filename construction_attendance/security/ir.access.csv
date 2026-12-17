@@ -5,9 +5,13 @@ access_construction_attendance_time_keeper,construction.attendance.time.keeper,c
 access_construction_attendance_line_system,construction.attendance.line.system,construction.attendance.line,base.group_system,crud,
 access_construction_attendance_line_hr_admin,construction.attendance.line.hr.admin,construction.attendance.line,group_construction_hr_admin,crud,
 access_construction_attendance_line_time_keeper,construction.attendance.line.time.keeper,construction.attendance.line,group_construction_time_keeper,ru,
-rule_attendance_line_construction_time_keeper,"construction.attendance.line: Attendance Line: Time Keeper (own companies, non-staff); Attendance Line: HR Admin (all records)",construction.attendance.line,,crud,"[] if user.has_group('construction_attendance.group_construction_hr_admin') else ([('company_id', 'in', company_ids), ('staff', '=', False)] if user.has_group('construction_attendance.group_construction_time_keeper') else [])"
+rule_attendance_line_construction_time_keeper,"construction.attendance.line: Attendance Line: Time Keeper (own companies, non-staff); Attendance Line: HR Admin (selected companies)",construction.attendance.line,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)] if user.has_group('construction_attendance.group_construction_hr_admin') else ([('company_id', 'in', company_ids), ('employee_type', '!=', 'employee')] if user.has_group('construction_attendance.group_construction_time_keeper') else [])"
 access_construction_attendance_machine_system,construction.attendance.machine.system,construction.attendance.machine,base.group_system,crud,
 access_construction_attendance_machine_hr_admin,construction.attendance.machine.hr.admin,construction.attendance.machine,group_construction_hr_admin,crud,
+access_construction_attendance_punch_system,construction.attendance.punch.system,construction.attendance.punch,base.group_system,r,
+access_construction_attendance_punch_hr_admin,construction.attendance.punch.hr.admin,construction.attendance.punch,group_construction_hr_admin,r,
+access_construction_attendance_device_command_system,construction.attendance.device.command.system,construction.attendance.device.command,base.group_system,r,
+access_construction_attendance_device_command_hr_admin,construction.attendance.device.command.hr.admin,construction.attendance.device.command,group_construction_hr_admin,r,
 access_construction_attendance_dashboard_system,construction.attendance.dashboard.system,construction.attendance.dashboard,base.group_system,crud,
 access_construction_attendance_dashboard_hr_admin,construction.attendance.dashboard.hr.admin,construction.attendance.dashboard,group_construction_hr_admin,crud,
 access_construction_attendance_dashboard_time_keeper,construction.attendance.dashboard.time.keeper,construction.attendance.dashboard,group_construction_time_keeper,crud,

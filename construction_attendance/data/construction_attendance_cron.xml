@@ -3,9 +3,59 @@
         <field name="name">Fetch BioCloud Data</field>
         <field name="model_id" ref="model_construction_attendance"/>
         <field name="state">code</field>
-        <field name="code">model.fetch_bioclock_data()</field>
-        <field name="interval_number">1</field>
-        <field name="interval_type">hours</field>
+        <field name="code">model._construction_scheduled_sync()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <!-- Every 10 minutes: a punch reaches Odoo within 10
+             minutes, without repointing any device away from BioCloud. -->
+        <field name="interval_number">10</field>
+        <field name="interval_type">minutes</field>
         <field name="active">True</field>
     </record>
+
+    <!-- Each morning, first run at 04:00 UTC (08:00 on a UTC+4 site): the day before's missing check-outs and
+         the absences in a row that reached the alert count. noupdate so the
+         hour can be moved from the Scheduled Actions without an upgrade
+         putting it back. -->
+    <data noupdate="1">
+        <record id="ir_cron_construction_daily_follow_up" model="ir.cron">
+            <field name="name">Construction Attendance: Daily Follow-up (Missing Check-Outs, Absences in a Row)</field>
+            <field name="model_id" ref="model_construction_attendance"/>
+            <field name="state">code</field>
+            <field name="code">model._construction_daily_follow_up()</field>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="nextcall" eval="(DateTime.now() + timedelta(days=1)).strftime('%Y-%m-%d 04:00:00')"/>
+            <field name="active">True</field>
+        </record>
+
+        <!-- Each night, first run at 22:05 UTC (02:05 on a UTC+4 site): the days before today read again from
+             BioCloud (Settings: Nightly Re-sync), for the punches a machine
+             uploads late after a lost connection or a power cut. -->
+        <record id="ir_cron_construction_nightly_sweep" model="ir.cron">
+            <field name="name">Construction Attendance: Nightly Re-sync of Late Punches</field>
+            <field name="model_id" ref="model_construction_attendance"/>
+            <field name="state">code</field>
+            <field name="code">model._construction_nightly_sweep()</field>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="nextcall" eval="(DateTime.now() + timedelta(days=1)).strftime('%Y-%m-%d 22:05:00')"/>
+            <field name="active">True</field>
+        </record>
+
+        <!-- Every 2 minutes: the punches of the last 15 minutes from
+             BioCloud, put on their lines at once. The full sync above still
+             reads the last days and checks the machines. -->
+        <record id="ir_cron_construction_fast_sync" model="ir.cron">
+            <field name="name">Construction Attendance: Quick Sync of New Punches</field>
+            <field name="model_id" ref="model_construction_attendance"/>
+            <field name="state">code</field>
+            <field name="code">model._construction_fast_sync()</field>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="interval_number">2</field>
+            <field name="interval_type">minutes</field>
+            <field name="active">True</field>
+        </record>
+    </data>
 </odoo>
