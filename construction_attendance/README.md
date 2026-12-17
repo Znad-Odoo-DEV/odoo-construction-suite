@@ -23,8 +23,10 @@ into daily attendance, worked hours and overtime per employee.
 - Time Off approval emails: a first and second approval email (editable before
   sending) that can be attached to leave types.
 - Attendance dashboard and pivot/graph analysis.
-- Office or labour is read from Odoo's own *Employee Type* on each line (Employee =
-  office / engineer staff); it replaces the former Staff and Head office staff fields.
+- Office or labour is read from Odoo's own *Employee Type* on each line: *Office Staff*
+  when the employee has Odoo's Employee type, *Labour* for the Worker type that
+  `construction_payroll` adds, any other type or none. It replaces the former Staff and
+  Head office staff fields.
 - Groups: Time Keeper (labour lines of the user's companies) and Construction HR Admin
   (every line of the companies selected in the company switcher, office staff included,
   and the lines with no employee).

@@ -30,7 +30,7 @@ class TestHrAttendanceOpenToday(TransactionCase):
             'construction_attendance.site_tz', 'Etc/GMT-4')
         cls.worker = cls.env['hr.employee'].create({
             'name': "OT Site Worker", 'barcode': 'OTL370001',
-            'employee_type': 'worker'})
+            'employee_type_id': cls.env.ref('construction_payroll.employee_type_worker').id})
         cls.sheet_1 = cls._sheet(DAY_1)
         cls.sheet_2 = cls._sheet(DAY_2)
         cls.line_1 = cls.sheet_1.line_ids

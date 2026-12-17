@@ -2256,18 +2256,22 @@ class ConstructionAttendanceLine(models.Model):
     absent = fields.Boolean(compute="_compute_absent", store=True)
     on_leave = fields.Boolean(compute="_compute_on_leave", store=True)
     # Office or labour is what the employee IS: Odoo's own Employee Type on
-    # the employee's current contract version. Employee = office / engineer
-    # staff (the monthly staff sheet, no overtime); every other type is paid
-    # like labour. It replaces the Staff and Head office staff fields, two
-    # copies of the same answer. The employee's field is for HR officers only, so the
-    # line keeps its own copy, read as the system: time keepers filter on it
-    # and their rule hides the office staff lines through it.
+    # the employee's current contract version. Odoo's Employee type = office /
+    # engineer staff (the monthly staff sheet, no overtime); the Worker type,
+    # every other type and no type at all are paid like labour (see
+    # construction_payroll's hr.employee). It replaces the Staff and Head
+    # office staff fields, two copies of the same answer. The employee's type
+    # is for HR managers only, so the line keeps its own answer, read as the
+    # system: time keepers filter on it and their rule hides the office staff
+    # lines through it. Two values only: the line needs office or labour, not
+    # which of Odoo's types.
     employee_type = fields.Selection(
-        selection=lambda self: self.env['hr.version']._fields['employee_type'].selection,
+        selection=[('employee', 'Office Staff'), ('worker', 'Labour')],
         string="Employee Type", compute="_compute_employee_type", store=True,
         index=True, compute_sudo=True,
-        help="The employee's Employee Type. Employee = office / engineer staff, "
-             "handled by the monthly staff attendance sheet rather than by punches.")
+        help="Office Staff: the employee's Employee Type is Odoo's Employee type, "
+             "handled by the monthly staff attendance sheet rather than by "
+             "punches. Labour: any other type, or none.")
     missing_checkout = fields.Boolean(
         string="Missing Check-Out", compute="_compute_missing_checkout", store=True,
         help="Checked in but never checked out: a single punch was recorded, so "
@@ -2627,13 +2631,18 @@ class ConstructionAttendanceLine(models.Model):
             else:
                 rec.absent = not bool(rec.first_punch)
 
-    @api.depends('employee_id.current_version_id.employee_type')
+    @api.depends('employee_id.current_version_id.employee_type_id')
     def _compute_employee_type(self):
         # An office employee on leave is still office: the day's four counts
         # do not need to add up to the headcount, present is counted from the
-        # punches.
+        # punches. A line with no employee has no type. Run as the system
+        # (compute_sudo), as the type is for HR managers only.
+        office = self.employee_id._construction_office_staff()
         for rec in self:
-            rec.employee_type = rec.employee_id.current_version_id.employee_type or False
+            if not rec.employee_id:
+                rec.employee_type = False
+            else:
+                rec.employee_type = 'employee' if rec.employee_id in office else 'worker'
 
     @api.depends('hr_employee_id', 'date')
     def _compute_on_leave(self):

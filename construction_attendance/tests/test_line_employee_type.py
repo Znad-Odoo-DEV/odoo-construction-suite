@@ -11,19 +11,22 @@ DAY = date(2037, 10, 12)
 @tagged('post_install', '-at_install', 'construction_attendance_employee_type')
 class TestLineEmployeeType(TransactionCase):
     """The attendance line reads Odoo's Employee Type of its employee. It
-    replaced the Staff and Head office staff fields: Employee = office
-    staff, hidden from the time keepers; every other type is labour."""
+    replaced the Staff and Head office staff fields: Odoo's Employee type =
+    office staff, hidden from the time keepers; the Worker type, every other
+    type and no type at all are labour."""
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
         company = cls.env.company
+        cls.office_type = cls.env.ref('hr.contract_type_employee')
+        cls.worker_type = cls.env.ref('construction_payroll.employee_type_worker')
         cls.office = cls.env['hr.employee'].create({
             'name': "ET Office Engineer", 'barcode': 'ETL370001',
-            'employee_type': 'employee', 'company_id': company.id})
+            'employee_type_id': cls.office_type.id, 'company_id': company.id})
         cls.worker = cls.env['hr.employee'].create({
             'name': "ET Site Worker", 'barcode': 'ETL370002',
-            'employee_type': 'worker', 'company_id': company.id})
+            'employee_type_id': cls.worker_type.id, 'company_id': company.id})
         cls.day = cls.env['construction.attendance'].create({
             'name': "ET day", 'date': DAY, 'type': 'Regular Day',
             'line_ids': [
@@ -49,6 +52,9 @@ class TestLineEmployeeType(TransactionCase):
         self.assertIn('employee_type', fields_)
         self.assertFalse(fields_['employee_type'].groups,
                          "time keepers read and filter on it")
+        self.assertEqual(
+            [value for value, _label in fields_['employee_type'].selection],
+            ['employee', 'worker'], "office or labour, not which of Odoo's types")
 
     def test_line_follows_the_employee_type(self):
         self.assertEqual(self.office_line.employee_type, 'employee')
@@ -56,11 +62,17 @@ class TestLineEmployeeType(TransactionCase):
         self.assertFalse(self.orphan_line.employee_type)
         self.assertEqual(self.day.head_office_count, 1)
 
-        self.worker.employee_type = 'employee'
+        self.worker.employee_type_id = self.office_type
         self.assertEqual(self.worker_line.employee_type, 'employee')
         self.assertEqual(self.day.head_office_count, 2)
-        self.worker.employee_type = 'contractor'
-        self.assertEqual(self.worker_line.employee_type, 'contractor')
+        # Any other of Odoo's types, or none, is labour.
+        self.worker.employee_type_id = self.env.ref('hr.contract_type_intern')
+        self.assertEqual(self.worker_line.employee_type, 'worker')
+        self.assertEqual(self.day.head_office_count, 1)
+        self.worker.employee_type_id = self.office_type
+        self.assertEqual(self.worker_line.employee_type, 'employee')
+        self.worker.employee_type_id = False
+        self.assertEqual(self.worker_line.employee_type, 'worker')
         self.assertEqual(self.day.head_office_count, 1)
 
     def test_time_keeper_sees_labour_not_office_staff(self):
@@ -78,7 +90,7 @@ class TestLineEmployeeType(TransactionCase):
         self.assertEqual(self.worker_line.with_user(self.time_keeper).employee_type, 'worker')
 
         # Made office staff: out of the time keeper's sight.
-        self.worker.employee_type = 'employee'
+        self.worker.employee_type_id = self.office_type
         self.env.flush_all()
         self.assertFalse(Line.search([('external_id', '=', self.day.id)]))
 

@@ -23,12 +23,13 @@ class TestLineCompanyRule(TransactionCase):
         super().setUpClass()
         cls.company_a = cls.env.company
         cls.company_b = cls.env['res.company'].create({'name': "CR Other Company"})
+        worker_type = cls.env.ref('construction_payroll.employee_type_worker')
         cls.worker_a = cls.env['hr.employee'].create({
             'name': "CR Worker A", 'barcode': 'CRL370001',
-            'employee_type': 'worker', 'company_id': cls.company_a.id})
+            'employee_type_id': worker_type.id, 'company_id': cls.company_a.id})
         cls.worker_b = cls.env['hr.employee'].create({
             'name': "CR Worker B", 'barcode': 'CRL370002',
-            'employee_type': 'worker', 'company_id': cls.company_b.id})
+            'employee_type_id': worker_type.id, 'company_id': cls.company_b.id})
         # Both absent (a badge, no punch, a Tuesday): the absent count reads
         # the employee of each absent line.
         cls.day = cls.env['construction.attendance'].create({
