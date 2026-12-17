@@ -46,7 +46,7 @@ figure is computed from it, so nothing is typed twice.
 
 | Module | What it does | Depends on |
 |---|---|---|
-| `construction_payroll` | Attendance-driven payroll for labour and staff, classified by Odoo's Employee Type and reading Odoo's Public Holidays: payslips, overtime, salary batches, end of service and a dashboard | `hr`, `hr_payroll`, `l10n_ae_hr_payroll`, `project`, `account` |
+| `construction_payroll` | Attendance-driven payroll for labour and staff, classified by Odoo's Employee Type and reading Odoo's Public Holidays: payslips, overtime, salary batches, end of service and a dashboard | `hr`, `hr_payroll`, `l10n_ae_hr_payroll`, `project`, `account`, `hr_hourly_cost` |
 | `construction_attendance` | Biometric punch sync (BioCloud, or machines sending to Odoo over ZKTeco ADMS), daily worked hours and overtime, late and early minutes, night shifts, several sites a day, mobile check-in with a site zone, machine alerts, device-to-project mapping, project timesheets priced at the salary of their period, and a dashboard | `hr_attendance`, `hr_holidays`, `hr_timesheet`, `project`, `construction_payroll` |
 
 ## How they depend on each other
@@ -93,6 +93,17 @@ you need:
 4. `construction_payroll`, then `construction_attendance` (Enterprise).
 
 Each module's own README covers its settings and groups.
+
+## Upgrading attendance to 19.0.1.4.0 and payroll to 19.0.1.3.0
+
+Update both modules together. The attendance line's Staff and Head office staff
+fields, the employee's Office Staff field and its basic Hourly Rate are removed:
+the line carries the employee's Employee Type instead (filled by the update),
+the rules and sheets read Employee Type, and the project hour is Odoo's own
+Hourly Cost. A saved filter, a custom view or an automation of your own that
+names one of the removed fields has to be changed to Employee Type. The HR Admin
+group now sees the attendance lines of the companies selected in the company
+switcher, and today's check-ins are mirrored into Odoo Attendances every hour.
 
 ## Upgrading to 19.0.1.2.0
 
