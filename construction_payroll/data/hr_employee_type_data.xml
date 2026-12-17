@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Odoo 20 keeps the Employee Type as a record and has no Worker type.
+         Construction labour and project staff are workers: the type is given
+         to every new hire (hr.version default) and to the versions an Odoo 19
+         database had as Worker (migrations/20.0.1.4.0). Office staff keep
+         Odoo's own Employee type. Not updated after install, as Odoo's own
+         types: HR may rename it. -->
+    <data noupdate="1">
+        <record id="employee_type_worker" model="hr.employee.type">
+            <field name="name">Worker</field>
+            <field name="code">worker</field>
+            <field name="sequence">1</field>
+        </record>
+    </data>
+</odoo>

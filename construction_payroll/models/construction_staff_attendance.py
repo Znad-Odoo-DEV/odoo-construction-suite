@@ -138,14 +138,14 @@ class ConstructionStaffAttendance(models.Model):
 
     def _get_staff_employees(self):
         """Office/engineer staff of the company: the employees whose Employee
-        Type is Employee."""
+        Type is Odoo's Employee type."""
         self.ensure_one()
         Emp = self.env['hr.employee'].sudo()
         if self.only_employee_ids:
             # A sheet made for named people lists them and nobody else.
             return self.only_employee_ids._construction_office_staff().filtered(
                 lambda e: e.company_id == self.company_id)
-        return Emp.search([('employee_type', '=', 'employee'),
+        return Emp.search([('construction_is_office_staff', '=', True),
                            ('company_id', '=', self.company_id.id)])
 
     def _generate_lines(self, start_date=None, last_date=None,

@@ -15,7 +15,11 @@ def migrate(cr, version):
         return
     env = api.Environment(cr, SUPERUSER_ID, {'active_test': False})
     employees = env['hr.employee'].search([])
-    field = employees._fields['construction_is_office_staff']
+    field = employees._fields.get('construction_is_office_staff')
+    if not field or not field.store:
+        # Odoo 20: Office Staff is read from the Employee Type each time and
+        # nothing is stored to recompute.
+        return
     before = {e.id: e.construction_is_office_staff for e in employees}
     env.add_to_compute(field, employees)
     employees.flush_recordset(['construction_is_office_staff'])

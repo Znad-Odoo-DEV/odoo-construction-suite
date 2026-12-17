@@ -37,7 +37,10 @@ def _column_exists(cr, table, column):
 
 
 def _workforce_to_employee_type(cr):
-    if not _column_exists(cr, 'hr_employee', 'construction_workforce'):
+    # Both columns are Odoo 19's: on a database already past them there is
+    # nothing to carry (20.0.1.4.0 carries hr_version.employee_type on).
+    if not (_column_exists(cr, 'hr_employee', 'construction_workforce')
+            and _column_exists(cr, 'hr_version', 'employee_type')):
         return
     cr.execute(f"""
         UPDATE hr_version v

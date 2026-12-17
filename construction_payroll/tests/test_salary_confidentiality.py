@@ -23,11 +23,13 @@ class TestSalaryConfidentiality(TransactionCase):
         })
         Employee = cls.env['hr.employee'].with_company(cls.company)
         cls.office = Employee.create({
-            'name': 'Construction Confidential Office', 'employee_type': 'employee',
+            'name': 'Construction Confidential Office',
+            'employee_type_id': cls.env.ref('hr.contract_type_employee').id,
             'wage': 7200, 'hourly_cost': 30.0,
         })
         cls.worker = Employee.create({
-            'name': 'Construction Confidential Worker', 'employee_type': 'worker',
+            'name': 'Construction Confidential Worker',
+            'employee_type_id': cls.env.ref('construction_payroll.employee_type_worker').id,
             'wage': 2400, 'l10n_ae_other_allowances': 600,
             'construction_overtime_eligible': True, 'hourly_cost': 12.5,
         })

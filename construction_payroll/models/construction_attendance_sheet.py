@@ -296,7 +296,7 @@ class ConstructionAttendanceSheet(models.Model):
         self.ensure_one()
         domain = [
             ('company_id', '=', self.company_id.id),
-            ('employee_type', '!=', 'employee'),
+            ('construction_is_office_staff', '=', False),
         ]
         if self.only_employee_ids:
             # A sheet made for named people lists them and nobody else. Every

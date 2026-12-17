@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Construction Payroll',
-    'version': '20.0.1.3.0',
+    'version': '20.0.1.4.0',
     'summary': 'Attendance-driven payroll for construction labour and staff: '
                'payslips, overtime, project cost split, salary batches and '
                'employee expenses',
@@ -13,8 +13,9 @@ Enterprise Payroll and the UAE payroll localisation.
 
 * Company payroll configuration (code, abbreviation, period start day, weekly
   off day, overtime premiums, salary journal)
-* Employee classification by Odoo's own Employee Type, overtime terms and an
-  analytic account per employee
+* Employee classification by Odoo's own Employee Type (Odoo's Employee type =
+  office staff, the Worker type added here and every other type = labour),
+  overtime terms and an analytic account per employee
 * Monthly attendance sheets for labour (from hr.attendance and hr.leave) and
   for office staff, with advance-day review
 * Payslips with daily lines, overtime and a per-project cost split
@@ -39,6 +40,7 @@ Enterprise Payroll and the UAE payroll localisation.
     'data': [
         'security/construction_payroll_groups.xml',
         'security/ir.access.csv',
+        'data/hr_employee_type_data.xml',
         # Before the attachment types: each of those points at an expense
         # type by xmlid, and a ref cannot resolve forwards.
         'data/construction_expense_type_data.xml',

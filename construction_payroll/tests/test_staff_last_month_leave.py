@@ -43,8 +43,9 @@ class TestStaffLastMonthLeave(TransactionCase):
         def emp(code):
             return cls.env['hr.employee'].create({
                 'name': "Staff LM Leave %s" % code, 'company_id': cls.company.id,
-                # Employee Type 'Employee' is what puts them on the staff sheet.
-                'barcode': 'SLML37%s' % code, 'employee_type': 'employee',
+                # Odoo's Employee type is what puts them on the staff sheet.
+                'barcode': 'SLML37%s' % code,
+                'employee_type_id': cls.env.ref('hr.contract_type_employee').id,
                 'wage': 3100.0})
 
         cls.away = emp('01')            # on leave the whole window, no punch

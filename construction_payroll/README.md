@@ -7,10 +7,13 @@ salary batches out.
 
 ## What it does
 
-- **Classification** by Odoo's own Employee Type: Employee is office and
-  engineer staff (staff sheet, no overtime), Worker and every other type are
-  paid like labour. The rules, sheets and dashboard read Employee Type itself;
-  no copy of it is kept on the employee.
+- **Classification** by Odoo's own Employee Type: Odoo's *Employee* type is
+  office and engineer staff (staff sheet, no overtime); the *Worker* type this
+  module adds, every other type and no type at all are paid like labour. A new
+  hire gets the Worker type. The rules, sheets and dashboard read Employee Type
+  itself; no copy of it is kept on the employee (its *Office Staff* flag is read
+  from the type each time, for the access rules of payroll officers who may not
+  read the type: on Odoo 20 only HR managers may).
 - **Attendance sheets** for labour (built from `hr.attendance` and `hr.leave`)
   and for office staff, with Odoo's Public Holidays, the weekly off day,
   sick-leave pay ratios and a review step for advance days. A public holiday

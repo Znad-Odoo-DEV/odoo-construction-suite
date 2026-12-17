@@ -71,10 +71,12 @@ class ConstructionPayrollDashboard(models.TransientModel):
             rec.employee_count = Employee.search_count([('active', '=', True)])
             # Employee Type, as the employee count above: whoever opens the
             # dashboard reads employees, which takes the HR officer rights.
+            # Office Staff reads the type as the system: the type itself is
+            # for HR managers only.
             rec.staff_count = Employee.search_count([
-                ('active', '=', True), ('employee_type', '=', 'employee')])
+                ('active', '=', True), ('construction_is_office_staff', '=', True)])
             rec.labour_count = Employee.search_count([
-                ('active', '=', True), ('employee_type', '!=', 'employee')])
+                ('active', '=', True), ('construction_is_office_staff', '=', False)])
             rec.outstanding_advances = sum(advances.mapped('outstanding_amount'))
             rec.outstanding_loans = sum(loans.mapped('remaining_amount'))
             rec.outstanding_fines = sum(fines.mapped('outstanding_amount'))

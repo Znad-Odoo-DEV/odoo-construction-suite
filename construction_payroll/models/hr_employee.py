@@ -53,18 +53,71 @@ class HrEmployee(models.Model):
     # sheet and are not paid overtime. Project staff work on sites: they punch,
     # they are on the labour sheet, and they are paid like labour.
     #
-    # The classification is Odoo's own Employee Type: Employee = office and
-    # engineer staff, Worker = labour and project staff, who are paid alike.
+    # The classification is Odoo's own Employee Type. Odoo 20 keeps it as a
+    # record (hr.employee.type) on the contract version: Odoo's "Employee"
+    # type (hr.contract_type_employee) = office and engineer staff; every
+    # other type, or none, = labour and project staff, who are paid alike.
+    # Odoo 20 has no Worker type, so this module adds one
+    # (data/hr_employee_type_data.xml) and gives it to new hires. The types
+    # are found by their XML id, never by name: a name can be renamed or
+    # translated.
     #
     # Nothing keeps a copy of it: the rules, the sheets and the salary hiding
-    # read Employee Type itself. The field is for HR officers only, so the
-    # code reads it as the system.
+    # read Employee Type itself. Office Staff (construction_is_office_staff)
+    # below is not stored, it is read from the type each time, so it cannot
+    # go stale; it exists for the access domains, the sheets and the
+    # dashboard, which cannot name an XML id in a domain. The type is for HR
+    # managers only, so the code reads it as the system.
     # ------------------------------------------------------------------
+    construction_is_office_staff = fields.Boolean(
+        string="Office Staff", compute='_compute_construction_is_office_staff',
+        search='_search_construction_is_office_staff', compute_sudo=True,
+        groups="hr.group_hr_user,"
+               "construction_payroll.group_labour_payroll,"
+               "construction_payroll.group_labour_payroll_manager,"
+               "construction_payroll.group_staff_payroll,"
+               "construction_payroll.group_staff_payroll_manager",
+        help="Odoo's Employee type on the current contract version: office / "
+             "engineer staff, paid from the staff sheet and never overtime. "
+             "Worker, any other type, or none, is labour. Read from the "
+             "Employee Type each time, never stored.")
+
+    @api.model
+    def _construction_office_type(self):
+        """Odoo's own Employee type, the one type that means office /
+        engineer staff; an empty record set when it was deleted."""
+        return (self.env.ref('hr.contract_type_employee', raise_if_not_found=False)
+                or self.env['hr.employee.type'])
+
     def _construction_office_staff(self):
-        """The office / engineer staff among these employees: Employee Type
-        Employee on their current contract version, read as the system."""
-        return self.sudo().filtered(
-            lambda employee: employee.current_version_id.employee_type == 'employee')
+        """The office / engineer staff among these employees: Odoo's Employee
+        type on their current contract version, read as the system."""
+        office_type = self._construction_office_type()
+        employees = self.sudo()
+        if not office_type:
+            return employees.browse()
+        return employees.filtered(
+            lambda employee: employee.current_version_id.employee_type_id == office_type)
+
+    @api.depends('current_version_id.employee_type_id')
+    def _compute_construction_is_office_staff(self):
+        office = self._construction_office_staff()
+        for employee in self:
+            employee.construction_is_office_staff = employee in office
+
+    def _search_construction_is_office_staff(self, operator, value):
+        # Odoo hands a boolean search over as 'in' / 'not in' [True]. The type
+        # is read as the system in a sub-query of its own: a domain on it
+        # handed back to the caller would be checked against the caller's
+        # rights, and only HR managers may read it.
+        if operator not in ('in', 'not in'):
+            return NotImplemented
+        office_type = self._construction_office_type()
+        if not office_type:
+            return [('id', operator, [])]
+        office = self.sudo().with_context(active_test=False)._search(
+            [('current_version_id.employee_type_id', '=', office_type.id)])
+        return [('id', operator, office)]
 
     # ------------------------------------------------------------------
     # Overtime
@@ -313,7 +366,7 @@ class HrEmployee(models.Model):
         return not any(env.user.has_group(g) for g in staff_payroll_groups)
 
     @api.depends_context('uid')
-    @api.depends('current_version_id.employee_type')
+    @api.depends('current_version_id.employee_type_id')
     def _compute_construction_hide_salary(self):
         restricted = self._salary_restricted_user()
         office = set(self._construction_office_staff().ids) if restricted else set()
@@ -405,7 +458,15 @@ class HrEmployee(models.Model):
 class HrVersion(models.Model):
     _inherit = 'hr.version'
 
-    # Odoo's default type is Employee, which here means office staff: no
-    # overtime, the staff sheet. A new hire is a worker unless HR says so, as
-    # the Workforce field's default (labour) used to make them.
-    employee_type = fields.Selection(default='worker')
+    # Odoo 20 leaves Employee Type empty on a new version, which here would
+    # already be labour; the Worker type says so in words. A new hire is a
+    # worker unless HR says otherwise, as Odoo 19's default here was. A
+    # version copied from another one keeps that version's type.
+    employee_type_id = fields.Many2one(
+        default=lambda self: self._construction_default_employee_type())
+
+    @api.model
+    def _construction_default_employee_type(self):
+        worker = self.env.ref('construction_payroll.employee_type_worker',
+                              raise_if_not_found=False)
+        return worker.id if worker else False
