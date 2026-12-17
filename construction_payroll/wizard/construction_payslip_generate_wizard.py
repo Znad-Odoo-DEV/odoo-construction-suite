@@ -35,7 +35,9 @@ class ConstructionPayslipGenerateWizard(models.TransientModel):
              "attendance sheet, Office / Engineer staff through the staff one - "
              "each the way their monthly payslip is made.")
     company_id = fields.Many2one(related='employee_id.company_id', readonly=True)
-    is_office_staff = fields.Boolean(related='employee_id.construction_is_office_staff')
+    is_office_staff = fields.Boolean(
+        compute='_compute_is_office_staff',
+        help="Employee Type Employee: the payslip comes from the staff sheet.")
     date_from = fields.Date(string="From", required=True)
     date_to = fields.Date(string="To", required=True)
 
@@ -78,6 +80,12 @@ class ConstructionPayslipGenerateWizard(models.TransientModel):
             ('state', '!=', 'paid'),
         ])
 
+    @api.depends('employee_id')
+    def _compute_is_office_staff(self):
+        office = self.employee_id._construction_office_staff()
+        for wizard in self:
+            wizard.is_office_staff = bool(wizard.employee_id) and wizard.employee_id in office
+
     @api.depends('employee_id', 'date_to')
     def _compute_existing_note(self):
         for wizard in self:
@@ -107,7 +115,7 @@ class ConstructionPayslipGenerateWizard(models.TransientModel):
         if self.existing_note:
             raise UserError(self.existing_note)
 
-        if employee.construction_is_office_staff:
+        if employee._construction_office_staff():
             return self._generate_staff(employee)
 
         # As the system: the payroll officer pressing this need not hold the

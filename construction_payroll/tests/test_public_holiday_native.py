@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 from datetime import date, datetime, timedelta
 
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import TransactionCase, new_test_user, tagged
 
 FRIDAY = 4
 
@@ -53,13 +53,49 @@ class TestNativePublicHoliday(TransactionCase):
 
     def test_calendar_holiday_applies_to_that_calendar_only(self):
         self._holiday('Construction Calendar Day', date(2026, 8, 12), calendar=self.calendar)
-        other_calendar = self.calendar.copy({'name': 'Construction Other Calendar'})
+        # A calendar of its own, not a copy: Odoo copies a calendar's public
+        # holidays with it (global_leave_ids, copy=True).
+        other_calendar = self.env['resource.calendar'].create({
+            'name': 'Construction Other Calendar', 'tz': 'Asia/Dubai', 'company_id': self.company.id})
         span = (date(2026, 8, 1), date(2026, 8, 31))
         self.assertEqual(
             self.company._construction_public_holidays(*span, calendar=self.calendar),
             {date(2026, 8, 12): 'Construction Calendar Day'})
         self.assertEqual(self.company._construction_public_holidays(*span, calendar=other_calendar), {})
         self.assertEqual(self.company._construction_public_holidays(*span), {})
+
+    def test_holiday_moved_to_the_calendar_zone_is_still_one_day(self):
+        """Odoo moves a holiday of one calendar into that calendar's time zone
+        when its author has another zone: entered by a user on UTC, the 12th
+        runs from 20:00 on the 11th to 20:00 on the 12th (calendar time, UTC+4). It is still
+        the 12th only."""
+        # A Time Off administrator on UTC, not the calendar's zone: hr_holidays checks the
+        # group itself when a public holiday re-evaluates the time off.
+        author = new_test_user(self.env, login='construction_holiday_utc', tz='UTC',
+                               groups='base.group_user,hr_holidays.group_hr_holidays_manager',
+                               company_id=self.company.id)
+        leave = self.Leave.with_user(author).sudo().create({
+            'name': 'Construction Moved Day', 'company_id': self.company.id,
+            'calendar_id': self.calendar.id, 'resource_id': False,
+            'date_from': datetime(2026, 8, 11, 20, 0, 0),
+            'date_to': datetime(2026, 8, 12, 19, 59, 59)})
+        self.assertEqual(leave.date_from, datetime(2026, 8, 11, 16, 0, 0),
+                         "Odoo moved the holiday by the four hours between UTC and the calendar's zone")
+        self.assertEqual(
+            self.company._construction_public_holidays(
+                date(2026, 8, 1), date(2026, 8, 31), calendar=self.calendar),
+            {date(2026, 8, 12): 'Construction Moved Day'})
+
+    def test_day_counts_when_the_holiday_covers_its_midday(self):
+        # 20:00 on the 11th to 20:00 on the 12th, calendar time: only the 12th.
+        self.Leave.create({
+            'name': 'Construction Evening Start', 'company_id': self.company.id,
+            'calendar_id': False, 'resource_id': False,
+            'date_from': datetime(2026, 8, 11, 16, 0, 0),
+            'date_to': datetime(2026, 8, 12, 15, 59, 59)})
+        self.assertEqual(
+            self.company._construction_public_holidays(date(2026, 8, 1), date(2026, 8, 31)),
+            {date(2026, 8, 12): 'Construction Evening Start'})
 
     def test_holiday_of_all_calendars_applies_to_each_calendar(self):
         self._holiday('Construction All Day', date(2026, 8, 13))

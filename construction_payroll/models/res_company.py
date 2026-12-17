@@ -101,6 +101,14 @@ class ResCompany(models.Model):
         ``calendar`` only the holidays of all calendars count. The holiday is
         stored in UTC; its days are read in the time zone of the company's
         working calendar (the UAE time zone, Asia/Dubai, when it has none).
+
+        A day counts when the holiday covers its midday, not when it merely
+        touches it. Odoo moves a holiday of one calendar to that calendar's
+        time zone when the person who enters it has another one (or none): a
+        holiday on the 12th of a UTC+4 calendar entered that way runs from
+        20:00 on the 11th to 20:00 on the 12th. Odoo's own time off only feels
+        it on the 12th, inside working hours; counting every day it touches
+        made it two days here.
         """
         self.ensure_one()
         result = {}
@@ -126,10 +134,11 @@ class ResCompany(models.Model):
         # sudo: the payroll groups have no access to the time off records, and
         # the search is narrowed to this company's holidays above.
         for leave in self.env['resource.calendar.leaves'].sudo().search(domain, order='date_from, id'):
-            first = pytz.utc.localize(leave.date_from).astimezone(tz).date()
-            last = pytz.utc.localize(leave.date_to).astimezone(tz).date()
-            day = max(first, date_from)
-            while day <= min(last, date_last):
-                result.setdefault(day, leave.name or "Public Holiday")
+            start = pytz.utc.localize(leave.date_from).astimezone(tz)
+            end = pytz.utc.localize(leave.date_to).astimezone(tz)
+            day = max(start.date(), date_from)
+            while day <= min(end.date(), date_last):
+                if start <= tz.localize(datetime.combine(day, time(12))) <= end:
+                    result.setdefault(day, leave.name or "Public Holiday")
                 day += timedelta(days=1)
         return result

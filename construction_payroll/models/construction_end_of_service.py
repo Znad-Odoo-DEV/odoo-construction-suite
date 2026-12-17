@@ -39,7 +39,16 @@ class ConstructionEndOfService(models.Model):
     # groups=False: the contract start is behind hr.group_hr_manager, and this
     # copy on the settlement is the payroll team's to read - see
     # construction.advance.employee_code.
-    joining_date = fields.Date(related='employee_id.contract_date_start', string="Joining Date", store=True, groups=False)
+    # The first day of the continuous service (see _service_start), not the
+    # current contract's start, which a renewal moves forward.
+    # Taken when the employee is chosen and on Refresh from Employee only, so
+    # a settlement already checked or paid keeps the date it was worked out on.
+    joining_date = fields.Date(
+        string="Joining Date", compute='_compute_joining_date', store=True, groups=False,
+        help="First day of the employee's continuous service: the start of the "
+             "earliest contract of the unbroken run that reaches the last day "
+             "of duty. A renewed contract does not reset it; a rehire after a "
+             "break starts it again.")
 
     total_amount = fields.Monetary(string="Total Amount", tracking=True)
     profession = fields.Char(string="Profession")
@@ -147,6 +156,13 @@ class ConstructionEndOfService(models.Model):
         for rec in self:
             rec.name = self.env._("End of Service - %s") % (rec.employee_id.name or '')
 
+    @api.depends('employee_id')
+    def _compute_joining_date(self):
+        for rec in self:
+            rec.joining_date = rec._service_start(
+                rec.employee_id, rec.last_day_of_duty or fields.Date.context_today(rec)
+            ) if rec.employee_id else False
+
     @api.depends('joining_date', 'last_day_of_duty')
     def _compute_service(self):
         for rec in self:
@@ -219,6 +235,7 @@ class ConstructionEndOfService(models.Model):
                 'fm_ot_rate_off': employee.construction_ot_rate_off or 0.0,
                 'adjustments_html': rec._owed_html(employee, last_day),
             }
+            vals['joining_date'] = rec._service_start(employee, last_day)
             vals.update(rec._service_span(employee, last_day))
             vals.update(rec._leave_inputs(employee, last_day))
             vals.update(rec._final_month_inputs(employee, last_day))
@@ -241,11 +258,33 @@ class ConstructionEndOfService(models.Model):
         return True
 
     # --- inputs ---------------------------------------------------------
+    def _service_start(self, employee, day):
+        """The first day of the employee's continuous service on ``day``: the
+        earliest contract start among the contract versions that run without
+        a break up to that day, by Odoo's own seniority rule (a gap of four
+        days or more between two contracts ends the run). A renewed contract
+        therefore keeps the years before it (Decree-Law 33/2021, art. 51
+        counts continuous service), a rehire after a break does not bring the
+        earlier, settled period back. An employee whose versions do not reach
+        ``day`` (data entered after it) keeps the current contract start.
+
+        Archived versions count too. The employees who left carry
+        their contract on an archived version and a current version with no
+        contract dates, so the active ones alone gave no start, a service of
+        nothing and no gratuity - for the very people a settlement is for."""
+        # sudo: the contract dates are HR managers' fields
+        employee = employee.sudo().with_context(active_test=False)
+        start = False
+        if day:
+            start = employee.with_context(before_date=day)._get_first_contract_date(no_gap=True)
+        return start or employee.contract_date_start
+
     def _service_span(self, employee, last_day):
-        """Years, months and days from the contract start to the last day of
-        duty, as the office has always counted them (the last day itself
-        not added), less the days HR excluded."""
-        joining = employee.contract_date_start
+        """Years, months and days from the first day of the continuous service
+        (_service_start) to the last day of duty, as the office has always
+        counted them (the last day itself not added), less the days HR
+        excluded."""
+        joining = self._service_start(employee, last_day)
         if not joining or last_day < joining:
             return {'gratuity_years': 0, 'gratuity_months': 0, 'gratuity_days': 0}
         end = last_day - timedelta(days=self.service_excluded_days or 0)

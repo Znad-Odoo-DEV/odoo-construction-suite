@@ -112,22 +112,21 @@
          Labour vs staff separation. GROUP rules (not global), so they are
          OR-ed: each side's Officer and Manager both carry the same filter,
          and nobody is in both sides, so each user sees only their workforce.
-         Staff = Office/Engineer employees (hr.employee.construction_is_office_staff);
-         everyone else
-         counts as labour.
+         Staff = Office/Engineer employees (Employee Type Employee);
+         every other Employee Type counts as labour.
          ================================================================== -->
 
     <record id="construction_payslip_labour_rule" model="ir.rule">
         <field name="name">Construction Payslip: labour only</field>
         <field name="model_id" ref="model_construction_payslip"/>
         <field name="groups" eval="[(4, ref('group_labour_payroll')), (4, ref('group_labour_payroll_manager'))]"/>
-        <field name="domain_force">[('employee_id.construction_is_office_staff', '=', False)]</field>
+        <field name="domain_force">[('employee_id.employee_type', '!=', 'employee')]</field>
     </record>
     <record id="construction_payslip_staff_rule" model="ir.rule">
         <field name="name">Construction Payslip: staff only</field>
         <field name="model_id" ref="model_construction_payslip"/>
         <field name="groups" eval="[(4, ref('group_staff_payroll')), (4, ref('group_staff_payroll_manager'))]"/>
-        <field name="domain_force">[('employee_id.construction_is_office_staff', '=', True)]</field>
+        <field name="domain_force">[('employee_id.employee_type', '=', 'employee')]</field>
     </record>
 
     <record id="construction_batch_labour_rule" model="ir.rule">
@@ -147,65 +146,65 @@
         <field name="name">Construction Advance: labour only</field>
         <field name="model_id" ref="model_construction_advance"/>
         <field name="groups" eval="[(4, ref('group_labour_payroll')), (4, ref('group_labour_payroll_manager'))]"/>
-        <field name="domain_force">[('employee_id.construction_is_office_staff', '=', False)]</field>
+        <field name="domain_force">[('employee_id.employee_type', '!=', 'employee')]</field>
     </record>
     <record id="construction_advance_staff_rule" model="ir.rule">
         <field name="name">Construction Advance: staff only</field>
         <field name="model_id" ref="model_construction_advance"/>
         <field name="groups" eval="[(4, ref('group_staff_payroll')), (4, ref('group_staff_payroll_manager'))]"/>
-        <field name="domain_force">[('employee_id.construction_is_office_staff', '=', True)]</field>
+        <field name="domain_force">[('employee_id.employee_type', '=', 'employee')]</field>
     </record>
 
     <record id="construction_leave_expense_labour_rule" model="ir.rule">
         <field name="name">Construction Leave Expense: labour only</field>
         <field name="model_id" ref="model_construction_leave_expense"/>
         <field name="groups" eval="[(4, ref('group_labour_payroll')), (4, ref('group_labour_payroll_manager'))]"/>
-        <field name="domain_force">[('employee_id.construction_is_office_staff', '=', False)]</field>
+        <field name="domain_force">[('employee_id.employee_type', '!=', 'employee')]</field>
     </record>
     <record id="construction_leave_expense_staff_rule" model="ir.rule">
         <field name="name">Construction Leave Expense: staff only</field>
         <field name="model_id" ref="model_construction_leave_expense"/>
         <field name="groups" eval="[(4, ref('group_staff_payroll')), (4, ref('group_staff_payroll_manager'))]"/>
-        <field name="domain_force">[('employee_id.construction_is_office_staff', '=', True)]</field>
+        <field name="domain_force">[('employee_id.employee_type', '=', 'employee')]</field>
     </record>
 
     <record id="construction_fine_labour_rule" model="ir.rule">
         <field name="name">Construction Fine: labour only</field>
         <field name="model_id" ref="model_construction_fine"/>
         <field name="groups" eval="[(4, ref('group_labour_payroll')), (4, ref('group_labour_payroll_manager'))]"/>
-        <field name="domain_force">[('employee_id.construction_is_office_staff', '=', False)]</field>
+        <field name="domain_force">[('employee_id.employee_type', '!=', 'employee')]</field>
     </record>
     <record id="construction_fine_staff_rule" model="ir.rule">
         <field name="name">Construction Fine: staff only</field>
         <field name="model_id" ref="model_construction_fine"/>
         <field name="groups" eval="[(4, ref('group_staff_payroll')), (4, ref('group_staff_payroll_manager'))]"/>
-        <field name="domain_force">[('employee_id.construction_is_office_staff', '=', True)]</field>
+        <field name="domain_force">[('employee_id.employee_type', '=', 'employee')]</field>
     </record>
 
     <record id="construction_eos_labour_rule" model="ir.rule">
         <field name="name">Construction End of Service: labour only</field>
         <field name="model_id" ref="model_construction_end_of_service"/>
         <field name="groups" eval="[(4, ref('group_labour_payroll')), (4, ref('group_labour_payroll_manager'))]"/>
-        <field name="domain_force">[('employee_id.construction_is_office_staff', '=', False)]</field>
+        <field name="domain_force">[('employee_id.employee_type', '!=', 'employee')]</field>
     </record>
     <record id="construction_eos_staff_rule" model="ir.rule">
         <field name="name">Construction End of Service: staff only</field>
         <field name="model_id" ref="model_construction_end_of_service"/>
         <field name="groups" eval="[(4, ref('group_staff_payroll')), (4, ref('group_staff_payroll_manager'))]"/>
-        <field name="domain_force">[('employee_id.construction_is_office_staff', '=', True)]</field>
+        <field name="domain_force">[('employee_id.employee_type', '=', 'employee')]</field>
     </record>
 
     <record id="construction_on_hold_labour_rule" model="ir.rule">
         <field name="name">Construction On-Hold: labour only</field>
         <field name="model_id" ref="model_construction_on_hold"/>
         <field name="groups" eval="[(4, ref('group_labour_payroll')), (4, ref('group_labour_payroll_manager'))]"/>
-        <field name="domain_force">[('employee_id.construction_is_office_staff', '=', False)]</field>
+        <field name="domain_force">[('employee_id.employee_type', '!=', 'employee')]</field>
     </record>
     <record id="construction_on_hold_staff_rule" model="ir.rule">
         <field name="name">Construction On-Hold: staff only</field>
         <field name="model_id" ref="model_construction_on_hold"/>
         <field name="groups" eval="[(4, ref('group_staff_payroll')), (4, ref('group_staff_payroll_manager'))]"/>
-        <field name="domain_force">[('employee_id.construction_is_office_staff', '=', True)]</field>
+        <field name="domain_force">[('employee_id.employee_type', '=', 'employee')]</field>
     </record>
 
 </odoo>

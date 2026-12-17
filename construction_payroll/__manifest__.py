@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Construction Payroll',
-    'version': '19.0.1.2.0',
+    'version': '19.0.1.3.0',
     'summary': 'Attendance-driven payroll for construction labour and staff: '
                'payslips, overtime, project cost split, salary batches and '
                'employee expenses',
@@ -34,7 +34,10 @@ Enterprise Payroll and the UAE payroll localisation.
     # must be loaded first. ``project`` and ``account`` are needed because
     # fields point at project.project, account.move, account.journal and
     # account.account, which cannot be resolved from an optional module.
-    'depends': ['base', 'mail', 'hr', 'hr_payroll', 'l10n_ae_hr_payroll', 'project', 'account'],
+    # ``hr_hourly_cost``: the employee form hides its Hourly Cost from whoever
+    # may not see office staff salaries.
+    'depends': ['base', 'mail', 'hr', 'hr_payroll', 'l10n_ae_hr_payroll', 'project', 'account',
+                'hr_hourly_cost'],
     'data': [
         'security/construction_payroll_groups.xml',
         'security/ir.model.access.csv',
@@ -67,6 +70,9 @@ Enterprise Payroll and the UAE payroll localisation.
             'construction_payroll/static/src/scss/dashboard.scss',
             'construction_payroll/static/src/js/dashboard.js',
             'construction_payroll/static/src/xml/dashboard.xml',
+        ],
+        'web.assets_web_dark': [
+            'construction_payroll/static/src/scss/dashboard.dark.scss',
         ],
     },
     'post_init_hook': 'post_init_hook',
