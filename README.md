@@ -110,15 +110,33 @@ time off.
   `construction_requests_subcontract`, `construction_requests_purchase` and
   `construction_store`.
 - **Need Odoo 20 Enterprise, not tested here:** `construction_payroll`,
-  `construction_attendance` and `construction_requests_payroll`. Two parts of
-  them need a redesign on Odoo 20 before they are used there: the overtime
-  (Odoo 20 computes it with `hr.time.rule`) and the employee type (Odoo 20 has
-  `hr.employee.type`). The salary of office staff is hidden from the HR Admin
-  group in reads, forms and exports, not in the chatter: Odoo 20 writes a
-  tracked change into the text of its message.
+  `construction_attendance` and `construction_requests_payroll`. One part of
+  them needs a redesign on Odoo 20 before they are used there: the overtime
+  (Odoo 20 computes it with `hr.time.rule`). The salary of office staff is
+  hidden from the HR Admin group in reads, forms and exports, not in the
+  chatter: Odoo 20 writes a tracked change into the text of its message.
+- **Employee Type on Odoo 20:** Odoo 20 keeps the Employee Type as a record
+  (`hr.employee.type`) and has no Worker type, so `construction_payroll` adds
+  one. Odoo's own *Employee* type is office and engineer staff (staff sheet, no
+  overtime); the *Worker* type, every other type and no type at all are labour.
+  A new hire gets the Worker type. Only HR managers may read the type on
+  Odoo 20, so the payroll rules, sheets and dashboard and the attendance line
+  read it as the system: payroll officers and time keepers are not refused.
 - **From an Odoo 19 database:** bring these modules to the latest `19.0` first,
   so the data steps of 19.0.1.2.0 below have run, then upgrade the database to
   Odoo 20.
+
+## Upgrading attendance and payroll to 20.0.1.4.0
+
+Update both modules together. For a database coming from Odoo 19, each
+contract version with no Employee Type yet gets the one its Odoo 19 Employee
+Type meant: Employee becomes Odoo's Employee type, Worker the added Worker
+type; a version that already has a type keeps it. The log counts the versions
+that were Employee on Odoo 19 and carry another type now: they are labour
+from then on. The attendance line's Employee Type is set again from the
+employee's type and has two values, Office Staff and Labour: a saved filter
+of your own on another value has to be changed. Nothing is posted in the
+chatter, and the late and early minutes of past days are not recomputed.
 
 ## Upgrading attendance and payroll to 20.0.1.3.0
 
