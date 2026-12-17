@@ -27,8 +27,8 @@
                 <filter name="multi_site" string="Several Sites" domain="[('multi_site', '=', True)]"/>
                 <separator/>
                 <filter name="on_leave" string="On Leave" domain="[('on_leave', '=', True)]"/>
-                <filter name="staff" string="Staff" domain="[('staff', '=', True)]"/>
-                <filter name="head_office" string="Head Office (Office / Engineer Staff)" domain="[('head_office_staff', '=', True)]" groups="construction_attendance.group_construction_hr_admin"/>
+                <filter name="office_staff" string="Office Staff (Employee Type Employee)" domain="[('employee_type', '=', 'employee')]" groups="construction_attendance.group_construction_hr_admin"/>
+                <filter name="labour" string="Labour (Other Employee Types)" domain="[('employee_type', '!=', 'employee')]"/>
                 <separator/>
                 <filter name="regular_day" string="Regular Days" domain="[('attendance_type', '=', 'Regular Day')]"/>
                 <filter name="off_day" string="Off Days" domain="[('attendance_type', '=', 'Off Day')]"/>
@@ -38,6 +38,7 @@
                 <group>
                     <filter name="group_employee" string="Employee" context="{'group_by': 'employee_id'}"/>
                     <filter name="group_hr_employee" string="HR Employee" context="{'group_by': 'hr_employee_id'}"/>
+                    <filter name="group_employee_type" string="Employee Type" context="{'group_by': 'employee_type'}"/>
                     <filter name="group_company" string="Company" context="{'group_by': 'company_id'}"/>
                     <filter name="group_project" string="Project" context="{'group_by': 'project_id'}"/>
                     <filter name="group_day_type" string="Day Type" context="{'group_by': 'attendance_type'}"/>
@@ -85,8 +86,7 @@
                 <field name="machine_issue" optional="hide"/>
                 <field name="multi_site" optional="hide"/>
                 <field name="on_leave" optional="hide"/>
-                <field name="staff" optional="hide"/>
-                <field name="head_office_staff" optional="hide" groups="construction_attendance.group_construction_hr_admin"/>
+                <field name="employee_type" optional="hide"/>
                 <field name="attendance_type" optional="hide"/>
                 <field name="hr_sync_error" optional="show" decoration-danger="hr_sync_error"/>
             </list>
@@ -192,8 +192,7 @@
                             <field name="absent" readonly="1"/>
                             <field name="machine_issue" invisible="first_punch"/>
                             <field name="on_leave" readonly="1"/>
-                            <field name="staff" readonly="1"/>
-                            <field name="head_office_staff" readonly="1" groups="construction_attendance.group_construction_hr_admin"/>
+                            <field name="employee_type" readonly="1"/>
                         </group>
                     </group>
                     <group string="Notes">

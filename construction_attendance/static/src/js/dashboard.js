@@ -154,7 +154,13 @@ export class ConstructionAttendanceDashboard extends Component {
     }
 
     openNoReason() {
-        this._openLines("No Attendance Reason", [["head_office_staff", "=", true]]);
+        // The same lines the card counts (construction_attendance_dashboard.py
+        // no_reason_dom): no badge, not on leave, not office staff.
+        this._openLines("No Attendance Reason", [
+            ["attendance_id", "=", false],
+            ["on_leave", "=", false],
+            ["employee_type", "!=", "employee"],
+        ]);
     }
 
     // Overtime pivots: regular vs off-day OT hours, per project / per employee.

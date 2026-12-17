@@ -13,7 +13,9 @@ into daily attendance, worked hours and overtime per employee.
   hours, overtime, absence, leave and missing check-out flags.
 - Machine configuration: maps each device (by serial number) to a project, so
   punches are booked to the right site.
-- Mirrors punches into `hr.attendance` (daily scheduled action) and generates
+- Mirrors punches into `hr.attendance` (daily scheduled action, and today alone every
+  hour: today's check-in with no check-out stays open, so the employee shows present
+  on the Employees cards until the check-out punch arrives) and generates
   project timesheet lines from them, priced at the employee's salary of the
   line's period (gross / 30 / hours per day), overtime at the company's factor.
   Hours typed on a project for an employee who punched that day are refused.
@@ -21,8 +23,11 @@ into daily attendance, worked hours and overtime per employee.
 - Time Off approval emails: a first and second approval email (editable before
   sending) that can be attached to leave types.
 - Attendance dashboard and pivot/graph analysis.
-- Groups: Time Keeper (non-staff lines of the user's companies) and
-  Construction HR Admin (everything).
+- Office or labour is read from Odoo's own *Employee Type* on each line (Employee =
+  office / engineer staff); it replaces the former Staff and Head office staff fields.
+- Groups: Time Keeper (labour lines of the user's companies) and Construction HR Admin
+  (every line of the companies selected in the company switcher, office staff included,
+  and the lines with no employee).
 - The daily project timesheet run keeps a task set by hand on an attendance hours line.
 - Machines that send to Odoo: a fingerprint machine can post its punches straight to
   Odoo over ZKTeco ADMS (routes `/iclock/cdata`, `/iclock/getrequest`,
@@ -53,7 +58,9 @@ into daily attendance, worked hours and overtime per employee.
   check-in is never refused). A device punch always wins over a mobile one.
 - Public holidays are read from the one place `construction_payroll` reads them.
 - Project timesheets are written one day at a time, each day in its own transaction; the
-  daily run writes the last days and the older days whose punches changed.
+  daily run writes the last days and the older days whose punches changed. A run stopped
+  by the scheduled action's time limit goes on from the next day owed, and the lines of
+  an archived employee or of a company the run is not in are left as they are.
 - The attendance dashboard is readable in Odoo's dark mode.
 
 ## Dependencies

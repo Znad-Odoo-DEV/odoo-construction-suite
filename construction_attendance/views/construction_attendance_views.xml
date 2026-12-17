@@ -211,7 +211,7 @@
                                     <field name="total_ot" sum="Total OT"/>
                                     <field name="day_status" optional="show" readonly="1"/>
                                     <field name="absent" optional="show"/>
-                                    <field name="staff" optional="hide"/>
+                                    <field name="employee_type" optional="hide"/>
                                     <field name="on_leave" optional="hide"/>
                                     <field name="error_note" optional="hide" readonly="1"/>
                                 </list>

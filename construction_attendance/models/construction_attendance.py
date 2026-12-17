@@ -311,7 +311,9 @@ class ConstructionAttendance(models.Model):
     present_count = fields.Integer(string="Present", compute="_compute_line_stats")
     absent_count = fields.Integer(string="Absent", compute="_compute_line_stats")
     on_leave_count = fields.Integer(string="On Leave", compute="_compute_line_stats")
-    head_office_count = fields.Integer(string="Head Office", compute="_compute_line_stats")
+    head_office_count = fields.Integer(string="Head Office", compute="_compute_line_stats",
+                                       help="Lines of employees whose Employee Type is Employee "
+                                            "(office / engineer staff).")
     present_pct = fields.Float(string="Present %", compute="_compute_line_stats")
     absent_pct = fields.Float(string="Absent %", compute="_compute_line_stats")
     on_leave_pct = fields.Float(string="On Leave %", compute="_compute_line_stats")
@@ -343,7 +345,7 @@ class ConstructionAttendance(models.Model):
             rec.is_editor = editor
 
     @api.depends('line_ids', 'line_ids.absent', 'line_ids.on_leave',
-                 'line_ids.head_office_staff', 'line_ids.first_punch')
+                 'line_ids.employee_type', 'line_ids.first_punch')
     def _compute_line_stats(self):
         """Presentation-only counters and percentages (smart buttons / dashboard).
 
@@ -368,7 +370,7 @@ class ConstructionAttendance(models.Model):
             rec.absent_count = len(lines.filtered(
                 lambda l: l.absent and l.employee_id.active))
             rec.on_leave_count = len(lines.filtered('on_leave'))
-            rec.head_office_count = len(lines.filtered('head_office_staff'))
+            rec.head_office_count = len(lines.filtered(lambda l: l.employee_type == 'employee'))
             rec.present_pct = (rec.present_count / total * 100.0) if total else 0.0
             rec.absent_pct = (rec.absent_count / total * 100.0) if total else 0.0
             rec.on_leave_pct = (rec.on_leave_count / total * 100.0) if total else 0.0
@@ -391,7 +393,7 @@ class ConstructionAttendance(models.Model):
         elif line_filter == 'on_leave':
             domain += [('on_leave', '=', True)]
         elif line_filter == 'head_office':
-            domain += [('head_office_staff', '=', True)]
+            domain += [('employee_type', '=', 'employee')]
         return {
             'type': 'ir.actions.act_window',
             'name': _('Attendance Lines'),
@@ -455,6 +457,30 @@ class ConstructionAttendance(models.Model):
                 self._catch_up_hr_attendance()
         except Exception:                                          # noqa: BLE001
             _logger.exception("hr.attendance catch-up failed; the daily transfer stands")
+
+    def run_hourly_transfer(self):
+        """Hourly entry point: mirror today alone into hr.attendance.
+
+        The punches arrive every few minutes but the daily transfer mirrors
+        them into hr.attendance once a day, so the Employees cards could not
+        show who is in. Today is mirrored every hour as well: a check-in with
+        no check-out is open (present, green) and closes when the check-out
+        punch arrives. The daily run still rewrites yesterday and today and
+        looks over the older days.
+
+        Past midnight, before the first punch of the day, there is no sheet
+        for today yet; if a record is still open from before, yesterday is
+        mirrored again instead, which closes it.
+        """
+        today = datetime.now(site_tz(self.env)).date()
+        days = self.search([('date', '=', today)])
+        if not days:
+            today_start, _today_end = self._day_window_utc(today)
+            if self.env['hr.attendance'].sudo().search_count([
+                    ('check_out', '=', False), ('check_in', '<', today_start)], limit=1):
+                days = self.search([('date', '=', today - timedelta(days=1))])
+        if days:
+            days.transfer_to_hr_attendance()
 
     # ------------------------------------------------------------
     # The mirror must hold for every day, not only the last two
@@ -773,7 +799,7 @@ class ConstructionAttendance(models.Model):
         Line = self.env['construction.attendance.line'].sudo()
         absent = Line.search([
             ('date', '=', day), ('absent', '=', True),
-            ('head_office_staff', '=', False), ('employee_id.active', '=', True),
+            ('employee_type', '!=', 'employee'), ('employee_id.active', '=', True),
         ])
         if not absent:
             return
@@ -839,7 +865,7 @@ class ConstructionAttendance(models.Model):
         The roster is hr.employee: everyone not archived, whichever company.
         Employees are de-duplicated by Badge ID, so two records carrying the
         same badge never produce two lines for the same person. ``company_id``
-        and ``staff`` are computed from ``employee_id`` and therefore do not
+        and ``employee_type`` are computed from ``employee_id`` and therefore do not
         need to be passed explicitly.
 
         hr_employee_id is the same employee, settled at birth: on_leave reads
@@ -1823,10 +1849,16 @@ class ConstructionAttendance(models.Model):
         # hr-sync helper) so they never delete/create the same rows at once.
         self.env.cr.execute("SELECT pg_advisory_xact_lock(%s)", (HR_SYNC_LOCK,))
 
+        # Today's check-in with no check-out is left open (see the sync). If an
+        # open record of an earlier day is still there - a run was missed, or
+        # only today was transferred by hand - its day is mirrored again first,
+        # which closes it, so it can never block the days after it.
+        days = self._with_days_of_open_attendance()
+
         # Resolve hr.employee (by normalized name) once, and process days
         # oldest-first so each hr.attendance is closed before the next.
         hr_lookup = self._hr_employee_lookup()
-        for attendance in self.sorted('date'):
+        for attendance in days.sorted('date'):
             # hr.attendance is strictly a mirror of real punches: before touching
             # anything, drop every record for this day that has no backing line
             # with a check-in, so someone who never punched can never keep (or
@@ -1838,6 +1870,34 @@ class ConstructionAttendance(models.Model):
                 # Every punched line on its own, whether or not its company ever
                 # had a sheet. A company with no sheet still has its punches reach hr.attendance.
                 self._sync_hr_attendance(line, hr_ctx)
+
+    def _with_days_of_open_attendance(self):
+        """``self`` and the sheets of the days that still hold an open
+        hr.attendance from before the first day of ``self``.
+
+        Those records are closed at their check-in first, so none of them
+        can stop a later day being written ("hasn't checked out"); their days
+        are then mirrored again with the rest, oldest-first, which puts the
+        real check-out back when the line has one. An open record with no
+        sheet for its day stays closed at its check-in.
+        """
+        if not self:
+            return self
+        first_start, _first_end = self._day_window_utc(min(self.mapped('date')))
+        stale = self.env['hr.attendance'].sudo().search([
+            ('check_out', '=', False), ('check_in', '<', first_start)])
+        if not stale:
+            return self
+        for att in stale:
+            att.check_out = att.check_in
+        local_days = {
+            pytz.utc.localize(att.check_in).astimezone(site_tz(self.env)).date()
+            for att in stale
+        }
+        _logger.info("hr.attendance: %d open record(s) from before %s closed, "
+                     "their days mirrored again: %s", len(stale),
+                     min(self.mapped('date')), sorted(local_days))
+        return self | self.search([('date', 'in', sorted(local_days))])
 
     # ------------------------------------------------------------
     # Extension: mirror transferred punches into hr.attendance
@@ -2055,9 +2115,16 @@ class ConstructionAttendance(models.Model):
             self._construction_note_hr_sync_error(line, False)
             return
 
-        # Without a real check-out, close the attendance at the check-in itself:
-        # worked time stays 0 and no *open* record is left behind (an open record
-        # would block every later day via Odoo's "hasn't checked out" rule).
+        # Without a real check-out:
+        # - today (site time), the attendance is left OPEN: the employee punched
+        #   in and has not punched out yet, so Odoo shows them present (green)
+        #   on the Employees cards;
+        # - any earlier day, it is closed at the check-in itself: worked time
+        #   stays 0 and no open record is left behind (an open record would
+        #   block every later day via Odoo's "hasn't checked out" rule). Days
+        #   are mirrored oldest-first and transfer_to_hr_attendance re-mirrors
+        #   the day of any open record left from before, so yesterday's open
+        #   record is always closed before today's is written.
         #
         # What counts as "no check-out" is the line's own rule: a second tap
         # within MISSING_CHECKOUT_GAP_MINUTES is the same punch logged twice, not
@@ -2065,7 +2132,8 @@ class ConstructionAttendance(models.Model):
         # line in agreement -- otherwise a double tap two minutes apart is a
         # missing check-out on the line but two worked minutes in hr.attendance.
         if line.missing_checkout:
-            check_out = line.first_punch
+            is_today = line.date == datetime.now(site_tz(self.env)).date()
+            check_out = False if is_today else line.first_punch
         else:
             check_out = line.last_punch
 
@@ -2186,23 +2254,20 @@ class ConstructionAttendanceLine(models.Model):
     total_time = fields.Float(compute="_compute_worktime", store=True)
     total_ot = fields.Float(compute="_compute_worktime", store=True)
     absent = fields.Boolean(compute="_compute_absent", store=True)
-    staff = fields.Boolean(compute="_compute_staff", store=True)
     on_leave = fields.Boolean(compute="_compute_on_leave", store=True)
-    # Head office is what the employee IS, read from the Workforce field on
-    # hr.employee - not a guess made from the badge column being empty.
-    #
-    # It used to be the guess. "No badge, not on leave, not archived" was
-    # taken to mean head office, and for a while it was a fair proxy: office
-    # staff were the people who did not clock in. It stopped being one the
-    # moment a labourer arrived on site before his badge was registered - he
-    # went into the head office count that day, and the head office count is
-    # the one the payroll office reads. The Workforce field is the
-    # classification that payroll already trusts for who is on the staff sheet
-    # and who is paid overtime; this reads the same one.
-    head_office_staff = fields.Boolean(
-        string="Head office staff", compute="_compute_head_office_staff", store=True,
-        help="The employee's Workforce is Office / Engineer Staff. Handled by "
-             "the monthly staff attendance sheet rather than by punches.")
+    # Office or labour is what the employee IS: Odoo's own Employee Type on
+    # the employee's current contract version. Employee = office / engineer
+    # staff (the monthly staff sheet, no overtime); every other type is paid
+    # like labour. It replaces the Staff and Head office staff fields, two
+    # copies of the same answer. The employee's field is for HR officers only, so the
+    # line keeps its own copy, read as the system: time keepers filter on it
+    # and their rule hides the office staff lines through it.
+    employee_type = fields.Selection(
+        selection=lambda self: self.env['hr.version']._fields['employee_type'].selection,
+        string="Employee Type", compute="_compute_employee_type", store=True,
+        index=True, compute_sudo=True,
+        help="The employee's Employee Type. Employee = office / engineer staff, "
+             "handled by the monthly staff attendance sheet rather than by punches.")
     missing_checkout = fields.Boolean(
         string="Missing Check-Out", compute="_compute_missing_checkout", store=True,
         help="Checked in but never checked out: a single punch was recorded, so "
@@ -2438,7 +2503,7 @@ class ConstructionAttendanceLine(models.Model):
                 or (rec.last_punch - rec.first_punch) <= threshold)
 
     @api.depends('first_punch', 'last_punch', 'on_leave', 'missing_checkout',
-                 'head_office_staff', 'attendance_type', 'date', 'employee_id',
+                 'employee_type', 'attendance_type', 'date', 'employee_id',
                  'project_id')
     def _compute_late_early(self):
         """Minutes late at the start and early at the end of the schedule.
@@ -2466,7 +2531,7 @@ class ConstructionAttendanceLine(models.Model):
             # figure is given; Missing Check-Out flags it for the time keeper,
             # and the corrected day gets its minutes.
             if (not rec.first_punch or not rec.date or rec.on_leave or rec.missing_checkout
-                    or rec.head_office_staff or rec.attendance_type == 'Off Day'):
+                    or rec.employee_type == 'employee' or rec.attendance_type == 'Off Day'):
                 continue
             employee = rec.employee_id
             calendar = (rec.project_id.construction_resource_calendar_id
@@ -2567,19 +2632,13 @@ class ConstructionAttendanceLine(models.Model):
             else:
                 rec.absent = not bool(rec.first_punch)
 
-    @api.depends('employee_id.construction_is_office_staff')
-    def _compute_head_office_staff(self):
-        # Not "and not on leave": an office employee on leave is still office.
-        # The old exclusion existed so that the day's four counts would add up
-        # to the headcount, and they no longer need to - present is counted
-        # from the punches now, not left over from the others.
+    @api.depends('employee_id.current_version_id.employee_type')
+    def _compute_employee_type(self):
+        # An office employee on leave is still office: the day's four counts
+        # do not need to add up to the headcount, present is counted from the
+        # punches.
         for rec in self:
-            rec.head_office_staff = bool(rec.employee_id.construction_is_office_staff)
-
-    @api.depends('employee_id.construction_is_office_staff')
-    def _compute_staff(self):
-        for rec in self:
-            rec.staff = rec.employee_id.construction_is_office_staff if rec.employee_id else False
+            rec.employee_type = rec.employee_id.current_version_id.employee_type or False
 
     @api.depends('hr_employee_id', 'date')
     def _compute_on_leave(self):

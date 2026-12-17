@@ -18,4 +18,20 @@
 
         <field name="active">True</field>
     </record>
+
+    <!-- Today alone, every hour: a check-in with no check-out stays open
+         (present, green on the Employees cards) and closes when the check-out
+         punch arrives. noupdate: an interval set by hand is kept. -->
+    <data noupdate="1">
+        <record id="ir_cron_transfer_today_to_hr_attendance" model="ir.cron">
+            <field name="name">Transfer To Attendance: Today (hourly)</field>
+            <field name="model_id" ref="model_construction_attendance"/>
+            <field name="state">code</field>
+            <field name="code">model.run_hourly_transfer()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">hours</field>
+            <field name="nextcall" eval="(DateTime.now() + timedelta(hours=1)).strftime('%Y-%m-%d %H:15:00')"/>
+            <field name="active">True</field>
+        </record>
+    </data>
 </odoo>

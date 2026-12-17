@@ -14,3 +14,6 @@ from . import test_adms_commands
 from . import test_punch_log
 from . import test_machine_info
 from . import test_night_sites_status
+from . import test_line_employee_type
+from . import test_line_company_rule
+from . import test_hr_attendance_open_today

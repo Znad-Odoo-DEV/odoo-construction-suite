@@ -41,23 +41,33 @@
         <!-- ============================================================ -->
 
         <!-- Time keepers see the lines of the companies they are granted access
-             to (the active companies), never the staff records. Assign a company
+             to (the active companies), never the office staff records (Employee
+             Type Employee). A line with no employee has no company, so it is
+             not theirs either. Assign a company
              to the user and their time keeper sees it automatically. -->
         <record id="rule_attendance_line_construction_time_keeper" model="ir.rule">
             <field name="name">Attendance Line: Time Keeper (own companies, non-staff)</field>
             <field name="model_id" ref="model_construction_attendance_line"/>
             <field name="groups" eval="[(4, ref('group_construction_time_keeper'))]"/>
             <field name="domain_force">
-                [('company_id', 'in', company_ids), ('staff', '=', False)]
+                [('company_id', 'in', company_ids), ('employee_type', '!=', 'employee')]
             </field>
         </record>
 
-        <!-- HR Admin: full visibility, including staff records -->
+        <!-- HR Admin: every line of the companies selected in the company
+             switcher, office staff included, and the lines with no employee
+             (no company) so unknown badges can still be settled. A line of a
+             company that is not selected stays out of sight, as everywhere
+             else in Odoo: with every line visible, the Daily Attendance list
+             read the employees of the other companies and stopped with an
+             access error. -->
         <record id="rule_attendance_line_hr_admin" model="ir.rule">
-            <field name="name">Attendance Line: HR Admin (all records)</field>
+            <field name="name">Attendance Line: HR Admin (selected companies)</field>
             <field name="model_id" ref="model_construction_attendance_line"/>
             <field name="groups" eval="[(4, ref('group_construction_hr_admin'))]"/>
-            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="domain_force">
+                ['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]
+            </field>
         </record>
 
     </data>

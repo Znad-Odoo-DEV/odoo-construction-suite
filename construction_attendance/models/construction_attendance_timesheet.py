@@ -48,7 +48,22 @@ same commit, so a run that stops anywhere leaves each day either as it was or
 fully written. A run that cleared a whole period at once and committed the clearing with
 its first batch could stop half-way and leave every later day without project
 hours; that is why each day is its own transaction.
+
+The scheduled run keeps the days it still owes (PENDING_PARAM) in the same
+commit as each day it writes, and works in the time Odoo gives a scheduled
+action (ir.cron._commit_progress): when that time is up it stops, and Odoo
+calls it again at once, from the next day owed. Worked out again from scratch
+on every call, a long backlog (after an update that rewrites every attendance
+line, for example) would start from its first day on every call and never
+reach the last one.
+
+The lines of an employee who can no longer take a timesheet (archived, or in a
+company the run cannot book in) are left as they are: Odoo refuses their
+replacements, so a re-run of the day would remove them and write nothing back,
+and the refused lines would send the day's whole batch to be written again one
+line at a time.
 """
+import json
 import logging
 from datetime import datetime, timedelta
 
@@ -87,8 +102,13 @@ RECENT_DAYS = 10
 LAST_RUN_PARAM = 'construction_attendance.timesheet_last_run'
 CHANGE_MARGIN = timedelta(hours=1)
 
+# The days the scheduled run still owes and since when it reads the changes,
+# as JSON: {"from": "<UTC datetime>", "days": ["YYYY-MM-DD", ...]}. Written with
+# each day it writes, removed when the run has written them all.
+PENDING_PARAM = 'construction_attendance.timesheet_pending'
+
 COUNT_KEYS = ('removed', 'written', 'carried', 'ambiguous', 'no_employee',
-              'no_project', 'no_attendance', 'no_hours', 'failed')
+              'not_bookable', 'no_project', 'no_attendance', 'no_hours', 'failed')
 
 # The overtime line of a day is told from the regular one by this end of its name.
 OVERTIME_SUFFIX = ' - Overtime'
@@ -275,30 +295,48 @@ class ConstructionAttendance(models.Model):
                      days[0] if days else '-', days[-1] if days else '-')
         state = {'lookup': self._hr_employee_lookup(), 'projects': {}}
         totals = dict.fromkeys(COUNT_KEYS, 0)
-        for day in days:
+        # Within a scheduled action, Odoo's time for one call
+        # (ir.cron._commit_progress); a direct call has no limit.
+        in_cron = scheduled and self.env.context.get('ir_cron_progress_id')
+        for index, day in enumerate(days):
+            left = days[index + 1:]
             # The savepoint puts the day back as it was when it fails (a lost
             # connection, or anything a line-by-line retry cannot isolate).
             with self.env.cr.savepoint():
                 counts = self._construction_generate_day(day, state)
-            self._construction_commit()
+                if scheduled:
+                    # In the day's own commit: a run stopped after it goes on
+                    # from the next day, not from the first.
+                    self._construction_set_pending(started, left)
+            if in_cron:
+                time_left = self.env['ir.cron']._commit_progress(1, remaining=len(left))
+            else:
+                self._construction_commit()
+                time_left = float('inf')
             for key, value in counts.items():
                 totals[key] += value
             if counts['removed'] or counts['written']:
                 _logger.info("timesheet: %s: %s line(s) removed, %s written",
                              day, counts['removed'], counts['written'])
-
-        if scheduled:
-            self.env['ir.config_parameter'].sudo().set_param(
-                LAST_RUN_PARAM, fields.Datetime.to_string(started))
-            self._construction_commit()
+            if left and time_left <= 0:
+                _logger.info("timesheet: time is up, %s day(s) left, from %s on the next call",
+                             len(left), left[0])
+                break
+        else:
+            if scheduled:
+                ICP = self.env['ir.config_parameter'].sudo()
+                ICP.set_param(LAST_RUN_PARAM, fields.Datetime.to_string(started))
+                ICP.set_param(PENDING_PARAM, False)
+                self._construction_commit()
 
         _logger.info(
             "timesheet: %s line(s) removed, %s written, %s task(s) carried over, "
             "%s key(s) with several tasks left without | skipped: "
-            "%s no employee, %s no project, %s no hr.attendance, %s no hours, %s failed",
+            "%s no employee, %s archived or out of the companies, %s no project, "
+            "%s no hr.attendance, %s no hours, %s failed",
             totals['removed'], totals['written'], totals['carried'], totals['ambiguous'],
-            totals['no_employee'], totals['no_project'], totals['no_attendance'],
-            totals['no_hours'], totals['failed'],
+            totals['no_employee'], totals['not_bookable'], totals['no_project'],
+            totals['no_attendance'], totals['no_hours'], totals['failed'],
         )
         return True
 
@@ -308,16 +346,28 @@ class ConstructionAttendance(models.Model):
 
         The last RECENT_DAYS days up to today on the site, and every day from
         DEFAULT_DAYS_BACK days back on whose attendance line or hr.attendance was written
-        since the previous whole run. A punch deleted from an older day is not
-        seen here; a run over that day's dates puts it right.
+        since the previous whole run. A run that stopped before the end left
+        the days it still owed and when its last call started (_construction_pending):
+        then only those days, and the days changed since that call started,
+        without CHANGE_MARGIN. The recent days are not added again, nor the
+        days changed in the margin before that call: they were all in its
+        days, written or still owed, and taking them again would make every
+        call write the same first day again (for an hour after a change,
+        through the margin) instead of going on. A punch deleted from an older
+        day is not seen here; a run over that day's dates puts it right.
         """
         floor = fields.Date.today() - timedelta(days=DEFAULT_DAYS_BACK)
         today = datetime.now(site_tz(self.env)).date()
-        days = {today - timedelta(days=n) for n in range(RECENT_DAYS)}
 
-        last_run = self.env['ir.config_parameter'].sudo().get_param(LAST_RUN_PARAM)
-        if last_run:
-            since = fields.Datetime.to_datetime(last_run) - CHANGE_MARGIN
+        pending_from, pending_days = self._construction_pending()
+        if pending_from:
+            days = set(pending_days)
+            since = fields.Datetime.to_datetime(pending_from)
+        else:
+            days = {today - timedelta(days=n) for n in range(RECENT_DAYS)}
+            last_run = self.env['ir.config_parameter'].sudo().get_param(LAST_RUN_PARAM)
+            since = last_run and fields.Datetime.to_datetime(last_run) - CHANGE_MARGIN
+        if since:
             for line in self.env['construction.attendance.line'].sudo().search_fetch(
                     [('write_date', '>=', since), ('date', '>=', floor)], ['date']):
                 days.add(line.date)
@@ -326,6 +376,34 @@ class ConstructionAttendance(models.Model):
                      ('check_in', '>=', self._day_window_utc(floor)[0])], ['check_in']):
                 days.add(self._attendance_local_day(att))
         return sorted(day for day in days if day and floor <= day <= today)
+
+    @api.model
+    def _construction_pending(self):
+        """(from, days) the scheduled run still owes, or (False, []).
+
+        A value that cannot be read is logged and dropped: the run then writes
+        the recent days and the changes since its last whole run, as before.
+        """
+        raw = self.env['ir.config_parameter'].sudo().get_param(PENDING_PARAM)
+        if not raw:
+            return False, []
+        try:
+            data = json.loads(raw)
+            started = data['from']
+            fields.Datetime.to_datetime(started)
+            days = [fields.Date.to_date(day) for day in data.get('days') or []]
+        except (ValueError, TypeError, AttributeError, KeyError) as e:
+            _logger.warning("timesheet: %s cannot be read, dropped: %s", PENDING_PARAM, e)
+            return False, []
+        return started, days
+
+    @api.model
+    def _construction_set_pending(self, started, days):
+        """Note the days still owed, and that changes count from `started`."""
+        self.env['ir.config_parameter'].sudo().set_param(PENDING_PARAM, json.dumps({
+            'from': fields.Datetime.to_string(started),
+            'days': [fields.Date.to_string(day) for day in days],
+        }))
 
     def _construction_commit(self):
         """Keep what is written so far; not inside a test, which rolls back."""
@@ -347,11 +425,19 @@ class ConstructionAttendance(models.Model):
         Project = self.env['project.project'].sudo()
         counts = dict.fromkeys(COUNT_KEYS, 0)
 
+        # Odoo books a timesheet only for an active employee of a company the
+        # run is in (hr_timesheet, account.analytic.line create).
+        companies = set(self.env.companies.ids)
+
+        def bookable(employee):
+            return employee.active and employee.company_id.id in companies
+
         # Clear the day's own previous output first, so a re-run after a
-        # correction replaces rather than piles up.
+        # correction replaces rather than piles up. The lines of an employee
+        # who can no longer take one stay: their replacement would be refused.
         stale = Analytic.search([
             ('date', '=', day), ('name', '=like', TIMESHEET_TAG + '%'),
-        ])
+        ]).filtered(lambda entry: bookable(entry.employee_id))
         counts['removed'] = len(stale)
         # A task (and, where timesheet_grid is installed, the validation) set by
         # hand on one of these lines must outlive the re-run, so it is read
@@ -387,6 +473,9 @@ class ConstructionAttendance(models.Model):
             employee = self._match_hr_employee(line, state['lookup'])
             if not employee:
                 counts['no_employee'] += 1
+                continue
+            if not bookable(employee):
+                counts['not_bookable'] += 1
                 continue
 
             project = self._construction_timesheet_project(line.project_id, state['projects'])
