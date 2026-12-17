@@ -56,10 +56,10 @@
             display: flex;
             align-items: center;
             gap: 14px;
-            background: #fff;
+            background: var(--construction-card-bg, #fff);
             border-radius: 14px;
             padding: 16px 18px;
-            box-shadow: 0 1px 3px rgba(20, 20, 40, 0.08);
+            box-shadow: var(--construction-shadow, 0 1px 3px rgba(20, 20, 40, 0.08));
             transition: transform 0.15s ease, box-shadow 0.15s ease;
 
             &:hover {
@@ -105,8 +105,8 @@
                 align-items: center;
                 justify-content: center;
                 font-size: 1.35rem;
-                background: #f0eef3;
-                color: #714b67;
+                background: var(--construction-icon-bg, #f0eef3);
+                color: var(--construction-icon-color, #714b67);
             }
             .o_construction_kpi_body { min-width: 0; }
             .o_construction_kpi_label {
@@ -132,7 +132,7 @@
             .o_construction_kpi_sub {
                 font-size: 0.95rem;
                 font-weight: 600;
-                color: #017e84;
+                color: var(--construction-sub, #017e84);
             }
         }
     }
@@ -144,10 +144,10 @@
         gap: 16px;
 
         .o_construction_card {
-            background: #fff;
+            background: var(--construction-card-bg, #fff);
             border-radius: 14px;
             padding: 16px 18px 18px;
-            box-shadow: 0 1px 3px rgba(20, 20, 40, 0.08);
+            box-shadow: var(--construction-shadow, 0 1px 3px rgba(20, 20, 40, 0.08));
 
             &--full { grid-column: 1 / -1; }
 
@@ -155,7 +155,7 @@
                 margin: 0 0 14px;
                 font-size: 1.05rem;
                 font-weight: 700;
-                color: #2b2b3a;
+                color: var(--construction-heading, #2b2b3a);
             }
 
             .o_construction_canvas {
@@ -181,19 +181,4 @@
         .o_construction_charts { grid-template-columns: 1fr; }
         .o_construction_kpis .o_construction_kpi--wide { grid-column: span 1; }
     }
-}
-
-// Dark mode -----------------------------------------------------------------
-.o_web_client.o_dark_mode .o_construction_dashboard,
-.o_construction_dashboard.o_dark_mode {
-    --construction-bg: #1c1c25;
-
-    .o_construction_kpi,
-    .o_construction_card {
-        background: #262631;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
-    }
-    .o_construction_card h3 { color: #e6e6ef; }
-    .o_construction_kpi .o_construction_kpi_icon { background: #34343f; }
-    .o_construction_kpi_value { color: #f0f0f5; }
 }

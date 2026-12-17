@@ -1,0 +1,19 @@
+// Dark mode of the payroll dashboard.
+// Odoo serves dark mode as its own bundle (web.assets_web_dark) and puts no
+// o_dark_mode class on the page, so the colours are set here as variables that
+// dashboard.scss reads; the light bundle keeps their defaults.
+.o_construction_dashboard {
+    --construction-bg: #1b1d26;
+    --construction-card-bg: #262a36;
+    --construction-icon-bg: rgba(255, 255, 255, 0.08);
+    --construction-icon-color: #c9a3c0;
+    --construction-sub: #3fb8bd;
+    --construction-heading: #e6e6ef;
+    --construction-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+
+    // The highlighted card is purple in both modes: its icon keeps the light tile.
+    .o_construction_kpis .o_construction_kpi--primary .o_construction_kpi_icon {
+        background: #f0eef3;
+        color: #714b67;
+    }
+}

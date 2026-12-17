@@ -11,6 +11,7 @@ the link lives here, on hr.employee, as a link. The payslip already carries
 the employee; the account hangs off that.
 """
 import logging
+from itertools import groupby
 
 from odoo import api, fields, models
 
@@ -23,12 +24,17 @@ class HrEmployee(models.Model):
     _inherit = 'hr.employee'
 
     # Money fields kept from the HR Admin group on office staff: the
-    # contract, the four allowances and the three rates that follow from it.
+    # contract, the four allowances, the rates that follow from it and the
+    # hourly cost, which is the gross over 240 hours and so the salary in
+    # another unit.
     _CONSTRUCTION_SALARY_FIELDS = (
         'wage', 'l10n_ae_housing_allowance', 'l10n_ae_transportation_allowance',
         'l10n_ae_other_allowances', 'construction_gross_salary', 'construction_rate_per_day',
-        'construction_hourly_rate', 'construction_ot_rate_regular', 'construction_ot_rate_off',
+        'construction_ot_rate_regular', 'construction_ot_rate_off', 'hourly_cost',
     )
+    # The same money as an export reaches it: on the employee and on its
+    # contract versions, the total typed on the version included.
+    _CONSTRUCTION_SALARY_TRACKED_FIELDS = _CONSTRUCTION_SALARY_FIELDS + ('l10n_ae_total_salary',)
 
     construction_analytic_account_id = fields.Many2one(
         'account.analytic.account', string="Payroll Analytic Account",
@@ -49,21 +55,16 @@ class HrEmployee(models.Model):
     #
     # The classification is Odoo's own Employee Type: Employee = office and
     # engineer staff, Worker = labour and project staff, who are paid alike.
+    #
+    # Nothing keeps a copy of it: the rules, the sheets and the salary hiding
+    # read Employee Type itself. The field is for HR officers only, so the
+    # code reads it as the system.
     # ------------------------------------------------------------------
-    # Reading the classification as a question rather than as a value, so the
-    # rules and the routing say what they mean and stop caring how it is
-    # stored.
-    construction_is_office_staff = fields.Boolean(
-        string="Office Staff", compute='_compute_construction_is_office_staff',
-        store=True, index=True,
-        help="Employee Type 'Employee': handled by the staff attendance sheet, "
-             "and never paid overtime. Every other type is paid like labour.",
-    )
-
-    @api.depends('current_version_id.employee_type')
-    def _compute_construction_is_office_staff(self):
-        for employee in self:
-            employee.construction_is_office_staff = employee.current_version_id.employee_type == 'employee'
+    def _construction_office_staff(self):
+        """The office / engineer staff among these employees: Employee Type
+        Employee on their current contract version, read as the system."""
+        return self.sudo().filtered(
+            lambda employee: employee.current_version_id.employee_type == 'employee')
 
     # ------------------------------------------------------------------
     # Overtime
@@ -86,23 +87,24 @@ class HrEmployee(models.Model):
         help="Whether overtime is paid at all. Independent of the workforce: "
              "an employee can be labour and still not be paid overtime.",
     )
-    construction_hourly_rate = fields.Float(
-        string="Hourly Rate", compute='_compute_construction_overtime_rates', store=True,
-        groups="construction_payroll.group_labour_payroll,construction_payroll.group_staff_payroll",
-        help="The basic wage over a working month and a working day. Both "
-             "divisors are set on the company.",
-    )
+    # The basic hour itself (wage / days / hours) is no field: it sat next to
+    # Odoo's hourly_cost, which prices the gross, and two different "hourly"
+    # figures on one employee read as a mistake. The hour that costs projects
+    # is hourly_cost; the basic hour lives on only inside the overtime rates
+    # below, so overtime is still paid on the basic wage.
     construction_ot_rate_regular = fields.Float(
         string="OT Rate - Regular Days",
         compute='_compute_construction_overtime_rates', store=True,
         groups="construction_payroll.group_labour_payroll,construction_payroll.group_staff_payroll",
-        help="Hourly rate times the company's regular-day overtime factor.",
+        help="Basic wage over the company's days per month and hours per day, "
+             "times its regular-day overtime factor.",
     )
     construction_ot_rate_off = fields.Float(
         string="OT Rate - Off / Holidays",
         compute='_compute_construction_overtime_rates', store=True,
         groups="construction_payroll.group_labour_payroll,construction_payroll.group_staff_payroll",
-        help="Hourly rate times the company's off-day overtime factor.",
+        help="Basic wage over the company's days per month and hours per day, "
+             "times its off-day overtime factor.",
     )
 
     @api.depends('wage', 'construction_overtime_eligible',
@@ -117,7 +119,6 @@ class HrEmployee(models.Model):
             # on a form, in an export and in any rule that forgets to ask the
             # flag first. Nobody who is not eligible has one.
             if not employee.construction_overtime_eligible:
-                employee.construction_hourly_rate = 0.0
                 employee.construction_ot_rate_regular = 0.0
                 employee.construction_ot_rate_off = 0.0
                 continue
@@ -125,7 +126,6 @@ class HrEmployee(models.Model):
             divisor = ((company.construction_ot_days_per_month or 0)
                        * (company.construction_ot_hours_per_day or 0))
             hourly = (employee.wage or 0.0) / divisor if divisor else 0.0
-            employee.construction_hourly_rate = hourly
             employee.construction_ot_rate_regular = hourly * (company.construction_ot_factor_regular or 0)
             employee.construction_ot_rate_off = hourly * (company.construction_ot_factor_off or 0)
 
@@ -313,11 +313,12 @@ class HrEmployee(models.Model):
         return not any(env.user.has_group(g) for g in staff_payroll_groups)
 
     @api.depends_context('uid')
-    @api.depends('construction_is_office_staff')
+    @api.depends('current_version_id.employee_type')
     def _compute_construction_hide_salary(self):
         restricted = self._salary_restricted_user()
+        office = set(self._construction_office_staff().ids) if restricted else set()
         for employee in self:
-            employee.construction_hide_salary = bool(restricted and employee.construction_is_office_staff)
+            employee.construction_hide_salary = employee.id in office
 
     def read(self, fields=None, load='_classic_read'):
         records = super().read(fields=fields, load=load)
@@ -326,13 +327,55 @@ class HrEmployee(models.Model):
         # Strip the salary of office staff from the result. Read with sudo so
         # the flag itself is never masked, and never recurse (sudo is a
         # superuser context, so _salary_restricted_user is False there).
-        office_ids = set(self.sudo().filtered('construction_is_office_staff').ids)
+        office_ids = set(self._construction_office_staff().ids)
         for row in records:
             if row.get('id') in office_ids:
                 for fname in self._CONSTRUCTION_SALARY_FIELDS:
                     if fname in row:
                         row[fname] = 0.0
         return records
+
+    # Export does not go through read(): it reads the values from the cache
+    # (_export_rows), so the zeros above never reached an exported file. For a
+    # restricted user the salary columns of office staff are left empty, the
+    # contract's own (version_id/wage, version_ids/...) included, and every
+    # other column is exported as usual. The records are exported in runs of
+    # office staff and others so the order of the file is kept.
+    _CONSTRUCTION_VERSION_LINKS = ('version_id', 'current_version_id', 'version_ids')
+
+    def _construction_is_salary_path(self, path):
+        """True when an export path ends on a salary figure of the employee,
+        directly or through its contract versions."""
+        if not path:
+            return False
+        hidden = set(self._CONSTRUCTION_SALARY_TRACKED_FIELDS)
+        if path[0] in hidden:
+            return True
+        return path[0] in self._CONSTRUCTION_VERSION_LINKS and any(name in hidden for name in path[1:])
+
+    def _export_rows(self, fields, *, _is_toplevel_call=True):
+        if not _is_toplevel_call or not self._salary_restricted_user():
+            return super()._export_rows(fields, _is_toplevel_call=_is_toplevel_call)
+        columns = [i for i, path in enumerate(fields) if self._construction_is_salary_path(path)]
+        if not columns:
+            return super()._export_rows(fields, _is_toplevel_call=_is_toplevel_call)
+        office = set(self._construction_office_staff().ids)
+        lines = []
+        for is_office, run in groupby(self, key=lambda record: record.id in office):
+            records = self.browse([record.id for record in run]).with_prefetch(self._prefetch_ids)
+            run_lines = super(HrEmployee, records)._export_rows(fields, _is_toplevel_call=True)
+            if is_office:
+                for line in run_lines:
+                    for i in columns:
+                        line[i] = ''
+            lines += run_lines
+        return lines
+
+    # The chatter is not covered on Odoo 20. Odoo 20 writes a tracked change
+    # into the text of its message when the change is logged, and has no hook
+    # that filters it per reader as Odoo 19's _track_filter_for_display did,
+    # so a salary change of office staff ("Hourly Cost 29.17 -> 30.00") still
+    # shows in the chatter to whoever reads the employee.
 
     # ------------------------------------------------------------------
     # Name search

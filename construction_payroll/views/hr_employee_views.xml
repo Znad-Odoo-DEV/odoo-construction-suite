@@ -56,12 +56,15 @@
                              overtime), any other type is paid like labour. -->
                         <group string="Classification">
                             <field name="employee_type"/>
-                            <field name="construction_is_office_staff" readonly="1"/>
                         </group>
                         <!-- Office and engineer staff are paid from the staff sheet
                              and never overtime, so nothing here applies to them and
-                             nothing is shown. -->
-                        <group string="Overtime &amp; Allowances" invisible="construction_is_office_staff">
+                             nothing is shown. Employee Type is for HR officers only,
+                             and only they open the employee form, so the box is
+                             theirs too: a hidden-on rule they could not read would
+                             be an access inconsistency. -->
+                        <group string="Overtime &amp; Allowances" invisible="employee_type == 'employee'"
+                               groups="hr.group_hr_user">
                             <!-- The HR Admin group may open office staff
                                  but not see what they are paid: read() zeroes
                                  the figures for them, and the form hides the
@@ -70,13 +73,12 @@
                                  once, and is not repeated here. -->
                             <field name="construction_hide_salary" invisible="1"/>
                             <field name="construction_overtime_eligible"/>
-                            <!-- All three are derived from the wage and the
+                            <!-- Both are derived from the basic wage and the
                                  company's factors, so they are shown and not
                                  asked for. Shown rather than hidden because a
                                  rate nobody can see is a rate nobody can
                                  question - and these are what an overtime hour
                                  is actually paid at. -->
-                            <field name="construction_hourly_rate" invisible="construction_hide_salary"/>
                             <field name="construction_ot_rate_regular" invisible="construction_hide_salary"/>
                             <field name="construction_ot_rate_off" invisible="construction_hide_salary"/>
                             <field name="construction_rate_per_day" invisible="construction_hide_salary"/>
@@ -84,6 +86,25 @@
                     </group>
                 </page>
             </notebook>
+        </field>
+    </record>
+
+    <!-- Hourly Cost is the gross over 240 hours, so it is hidden from whoever
+         may not see the salary of office staff, like the salary itself.
+         Priority 99: Timesheets (Enterprise) forces the label and the field
+         visible at priority 40, and this has to be applied after it. -->
+    <record id="view_hr_employee_form_construction_payroll_hourly_cost" model="ir.ui.view">
+        <field name="name">hr.employee.form.construction.payroll.hourly.cost</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <xpath expr="//label[@for='hourly_cost']" position="attributes">
+                <attribute name="invisible">construction_hide_salary</attribute>
+            </xpath>
+            <xpath expr="//div[@name='hourly_cost']" position="attributes">
+                <attribute name="invisible">construction_hide_salary</attribute>
+            </xpath>
         </field>
     </record>
 

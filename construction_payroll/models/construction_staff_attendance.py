@@ -137,15 +137,15 @@ class ConstructionStaffAttendance(models.Model):
         self.write({'state': 'created'})
 
     def _get_staff_employees(self):
-        """Office/engineer staff of the company: the employees flagged
-        construction_is_office_staff."""
+        """Office/engineer staff of the company: the employees whose Employee
+        Type is Employee."""
         self.ensure_one()
         Emp = self.env['hr.employee'].sudo()
         if self.only_employee_ids:
             # A sheet made for named people lists them and nobody else.
-            return self.only_employee_ids.sudo().filtered(
-                lambda e: e.construction_is_office_staff and e.company_id == self.company_id)
-        return Emp.search([('construction_is_office_staff', '=', True),
+            return self.only_employee_ids._construction_office_staff().filtered(
+                lambda e: e.company_id == self.company_id)
+        return Emp.search([('employee_type', '=', 'employee'),
                            ('company_id', '=', self.company_id.id)])
 
     def _generate_lines(self, start_date=None, last_date=None,
@@ -175,13 +175,24 @@ class ConstructionStaffAttendance(models.Model):
             advance_paid = self.env['construction.payslip']._construction_advance_paid_map(
                 employees, MONTH_ABBR[pm], py, last_month_start)
 
+        # Approved Time Off over both windows, read as the labour sheet reads
+        # it: sick leave carries the share its type pays, every other leave
+        # none. A day of the latter is paid by the leave, not by this sheet.
+        leave_map = self.env['construction.attendance.sheet']._hr_leave_map(
+            employees, min(start_date, last_month_start),
+            max(last_date, last_month_end))
+
         vals_list = []
         for emp in employees:
-            day_cmds, attended, absence = self._pull_attendance(emp, start_date, last_date)
+            emp_leave = leave_map.get(emp.id, {})
+            day_cmds, attended, absence, _on_leave = self._pull_attendance(
+                emp, start_date, last_date, emp_leave)
             # Last month's days: an absence on them is deducted where the
             # advance paid them, the days worked are added where it did not.
-            lm_day_cmds, last_attended, last_absence = self._pull_attendance(
-                emp, last_month_start, last_month_end) if settle_last else ([], 0, 0)
+            # A day on leave was not worked: the leave salary pays it, so it
+            # is not added as worked (HR took those additions off by hand).
+            lm_day_cmds, last_attended, last_absence, last_on_leave = self._pull_attendance(
+                emp, last_month_start, last_month_end, emp_leave) if settle_last else ([], 0, 0, 0)
             last_state = (advance_paid.get(emp.id, ('unknown', 0))[0]
                           if settle_last else False)
             distribution = self._build_distribution(emp, ongoing)
@@ -196,7 +207,7 @@ class ConstructionStaffAttendance(models.Model):
                 'other_allowance': emp.l10n_ae_other_allowances or 0.0,
                 'last_month_absence': last_absence,
                 'last_month_advance': last_state,
-                'last_month_worked': last_attended,
+                'last_month_worked': max(last_attended - last_on_leave, 0),
                 'attended_days': attended,
                 'advance_days': advance,
                 'total_absence_days': absence,
@@ -206,11 +217,20 @@ class ConstructionStaffAttendance(models.Model):
             }))
         self.line_ids = vals_list
 
-    def _pull_attendance(self, employee, start_date, last_date):
+    def _pull_attendance(self, employee, start_date, last_date, leave_days=None):
         """Snapshot the employee's daily biometric attendance from the
         construction_attendance module for the period. Returns (day commands, attended
-        days, absence days). Attended/absence exclude off days (Friday); those
-        are shown in the table but counted as neither.
+        days, absence days, leave days). Attended/absence exclude off days
+        (Friday); those are shown in the table but counted as neither.
+
+        ``leave_days`` is the employee's {date: (ratio, kind)} from
+        construction.attendance.sheet._hr_leave_map. A day of a leave that pays nothing
+        here (any leave but sick leave, and sick leave 0%) on which the
+        employee did not punch shows 'On Leave', and so does a Friday inside
+        it unless the days around it were worked, as on the labour sheet. Those
+        days stay inside ``attended``, as the period has always counted them,
+        and are returned apart, so that last month's window can leave them out
+        of the days worked: the leave salary pays them.
 
         Read dynamically so this module keeps no hard dependency on
         construction_attendance.
@@ -218,7 +238,8 @@ class ConstructionStaffAttendance(models.Model):
         self.ensure_one()
         Line = self.env.get('construction.attendance.line')
         if Line is None:
-            return [], 0, 0
+            return [], 0, 0, 0
+        leave_days = leave_days or {}
 
         # Match the biometric line to the employee. The line names the
         # hr.employee outright now, on employee_id, and hr_employee_id is the
@@ -247,14 +268,26 @@ class ConstructionStaffAttendance(models.Model):
         def _present(d):
             return by_date.get(d) == 'present'
 
+        punched = {l.date for l in lines if l.date and l.first_punch}
+
+        def _worked(d):
+            return d in punched
+
+        def _leave(d):
+            # Sick leave carries the share its type pays; any other leave
+            # carries none, and sick leave 0% carries 0.
+            hit = leave_days.get(d)
+            return hit is not None and not hit[0]
+
         # Staff are monthly-salaried, so only an absence on a counted day
         # reduces the paid attendance. The weekly off day (Friday) is paid ONLY
         # when it is bridged: Thursday (the day before) attended AND either
         # Saturday or Sunday attended; otherwise the Friday counts as absence.
-        day_cmds, absence = [], 0
+        day_cmds, absence, on_leave, seen = [], 0, 0, set()
         for l in lines:
             if not l.date or not (start_date <= l.date <= last_date):
                 continue  # neighbour-only line, outside the period
+            seen.add(l.date)
             off = l.attendance_type == 'Off Day'
             if off:
                 bridged = _present(l.date - timedelta(days=1)) and (
@@ -263,10 +296,20 @@ class ConstructionStaffAttendance(models.Model):
                 status = 'Off Day' if bridged else 'Absent'
                 if not bridged:
                     absence += 1
+                elif (_leave(l.date) and not l.first_punch
+                      and not (_worked(l.date - timedelta(days=1)) and (
+                          _worked(l.date + timedelta(days=1))
+                          or _worked(l.date + timedelta(days=2))))):
+                    # A Friday inside the leave, the employee away around it.
+                    status = 'On Leave'
+                    on_leave += 1
             else:
                 status = 'Absent' if l.absent else 'Present'
                 if l.absent:
                     absence += 1
+                elif not l.first_punch and _leave(l.date):
+                    status = 'On Leave'
+                    on_leave += 1
             day_cmds.append((0, 0, {
                 'date': l.date,
                 'day_name': l.date.strftime('%A'),
@@ -276,9 +319,16 @@ class ConstructionStaffAttendance(models.Model):
                 'project_id': l.project_id.id or False,
                 'is_off_day': off,
             }))
+        # A day without any attendance line counts as attended below; on
+        # leave, it is the leave's as well.
+        day = start_date
+        while day <= last_date:
+            if day not in seen and _leave(day):
+                on_leave += 1
+            day += timedelta(days=1)
         period_days = (last_date - start_date).days + 1
         attended = max(period_days - absence, 0)
-        return day_cmds, attended, absence
+        return day_cmds, attended, absence, on_leave
 
     def _build_distribution(self, employee, ongoing_projects):
         """Explicit staff distribution if present, otherwise an equal split

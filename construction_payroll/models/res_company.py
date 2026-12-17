@@ -99,15 +99,22 @@ class ResCompany(models.Model):
         calendar of the company; one with a calendar applies to that calendar
         only, so it counts when ``calendar`` is that one. Without a
         ``calendar`` only the holidays of all calendars count. The holiday is
-        stored in UTC; its days are read in the time zone of the company's
-        working calendar (the UAE time zone, Asia/Dubai, when it has none).
+        stored in UTC; its days are read in the company's time zone, where
+        Odoo 20 keeps it (a working calendar has none), and in the UAE time
+        zone, Asia/Dubai, when the company has none.
+
+        A day counts when the holiday covers its midday, not when it merely
+        touches it. A holiday entered by someone in another time zone than
+        the calendar's is off by the difference: the 12th entered on UTC runs
+        from 04:00 on the 12th to 04:00 on the 13th of a UTC+4 calendar.
+        Odoo's own time off only feels it on the 12th, inside working hours;
+        counting every day it touches made it two days here.
         """
         self.ensure_one()
         result = {}
         if not (date_from and date_last) or date_from > date_last:
             return result
-        tz = pytz.timezone(
-            (calendar and calendar.tz) or self.resource_calendar_id.tz or 'Asia/Dubai')
+        tz = pytz.timezone(self.tz or 'Asia/Dubai')
 
         def to_utc(day, at):
             return tz.localize(datetime.combine(day, at)).astimezone(pytz.utc).replace(tzinfo=None)
@@ -126,10 +133,11 @@ class ResCompany(models.Model):
         # sudo: the payroll groups have no access to the time off records, and
         # the search is narrowed to this company's holidays above.
         for leave in self.env['resource.calendar.leaves'].sudo().search(domain, order='date_from, id'):
-            first = pytz.utc.localize(leave.date_from).astimezone(tz).date()
-            last = pytz.utc.localize(leave.date_to).astimezone(tz).date()
-            day = max(first, date_from)
-            while day <= min(last, date_last):
-                result.setdefault(day, leave.name or "Public Holiday")
+            start = pytz.utc.localize(leave.date_from).astimezone(tz)
+            end = pytz.utc.localize(leave.date_to).astimezone(tz)
+            day = max(start.date(), date_from)
+            while day <= min(end.date(), date_last):
+                if start <= tz.localize(datetime.combine(day, time(12))) <= end:
+                    result.setdefault(day, leave.name or "Public Holiday")
                 day += timedelta(days=1)
         return result

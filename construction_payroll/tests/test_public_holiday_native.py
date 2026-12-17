@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 from datetime import date, datetime, timedelta
 
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import TransactionCase, new_test_user, tagged
 
 FRIDAY = 4
 
@@ -9,17 +9,18 @@ FRIDAY = 4
 @tagged('post_install', '-at_install', 'construction_payroll_public_holiday')
 class TestNativePublicHoliday(TransactionCase):
     """Payroll reads Odoo's own Public Holidays: resource.calendar.leaves with
-    no resource. The calendar is at UTC+4, so a local day starts at 20:00 UTC the day
+    no resource. The company is at UTC+4 (Odoo 20 keeps the time zone on the
+    company, not on the calendar), so a local day starts at 20:00 UTC the day
     before."""
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
         cls.company = cls.env.company
+        cls.company.tz = 'Asia/Dubai'
         cls.other = cls.env['res.company'].create({'name': 'Construction Holiday Other Co'})
         cls.calendar = cls.env['resource.calendar'].create({
-            'name': 'Construction Holiday Calendar', 'tz': 'Asia/Dubai',
-            'company_id': cls.company.id})
+            'name': 'Construction Holiday Calendar', 'company_id': cls.company.id})
         cls.Leave = cls.env['resource.calendar.leaves']
 
     def _holiday(self, name, day, company=None, calendar=None, last=None):
@@ -53,13 +54,48 @@ class TestNativePublicHoliday(TransactionCase):
 
     def test_calendar_holiday_applies_to_that_calendar_only(self):
         self._holiday('Construction Calendar Day', date(2026, 8, 12), calendar=self.calendar)
-        other_calendar = self.calendar.copy({'name': 'Construction Other Calendar'})
+        # A calendar of its own, not a copy: Odoo copies a calendar's public
+        # holidays with it (global_leave_ids, copy=True).
+        other_calendar = self.env['resource.calendar'].create({
+            'name': 'Construction Other Calendar', 'company_id': self.company.id})
         span = (date(2026, 8, 1), date(2026, 8, 31))
         self.assertEqual(
             self.company._construction_public_holidays(*span, calendar=self.calendar),
             {date(2026, 8, 12): 'Construction Calendar Day'})
         self.assertEqual(self.company._construction_public_holidays(*span, calendar=other_calendar), {})
         self.assertEqual(self.company._construction_public_holidays(*span), {})
+
+    def test_holiday_entered_in_another_zone_is_still_one_day(self):
+        """A holiday of a calendar entered by a user on UTC: the 12th runs from
+        04:00 on the 12th to 04:00 on the 13th of the company's zone (UTC+4).
+        It is still the 12th only."""
+        # A Time Off administrator on UTC, not the company's zone: hr_holidays checks the
+        # group itself when a public holiday re-evaluates the time off.
+        author = new_test_user(self.env, login='construction_holiday_utc', tz='UTC',
+                               groups='base.group_user,hr_holidays.group_hr_holidays_manager',
+                               company_id=self.company.id)
+        leave = self.Leave.with_user(author).sudo().create({
+            'name': 'Construction Other Zone Day', 'company_id': self.company.id,
+            'calendar_id': self.calendar.id, 'resource_id': False,
+            'date_from': datetime(2026, 8, 12, 0, 0, 0),
+            'date_to': datetime(2026, 8, 12, 23, 59, 59)})
+        self.assertEqual(leave.date_from, datetime(2026, 8, 12, 0, 0, 0),
+                         "Odoo 20 keeps the holiday as it was entered")
+        self.assertEqual(
+            self.company._construction_public_holidays(
+                date(2026, 8, 1), date(2026, 8, 31), calendar=self.calendar),
+            {date(2026, 8, 12): 'Construction Other Zone Day'})
+
+    def test_day_counts_when_the_holiday_covers_its_midday(self):
+        # 20:00 on the 11th to 20:00 on the 12th, calendar time: only the 12th.
+        self.Leave.create({
+            'name': 'Construction Evening Start', 'company_id': self.company.id,
+            'calendar_id': False, 'resource_id': False,
+            'date_from': datetime(2026, 8, 11, 16, 0, 0),
+            'date_to': datetime(2026, 8, 12, 15, 59, 59)})
+        self.assertEqual(
+            self.company._construction_public_holidays(date(2026, 8, 1), date(2026, 8, 31)),
+            {date(2026, 8, 12): 'Construction Evening Start'})
 
     def test_holiday_of_all_calendars_applies_to_each_calendar(self):
         self._holiday('Construction All Day', date(2026, 8, 13))

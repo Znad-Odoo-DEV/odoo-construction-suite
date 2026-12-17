@@ -69,10 +69,12 @@ class ConstructionPayrollDashboard(models.TransientModel):
             rec.total_net_month = sum(slips.mapped('net_amount'))
             rec.total_ot_month = sum(slips.mapped('overtime_salary'))
             rec.employee_count = Employee.search_count([('active', '=', True)])
+            # Employee Type, as the employee count above: whoever opens the
+            # dashboard reads employees, which takes the HR officer rights.
             rec.staff_count = Employee.search_count([
-                ('active', '=', True), ('construction_is_office_staff', '=', True)])
+                ('active', '=', True), ('employee_type', '=', 'employee')])
             rec.labour_count = Employee.search_count([
-                ('active', '=', True), ('construction_is_office_staff', '=', False)])
+                ('active', '=', True), ('employee_type', '!=', 'employee')])
             rec.outstanding_advances = sum(advances.mapped('outstanding_amount'))
             rec.outstanding_loans = sum(loans.mapped('remaining_amount'))
             rec.outstanding_fines = sum(fines.mapped('outstanding_amount'))

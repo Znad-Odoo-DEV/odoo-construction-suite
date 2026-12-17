@@ -296,7 +296,7 @@ class ConstructionAttendanceSheet(models.Model):
         self.ensure_one()
         domain = [
             ('company_id', '=', self.company_id.id),
-            ('construction_is_office_staff', '=', False),
+            ('employee_type', '!=', 'employee'),
         ]
         if self.only_employee_ids:
             # A sheet made for named people lists them and nobody else. Every
@@ -757,6 +757,9 @@ class ConstructionAttendanceSheet(models.Model):
         # there is nothing honest to show, so the pair stays empty rather than
         # falling back to values somebody may have corrected.
         device = 'device_first_punch' in Line._fields
+        # construction_attendance: a day with no punch on which the machine had a
+        # problem (Wrong Clock, Machine Offline) is not absent until HR says.
+        machine = 'machine_issue' in Line._fields
         lines = Line.sudo().search([
             ('date', '>=', span_start), ('date', '<=', span_last),
             ('hr_employee_id', 'in', employees.ids),
@@ -777,6 +780,7 @@ class ConstructionAttendanceSheet(models.Model):
                 # day, and the part of it above a standard shift.
                 'worked': (line.total_time or 0.0) + (line.total_ot or 0.0),
                 'overtime': line.total_ot or 0.0,
+                'machine_issue': machine and line.machine_issue or False,
             }
         return result
 
@@ -819,6 +823,14 @@ class ConstructionAttendanceSheet(models.Model):
                     bio.get(day), day in holidays, day.weekday() == off_weekday),
                 'kind': 'punch',
             }
+        for day, raw in bio.items():
+            # No punch because the machine had a problem (construction_attendance sets
+            # it, HR clears it): the day is paid whole, without overtime, until
+            # HR enters the real times or clears it to count the day absent.
+            if (raw.get('machine_issue') and day not in leaves
+                    and not (day_map.get(day) or {}).get('ratio')):
+                day_map[day] = {'ratio': 1.0, 'overtime': 0.0, 'kind': 'punch',
+                                'machine_issue': True}
         for day, (ratio, kind) in leaves.items():
             entry = day_map.get(day)
             if kind == 'leave_other':

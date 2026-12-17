@@ -9,19 +9,28 @@ salary batches out.
 
 - **Classification** by Odoo's own Employee Type: Employee is office and
   engineer staff (staff sheet, no overtime), Worker and every other type are
-  paid like labour.
+  paid like labour. The rules, sheets and dashboard read Employee Type itself;
+  no copy of it is kept on the employee.
 - **Attendance sheets** for labour (built from `hr.attendance` and `hr.leave`)
   and for office staff, with Odoo's Public Holidays, the weekly off day,
-  sick-leave pay ratios and a review step for advance days.
+  sick-leave pay ratios and a review step for advance days. A public holiday
+  counts on a day when it covers that day's midday. A day without a punch that
+  the attendance module marks with a machine problem is paid whole, without
+  overtime, until HR corrects it. Last month's days worked on the staff sheet
+  leave out the days of an approved leave the employee did not work.
 - **Payslips** with daily lines, regular and off-day overtime, and a
   per-project cost split of salary and overtime.
 - **Overtime rates** derived from the basic wage and company-level factors,
-  not typed per employee.
+  not typed per employee. The project hour is Odoo's own Hourly Cost; there is
+  no separate basic hourly rate field.
 - **Salary batches** (WPS or cash) that post one journal entry on the
   employee's analytic account; a project's labour is what its timesheets cost,
   so the salary is not charged to the projects a second time.
 - **Employee expenses**: advances with installments, fines and deductions,
-  leave and ticket expenses, on-hold amounts and end-of-service settlements.
+  leave and ticket expenses, on-hold amounts and end-of-service settlements,
+  whose service runs from the first day of the employee's continuous service
+  (a renewed contract keeps the years before it, a rehire after a break starts
+  again).
 - **Salary attachment types** (additions and deductions) and Salary
   Adjustments picked up by the payslip.
 - **Leave days and the advance**: a Friday or a public holiday inside an
@@ -29,9 +38,12 @@ salary batches out.
   the advance is withheld from an employee on approved leave (other than sick
   leave) on the days it pays, the sheet shows which advance days are granted,
   and the payslip note says why one was not.
-- **Payroll dashboard** with KPI cards and charts.
+- **Payroll dashboard** with KPI cards and charts, readable in dark mode.
 - **Security**: separate Officer and Manager groups for labour and staff
-  payroll and attendance, plus multi-company record rules.
+  payroll and attendance, plus multi-company record rules. The salary of office
+  staff (wage, allowances, overtime rates and Hourly Cost) is hidden from the
+  HR Admin group in reads, on the form and in exports. Not in the chatter on
+  Odoo 20: it writes a tracked change into the text of its message.
 
 ## Requirements
 

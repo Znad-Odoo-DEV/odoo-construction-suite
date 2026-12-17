@@ -23,10 +23,10 @@ access_sam_project,staff.project staff-att manager,construction.staff.project,gr
 access_spo_project,staff.project staff-pay officer,construction.staff.project,group_staff_payroll,r,
 access_spm_project,staff.project staff-pay manager,construction.staff.project,group_staff_payroll_manager,crud,
 construction_staff_project_company_rule,Construction Staff Project: multi-company,construction.staff.project,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
-access_lpo_payslip,construction.payslip labour-pay officer (Construction Payslip: labour only),construction.payslip,group_labour_payroll,cru,"[('employee_id.construction_is_office_staff', '=', False)]"
-access_lpm_payslip,construction.payslip labour-pay manager (Construction Payslip: labour only),construction.payslip,group_labour_payroll_manager,crud,"[('employee_id.construction_is_office_staff', '=', False)]"
-access_spo_payslip,construction.payslip staff-pay officer (Construction Payslip: staff only),construction.payslip,group_staff_payroll,cru,"[('employee_id.construction_is_office_staff', '=', True)]"
-access_spm_payslip,construction.payslip staff-pay manager (Construction Payslip: staff only),construction.payslip,group_staff_payroll_manager,crud,"[('employee_id.construction_is_office_staff', '=', True)]"
+access_lpo_payslip,construction.payslip labour-pay officer (Construction Payslip: labour only),construction.payslip,group_labour_payroll,cru,"[('employee_id.employee_type', '!=', 'employee')]"
+access_lpm_payslip,construction.payslip labour-pay manager (Construction Payslip: labour only),construction.payslip,group_labour_payroll_manager,crud,"[('employee_id.employee_type', '!=', 'employee')]"
+access_spo_payslip,construction.payslip staff-pay officer (Construction Payslip: staff only),construction.payslip,group_staff_payroll,cru,"[('employee_id.employee_type', '=', 'employee')]"
+access_spm_payslip,construction.payslip staff-pay manager (Construction Payslip: staff only),construction.payslip,group_staff_payroll_manager,crud,"[('employee_id.employee_type', '=', 'employee')]"
 construction_payslip_company_rule,Construction Payslip: multi-company,construction.payslip,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
 access_lpo_payslip_project,construction.payslip.project labour-pay officer,construction.payslip.project,group_labour_payroll,cru,
 access_lpm_payslip_project,construction.payslip.project labour-pay manager,construction.payslip.project,group_labour_payroll_manager,crud,
@@ -50,34 +50,34 @@ access_lpm_attachment,construction.attachment labour-pay manager,construction.at
 access_spo_attachment,construction.attachment staff-pay officer,construction.attachment,group_staff_payroll,cru,
 access_spm_attachment,construction.attachment staff-pay manager,construction.attachment,group_staff_payroll_manager,crud,
 construction_attachment_company_rule,Construction Attachment: multi-company,construction.attachment,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
-access_lpo_advance,construction.advance labour-pay officer (Construction Advance: labour only),construction.advance,group_labour_payroll,cru,"[('employee_id.construction_is_office_staff', '=', False)]"
-access_lpm_advance,construction.advance labour-pay manager (Construction Advance: labour only),construction.advance,group_labour_payroll_manager,crud,"[('employee_id.construction_is_office_staff', '=', False)]"
-access_spo_advance,construction.advance staff-pay officer (Construction Advance: staff only),construction.advance,group_staff_payroll,cru,"[('employee_id.construction_is_office_staff', '=', True)]"
-access_spm_advance,construction.advance staff-pay manager (Construction Advance: staff only),construction.advance,group_staff_payroll_manager,crud,"[('employee_id.construction_is_office_staff', '=', True)]"
+access_lpo_advance,construction.advance labour-pay officer (Construction Advance: labour only),construction.advance,group_labour_payroll,cru,"[('employee_id.employee_type', '!=', 'employee')]"
+access_lpm_advance,construction.advance labour-pay manager (Construction Advance: labour only),construction.advance,group_labour_payroll_manager,crud,"[('employee_id.employee_type', '!=', 'employee')]"
+access_spo_advance,construction.advance staff-pay officer (Construction Advance: staff only),construction.advance,group_staff_payroll,cru,"[('employee_id.employee_type', '=', 'employee')]"
+access_spm_advance,construction.advance staff-pay manager (Construction Advance: staff only),construction.advance,group_staff_payroll_manager,crud,"[('employee_id.employee_type', '=', 'employee')]"
 construction_advance_company_rule,Construction Advance: multi-company,construction.advance,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
 access_lpo_advance_inst,construction.advance.installment labour-pay officer,construction.advance.installment,group_labour_payroll,cru,
 access_lpm_advance_inst,construction.advance.installment labour-pay manager,construction.advance.installment,group_labour_payroll_manager,crud,
 access_spo_advance_inst,construction.advance.installment staff-pay officer,construction.advance.installment,group_staff_payroll,cru,
 access_spm_advance_inst,construction.advance.installment staff-pay manager,construction.advance.installment,group_staff_payroll_manager,crud,
-access_lpo_leave,construction.leave.expense labour-pay officer (Construction Leave Expense: labour only),construction.leave.expense,group_labour_payroll,cru,"[('employee_id.construction_is_office_staff', '=', False)]"
-access_lpm_leave,construction.leave.expense labour-pay manager (Construction Leave Expense: labour only),construction.leave.expense,group_labour_payroll_manager,crud,"[('employee_id.construction_is_office_staff', '=', False)]"
-access_spo_leave,construction.leave.expense staff-pay officer (Construction Leave Expense: staff only),construction.leave.expense,group_staff_payroll,cru,"[('employee_id.construction_is_office_staff', '=', True)]"
-access_spm_leave,construction.leave.expense staff-pay manager (Construction Leave Expense: staff only),construction.leave.expense,group_staff_payroll_manager,crud,"[('employee_id.construction_is_office_staff', '=', True)]"
+access_lpo_leave,construction.leave.expense labour-pay officer (Construction Leave Expense: labour only),construction.leave.expense,group_labour_payroll,cru,"[('employee_id.employee_type', '!=', 'employee')]"
+access_lpm_leave,construction.leave.expense labour-pay manager (Construction Leave Expense: labour only),construction.leave.expense,group_labour_payroll_manager,crud,"[('employee_id.employee_type', '!=', 'employee')]"
+access_spo_leave,construction.leave.expense staff-pay officer (Construction Leave Expense: staff only),construction.leave.expense,group_staff_payroll,cru,"[('employee_id.employee_type', '=', 'employee')]"
+access_spm_leave,construction.leave.expense staff-pay manager (Construction Leave Expense: staff only),construction.leave.expense,group_staff_payroll_manager,crud,"[('employee_id.employee_type', '=', 'employee')]"
 construction_leave_expense_company_rule,Construction Leave Expense: multi-company,construction.leave.expense,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
-access_lpo_fine,construction.fine labour-pay officer (Construction Fine: labour only),construction.fine,group_labour_payroll,cru,"[('employee_id.construction_is_office_staff', '=', False)]"
-access_lpm_fine,construction.fine labour-pay manager (Construction Fine: labour only),construction.fine,group_labour_payroll_manager,crud,"[('employee_id.construction_is_office_staff', '=', False)]"
-access_spo_fine,construction.fine staff-pay officer (Construction Fine: staff only),construction.fine,group_staff_payroll,cru,"[('employee_id.construction_is_office_staff', '=', True)]"
-access_spm_fine,construction.fine staff-pay manager (Construction Fine: staff only),construction.fine,group_staff_payroll_manager,crud,"[('employee_id.construction_is_office_staff', '=', True)]"
+access_lpo_fine,construction.fine labour-pay officer (Construction Fine: labour only),construction.fine,group_labour_payroll,cru,"[('employee_id.employee_type', '!=', 'employee')]"
+access_lpm_fine,construction.fine labour-pay manager (Construction Fine: labour only),construction.fine,group_labour_payroll_manager,crud,"[('employee_id.employee_type', '!=', 'employee')]"
+access_spo_fine,construction.fine staff-pay officer (Construction Fine: staff only),construction.fine,group_staff_payroll,cru,"[('employee_id.employee_type', '=', 'employee')]"
+access_spm_fine,construction.fine staff-pay manager (Construction Fine: staff only),construction.fine,group_staff_payroll_manager,crud,"[('employee_id.employee_type', '=', 'employee')]"
 construction_fine_company_rule,Construction Fine: multi-company,construction.fine,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
-access_lpo_eos,construction.end.of.service labour-pay officer (Construction End of Service: labour only),construction.end.of.service,group_labour_payroll,cru,"[('employee_id.construction_is_office_staff', '=', False)]"
-access_lpm_eos,construction.end.of.service labour-pay manager (Construction End of Service: labour only),construction.end.of.service,group_labour_payroll_manager,crud,"[('employee_id.construction_is_office_staff', '=', False)]"
-access_spo_eos,construction.end.of.service staff-pay officer (Construction End of Service: staff only),construction.end.of.service,group_staff_payroll,cru,"[('employee_id.construction_is_office_staff', '=', True)]"
-access_spm_eos,construction.end.of.service staff-pay manager (Construction End of Service: staff only),construction.end.of.service,group_staff_payroll_manager,crud,"[('employee_id.construction_is_office_staff', '=', True)]"
+access_lpo_eos,construction.end.of.service labour-pay officer (Construction End of Service: labour only),construction.end.of.service,group_labour_payroll,cru,"[('employee_id.employee_type', '!=', 'employee')]"
+access_lpm_eos,construction.end.of.service labour-pay manager (Construction End of Service: labour only),construction.end.of.service,group_labour_payroll_manager,crud,"[('employee_id.employee_type', '!=', 'employee')]"
+access_spo_eos,construction.end.of.service staff-pay officer (Construction End of Service: staff only),construction.end.of.service,group_staff_payroll,cru,"[('employee_id.employee_type', '=', 'employee')]"
+access_spm_eos,construction.end.of.service staff-pay manager (Construction End of Service: staff only),construction.end.of.service,group_staff_payroll_manager,crud,"[('employee_id.employee_type', '=', 'employee')]"
 construction_eos_company_rule,Construction End of Service: multi-company,construction.end.of.service,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
-access_lpo_hold,construction.on.hold labour-pay officer (Construction On-Hold: labour only),construction.on.hold,group_labour_payroll,cru,"[('employee_id.construction_is_office_staff', '=', False)]"
-access_lpm_hold,construction.on.hold labour-pay manager (Construction On-Hold: labour only),construction.on.hold,group_labour_payroll_manager,crud,"[('employee_id.construction_is_office_staff', '=', False)]"
-access_spo_hold,construction.on.hold staff-pay officer (Construction On-Hold: staff only),construction.on.hold,group_staff_payroll,cru,"[('employee_id.construction_is_office_staff', '=', True)]"
-access_spm_hold,construction.on.hold staff-pay manager (Construction On-Hold: staff only),construction.on.hold,group_staff_payroll_manager,crud,"[('employee_id.construction_is_office_staff', '=', True)]"
+access_lpo_hold,construction.on.hold labour-pay officer (Construction On-Hold: labour only),construction.on.hold,group_labour_payroll,cru,"[('employee_id.employee_type', '!=', 'employee')]"
+access_lpm_hold,construction.on.hold labour-pay manager (Construction On-Hold: labour only),construction.on.hold,group_labour_payroll_manager,crud,"[('employee_id.employee_type', '!=', 'employee')]"
+access_spo_hold,construction.on.hold staff-pay officer (Construction On-Hold: staff only),construction.on.hold,group_staff_payroll,cru,"[('employee_id.employee_type', '=', 'employee')]"
+access_spm_hold,construction.on.hold staff-pay manager (Construction On-Hold: staff only),construction.on.hold,group_staff_payroll_manager,crud,"[('employee_id.employee_type', '=', 'employee')]"
 construction_on_hold_company_rule,Construction On-Hold: multi-company,construction.on.hold,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
 access_lpo_attachment_type,attachment.type labour-pay officer,construction.attachment.type,group_labour_payroll,r,
 access_lpm_attachment_type,attachment.type labour-pay manager,construction.attachment.type,group_labour_payroll_manager,crud,
