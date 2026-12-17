@@ -52,7 +52,8 @@
                       groups="construction_payroll.group_labour_payroll,construction_payroll.group_staff_payroll">
                     <group>
                         <!-- Odoo's own Employee Type is the classification:
-                             Employee = office / engineer staff (staff sheet, no
+                             Employee and Business Leader = office / engineer /
+                             management staff (staff sheet, no
                              overtime), Worker and any other type, or none, is
                              paid like labour. Odoo 20 lets HR managers only
                              read it, so the box is theirs. Same choice of

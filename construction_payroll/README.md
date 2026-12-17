@@ -7,8 +7,8 @@ salary batches out.
 
 ## What it does
 
-- **Classification** by Odoo's own Employee Type: Odoo's *Employee* type is
-  office and engineer staff (staff sheet, no overtime); the *Worker* type this
+- **Classification** by Odoo's own Employee Type: Odoo's *Employee* and
+  *Business Leader* types are office, engineer and management staff (staff sheet, no overtime); the *Worker* type this
   module adds, every other type and no type at all are paid like labour. A new
   hire gets the Worker type. The rules, sheets and dashboard read Employee Type
   itself; no copy of it is kept on the employee (its *Office Staff* flag is read

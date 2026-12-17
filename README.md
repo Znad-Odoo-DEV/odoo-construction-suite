@@ -117,8 +117,8 @@ time off.
   chatter: Odoo 20 writes a tracked change into the text of its message.
 - **Employee Type on Odoo 20:** Odoo 20 keeps the Employee Type as a record
   (`hr.employee.type`) and has no Worker type, so `construction_payroll` adds
-  one. Odoo's own *Employee* type is office and engineer staff (staff sheet, no
-  overtime); the *Worker* type, every other type and no type at all are labour.
+  one. Odoo's own *Employee* and *Business Leader* types are office, engineer
+  and management staff (staff sheet, no overtime); the *Worker* type, every other type and no type at all are labour.
   A new hire gets the Worker type. Only HR managers may read the type on
   Odoo 20, so the payroll rules, sheets and dashboard and the attendance line
   read it as the system: payroll officers and time keepers are not refused.
@@ -128,13 +128,14 @@ time off.
 
 ## Upgrading attendance and payroll to 20.0.1.4.0
 
-Update both modules together. For a database coming from Odoo 19, each
-contract version with no Employee Type yet gets the one its Odoo 19 Employee
-Type meant: Employee becomes Odoo's Employee type, Worker the added Worker
-type; a version that already has a type keeps it. The log counts the versions
-that were Employee on Odoo 19 and carry another type now: they are labour
-from then on. The attendance line's Employee Type is set again from the
-employee's type and has two values, Office Staff and Labour: a saved filter
+Update both modules together. Office staff are the employees with Odoo's
+Employee or Business Leader type; the Worker type this module adds, every
+other type and no type are labour. For a database coming from Odoo 19, the
+office staff of Odoo 19 stay office staff: a contract version that was
+Employee there and has neither of the two office types now gets Odoo's
+Employee type. A version that was Worker and has no type yet gets the Worker
+type; any other type is kept. The log counts both. The attendance line's
+Employee Type is set again from the employee's type and has two values, Office Staff and Labour: a saved filter
 of your own on another value has to be changed. Nothing is posted in the
 chatter, and the late and early minutes of past days are not recomputed.
 

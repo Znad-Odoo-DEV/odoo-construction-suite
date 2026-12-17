@@ -2256,8 +2256,9 @@ class ConstructionAttendanceLine(models.Model):
     absent = fields.Boolean(compute="_compute_absent", store=True)
     on_leave = fields.Boolean(compute="_compute_on_leave", store=True)
     # Office or labour is what the employee IS: Odoo's own Employee Type on
-    # the employee's current contract version. Odoo's Employee type = office /
-    # engineer staff (the monthly staff sheet, no overtime); the Worker type,
+    # the employee's current contract version. Odoo's Employee and Business
+    # Leader types = office / engineer / management staff (the monthly staff
+    # sheet, no overtime); the Worker type,
     # every other type and no type at all are paid like labour (see
     # construction_payroll's hr.employee). It replaces the Staff and Head
     # office staff fields, two copies of the same answer. The employee's type
@@ -2269,7 +2270,8 @@ class ConstructionAttendanceLine(models.Model):
         selection=[('employee', 'Office Staff'), ('worker', 'Labour')],
         string="Employee Type", compute="_compute_employee_type", store=True,
         index=True, compute_sudo=True,
-        help="Office Staff: the employee's Employee Type is Odoo's Employee type, "
+        help="Office Staff: the employee's Employee Type is Odoo's Employee or "
+             "Business Leader type, "
              "handled by the monthly staff attendance sheet rather than by "
              "punches. Labour: any other type, or none.")
     missing_checkout = fields.Boolean(

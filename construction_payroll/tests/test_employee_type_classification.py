@@ -41,9 +41,17 @@ class TestEmployeeTypeClassification(TransactionCase):
         self.assertEqual(emp._construction_office_staff(), emp)
         self.assertTrue(emp.construction_is_office_staff)
 
+    def test_business_leader_is_office_staff(self):
+        leader = self.Employee.create({
+            'name': 'Construction Managing Director',
+            'employee_type_id': self.env.ref('hr.contract_type_company_executive').id})
+        self.assertEqual(leader._construction_office_staff(), leader)
+        self.assertTrue(leader.construction_is_office_staff)
+        self.assertIn(leader, self.Employee.search([('construction_is_office_staff', '=', True)]))
+
     def test_other_types_and_no_type_are_not_office_staff(self):
         for xmlid in ('hr.contract_type_student', 'hr.contract_type_intern',
-                      'hr.contract_type_interim', 'hr.contract_type_company_executive'):
+                      'hr.contract_type_interim'):
             emp = self.Employee.create({'name': f'Construction {xmlid}',
                                         'employee_type_id': self.env.ref(xmlid).id})
             self.assertFalse(emp._construction_office_staff(), xmlid)

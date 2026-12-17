@@ -55,8 +55,10 @@ class HrEmployee(models.Model):
     #
     # The classification is Odoo's own Employee Type. Odoo 20 keeps it as a
     # record (hr.employee.type) on the contract version: Odoo's "Employee"
-    # type (hr.contract_type_employee) = office and engineer staff; every
-    # other type, or none, = labour and project staff, who are paid alike.
+    # and "Business Leader" types (hr.contract_type_employee,
+    # hr.contract_type_company_executive) = office, engineer and management
+    # staff; every other type, or none, = labour and project staff, who are
+    # paid alike.
     # Odoo 20 has no Worker type, so this module adds one
     # (data/hr_employee_type_data.xml) and gives it to new hires. The types
     # are found by their XML id, never by name: a name can be renamed or
@@ -77,27 +79,30 @@ class HrEmployee(models.Model):
                "construction_payroll.group_labour_payroll_manager,"
                "construction_payroll.group_staff_payroll,"
                "construction_payroll.group_staff_payroll_manager",
-        help="Odoo's Employee type on the current contract version: office / "
-             "engineer staff, paid from the staff sheet and never overtime. "
+        help="Odoo's Employee or Business Leader type on the current contract "
+             "version: office / engineer / management staff, paid from the staff sheet and never overtime. "
              "Worker, any other type, or none, is labour. Read from the "
              "Employee Type each time, never stored.")
 
     @api.model
-    def _construction_office_type(self):
-        """Odoo's own Employee type, the one type that means office /
-        engineer staff; an empty record set when it was deleted."""
-        return (self.env.ref('hr.contract_type_employee', raise_if_not_found=False)
-                or self.env['hr.employee.type'])
+    def _construction_office_types(self):
+        """Odoo's own Employee and Business Leader types, the types that mean
+        office / engineer / management staff; a type deleted is left out."""
+        types = self.env['hr.employee.type']
+        for xmlid in ('hr.contract_type_employee', 'hr.contract_type_company_executive'):
+            types |= self.env.ref(xmlid, raise_if_not_found=False) or types.browse()
+        return types
 
     def _construction_office_staff(self):
-        """The office / engineer staff among these employees: Odoo's Employee
-        type on their current contract version, read as the system."""
-        office_type = self._construction_office_type()
+        """The office / engineer / management staff among these employees:
+        Odoo's Employee or Business Leader type on their current contract
+        version, read as the system."""
+        office_types = self._construction_office_types()
         employees = self.sudo()
-        if not office_type:
+        if not office_types:
             return employees.browse()
         return employees.filtered(
-            lambda employee: employee.current_version_id.employee_type_id == office_type)
+            lambda employee: employee.current_version_id.employee_type_id in office_types)
 
     @api.depends('current_version_id.employee_type_id')
     def _compute_construction_is_office_staff(self):
@@ -112,11 +117,11 @@ class HrEmployee(models.Model):
         # rights, and only HR managers may read it.
         if operator not in ('in', 'not in'):
             return NotImplemented
-        office_type = self._construction_office_type()
-        if not office_type:
+        office_types = self._construction_office_types()
+        if not office_types:
             return [('id', operator, [])]
         office = self.sudo().with_context(active_test=False)._search(
-            [('current_version_id.employee_type_id', '=', office_type.id)])
+            [('current_version_id.employee_type_id', 'in', office_types.ids)])
         return [('id', operator, office)]
 
     # ------------------------------------------------------------------

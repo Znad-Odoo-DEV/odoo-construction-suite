@@ -2,7 +2,7 @@
 """The line's Employee Type held Odoo 19's choice itself (employee, worker,
 student, trainee, contractor, freelance). On Odoo 20 it is office or labour
 only: Office Staff when the employee's current version has Odoo's Employee
-type, Labour otherwise, nothing on a line with no employee. Payroll, which
+or Business Leader type, Labour otherwise, nothing on a line with no employee. Payroll, which
 loads first, has already given the versions coming from Odoo 19 their type
 (construction_payroll, migrations/20.0.1.4.0), so every line is set again from
 it here.
@@ -29,20 +29,20 @@ def migrate(cr, version):
             or not column_exists(cr, 'hr_version', 'employee_type_id'):
         return
     env = api.Environment(cr, SUPERUSER_ID, {})
-    office_type = env.ref('hr.contract_type_employee', raise_if_not_found=False)
+    office_ids = env['hr.employee']._construction_office_types().ids
     cr.execute(f"""
         UPDATE {TABLE} AS l
            SET employee_type = t.new_type
           FROM (
                 SELECT e.id AS employee_id,
-                       CASE WHEN v.employee_type_id = %(office)s
+                       CASE WHEN v.employee_type_id = ANY(%(office)s)
                             THEN 'employee' ELSE 'worker' END AS new_type
                   FROM hr_employee e
                   LEFT JOIN hr_version v ON v.id = e.current_version_id
                ) AS t
          WHERE l.employee_id = t.employee_id
            AND l.employee_type IS DISTINCT FROM t.new_type
-    """, {'office': office_type.id if office_type else None})
+    """, {'office': office_ids})
     changed = cr.rowcount
     cr.execute(f"""
         UPDATE {TABLE}

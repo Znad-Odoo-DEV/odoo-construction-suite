@@ -13,8 +13,8 @@ Enterprise Payroll and the UAE payroll localisation.
 
 * Company payroll configuration (code, abbreviation, period start day, weekly
   off day, overtime premiums, salary journal)
-* Employee classification by Odoo's own Employee Type (Odoo's Employee type =
-  office staff, the Worker type added here and every other type = labour),
+* Employee classification by Odoo's own Employee Type (Odoo's Employee and
+  Business Leader types = office staff, the Worker type added here and every other type = labour),
   overtime terms and an analytic account per employee
 * Monthly attendance sheets for labour (from hr.attendance and hr.leave) and
   for office staff, with advance-day review

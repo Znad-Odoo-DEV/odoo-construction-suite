@@ -24,7 +24,7 @@ into daily attendance, worked hours and overtime per employee.
   sending) that can be attached to leave types.
 - Attendance dashboard and pivot/graph analysis.
 - Office or labour is read from Odoo's own *Employee Type* on each line: *Office Staff*
-  when the employee has Odoo's Employee type, *Labour* for the Worker type that
+  when the employee has Odoo's Employee or Business Leader type, *Labour* for the Worker type that
   `construction_payroll` adds, any other type or none. It replaces the former Staff and
   Head office staff fields.
 - Groups: Time Keeper (labour lines of the user's companies) and Construction HR Admin
